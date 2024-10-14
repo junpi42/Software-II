@@ -1,7 +1,16 @@
-﻿namespace AppForClothes.API.Models
+﻿
+namespace AppForClothes.API.Models
 {
     public class Product
     {
+        public Product(int id, string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
+        {
+            Id = id;
+            Name = name;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            ProductsSupplied = productsSupplied;
+        }
 
         [Key] public int Id { get; set; }
         public string Name { get; set; }
@@ -15,6 +24,16 @@
         [Display(Name = "Supplier Purchase Price")]
         public double PurchasePrice { get; set; }
 
+        public IList<ProductSupplied> ProductsSupplied { get; set; }
 
+        public override bool Equals(object? obj)
+        {
+            return obj is Product product &&
+                   Id == product.Id &&
+                   Name == product.Name &&
+                   Quantity == product.Quantity &&
+                   PurchasePrice == product.PurchasePrice &&
+                   EqualityComparer<IList<ProductSupplied>>.Default.Equals(ProductsSupplied, product.ProductsSupplied);
+        }
     }
 }
