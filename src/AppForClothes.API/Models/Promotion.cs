@@ -11,6 +11,14 @@
 
         // n to n relation
         public ICollection<Product> Products { get; set; }
+
+        public Campaign Campaign
+        {
+            get => default;
+            set
+            {
+            }
+        }
     }
 
 }

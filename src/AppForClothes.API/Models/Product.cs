@@ -9,6 +9,14 @@
 
         // n to n relation
         public ICollection<Promotion> Promotions { get; set; }
+
+        public Promotion Promotion
+        {
+            get => default;
+            set
+            {
+            }
+        }
     }
 
 }
