@@ -7,5 +7,9 @@
         public float AccumulatedSpending { get; set; }
         public string Status { get; set; }
         public float VipThreshold { get; set; }
-    }
+
+        public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
+    
+
+}
 }
