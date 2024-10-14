@@ -1,9 +1,10 @@
 ﻿
+
 namespace AppForClothes.API.Models
 {
     public class ProductSupplied
     {
-        public ProductSupplied(int productSuppliedId, int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice)
+        public ProductSupplied(int productSuppliedId, int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice, IList<RestockProduct> restockProducts)
         {
             ProductSuppliedId = productSuppliedId;
             ProductId = productId;
@@ -11,6 +12,7 @@ namespace AppForClothes.API.Models
             Supplier = supplier;
             Product = product;
             UnityPrice = unityPrice;
+            RestockProducts = restockProducts;
         }
 
         [Key]
@@ -30,6 +32,9 @@ namespace AppForClothes.API.Models
 
         [Required] public double UnityPrice { get; set; }
 
+        [Required]
+        public IList<RestockProduct> RestockProducts { get; set; }
+
         public override bool Equals(object? obj)
         {
             return obj is ProductSupplied supplied &&
@@ -38,7 +43,8 @@ namespace AppForClothes.API.Models
                    SupplierEmail == supplied.SupplierEmail &&
                    EqualityComparer<Supplier>.Default.Equals(Supplier, supplied.Supplier) &&
                    EqualityComparer<Product>.Default.Equals(Product, supplied.Product) &&
-                   UnityPrice == supplied.UnityPrice;
+                   UnityPrice == supplied.UnityPrice &&
+                   EqualityComparer<IList<RestockProduct>>.Default.Equals(RestockProducts, supplied.RestockProducts);
         }
     }
 }
