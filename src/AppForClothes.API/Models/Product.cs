@@ -1,4 +1,12 @@
-﻿namespace AppForClothes.API.Models
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Text;
+
+namespace AppForClothes.API.Models
 {
     public class Product
     {
@@ -31,8 +39,11 @@
         // n to n relation
         public ICollection<Promotion> Promotions { get; set; }
 
-            {
+        public IList<CartItem> boughtClothes
+        {
+            get;
+            set;
         }
-    }
 
+    }
 }
