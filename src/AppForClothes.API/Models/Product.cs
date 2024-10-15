@@ -31,8 +31,8 @@
         // n to n relation
         public ICollection<Promotion> Promotions { get; set; }
 
-            {
-        }
+            
     }
-
 }
+
+
