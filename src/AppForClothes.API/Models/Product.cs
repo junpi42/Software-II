@@ -1,16 +1,32 @@
-﻿namespace AppForClothes.API.Models
+﻿
+namespace AppForClothes.API.Models
 {
     public class Product
     {
 
         public Product() { }
-        public Product(int id, string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
+
+        public Product(int id, string name, int quantity, double purchasePrice, double sellPrice, string category, IList<ProductSupplied> productsSupplied, ICollection<Promotion> promotions)
         {
             Id = id;
             Name = name;
             Quantity = quantity;
             PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            Category = category;
             ProductsSupplied = productsSupplied;
+            Promotions = promotions;
+        }
+
+        public Product(string name, int quantity, double purchasePrice, double sellPrice, string category, IList<ProductSupplied> productsSupplied, ICollection<Promotion> promotions)
+        {
+            Name = name;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            Category = category;
+            ProductsSupplied = productsSupplied;
+            Promotions = promotions;
         }
 
         [Key] public int Id { get; set; }
@@ -31,7 +47,22 @@
         // n to n relation
         public ICollection<Promotion> Promotions { get; set; }
 
-            
+        public override bool Equals(object? obj)
+        {
+            return obj is Product product &&
+                   Id == product.Id &&
+                   Name == product.Name &&
+                   Quantity == product.Quantity &&
+                   PurchasePrice == product.PurchasePrice &&
+                   SellPrice == product.SellPrice &&
+                   Category == product.Category;
+
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Id, Name, Quantity, PurchasePrice, SellPrice, Category);
+        }
     }
 }
 

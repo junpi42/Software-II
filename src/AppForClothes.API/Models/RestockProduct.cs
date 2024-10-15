@@ -1,9 +1,22 @@
 ﻿
+
 namespace AppForClothes.API.Models
 {
     public class RestockProduct
     {
         public RestockProduct() { }
+
+        public RestockProduct(int restockId, int productSuppliedId, ProductSupplied productSupplied, Restock restock, int quantity, double unityPrice, string productName)
+        {
+            RestockId = restockId;
+            ProductSuppliedId = productSuppliedId;
+            ProductSupplied = productSupplied;
+            Restock = restock;
+            Quantity = quantity;
+            UnityPrice = unityPrice;
+            ProductName = productName;
+        }
+
         public RestockProduct(int restockProductId, int restockId, int productSuppliedId, ProductSupplied productSupplied, Restock restock, int quantity, double unityPrice, string productName)
         {
             RestockProductId = restockProductId;
@@ -49,6 +62,11 @@ namespace AppForClothes.API.Models
                    Quantity == product.Quantity &&
                    UnityPrice == product.UnityPrice &&
                    ProductName == product.ProductName;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(RestockProductId, RestockId, ProductSuppliedId, ProductSupplied, Restock, Quantity, UnityPrice, ProductName);
         }
     }
 }

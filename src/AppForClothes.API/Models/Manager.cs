@@ -1,4 +1,5 @@
-﻿namespace AppForClothes.API.Models
+﻿
+namespace AppForClothes.API.Models
 {
     public class Manager
     {
@@ -7,6 +8,14 @@
         public Manager(string email, string name, string telephoneNumber, string address, IList<Restock> restocks)
         {
             Email = email;
+            Name = name;
+            TelephoneNumber = telephoneNumber;
+            Address = address;
+            Restocks = restocks;
+        }
+
+        public Manager(string name, string telephoneNumber, string address, IList<Restock> restocks)
+        {
             Name = name;
             TelephoneNumber = telephoneNumber;
             Address = address;
@@ -32,6 +41,9 @@
                    EqualityComparer<IList<Restock>>.Default.Equals(Restocks, manager.Restocks);
         }
 
-
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Email, Name, TelephoneNumber, Address, Restocks);
+        }
     }
 }
