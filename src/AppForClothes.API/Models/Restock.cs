@@ -16,6 +16,16 @@ namespace AppForClothes.API.Models
             RestockProducts = restockProducts;
         }
 
+        public Restock(string deliveryAddress, PaymentMethodTypes paymentMethod, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
+        {
+            DeliveryAddress = deliveryAddress;
+            PaymentMethod = paymentMethod;
+            TotalPrice = totalPrice;
+            RestockDate = restockDate;
+            Manager = manager;
+            RestockProducts = restockProducts;
+        }
+
         [Key]
         public int RestockId { get; set; }
 
@@ -43,6 +53,11 @@ namespace AppForClothes.API.Models
                    RestockDate == restock.RestockDate &&
                    EqualityComparer<Manager>.Default.Equals(Manager, restock.Manager) &&
                    EqualityComparer<List<RestockProduct>>.Default.Equals(RestockProducts, restock.RestockProducts);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(RestockId, DeliveryAddress, PaymentMethod, TotalPrice, RestockDate, Manager, RestockProducts);
         }
     }
 

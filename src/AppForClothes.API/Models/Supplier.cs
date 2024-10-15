@@ -1,9 +1,18 @@
 ﻿
+
 namespace AppForClothes.API.Models
 {
     public class Supplier
     {
         public Supplier() { }
+
+        public Supplier(string name, string telephoneNumber, IList<ProductSupplied> productSupplied)
+        {
+            Name = name;
+            TelephoneNumber = telephoneNumber;
+            ProductSupplied = productSupplied;
+        }
+
         public Supplier(string email, string name, string telephoneNumber, IList<ProductSupplied> productSupplied)
         {
             Email = email;
@@ -24,6 +33,11 @@ namespace AppForClothes.API.Models
                    Name == supplier.Name &&
                    TelephoneNumber == supplier.TelephoneNumber &&
                    EqualityComparer<IList<ProductSupplied>>.Default.Equals(ProductSupplied, supplier.ProductSupplied);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Email, Name, TelephoneNumber, ProductSupplied);
         }
     }
 }

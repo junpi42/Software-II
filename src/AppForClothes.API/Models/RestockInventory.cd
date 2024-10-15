@@ -3,7 +3,7 @@
   <Class Name="AppForClothes.API.Models.Manager">
     <Position X="9.25" Y="2.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAQACAAAAAggAAAAAQAAAAAAAACAAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAAAAQACAAAAAggAAAAAQAAAAAAIACAAAAAAAAAAA=</HashCode>
       <FileName>Models\Manager.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
@@ -13,7 +13,7 @@
   <Class Name="AppForClothes.API.Models.Product">
     <Position X="1" Y="4" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AQACAAAAAAAAAAAAgABAAAQAAAAAAAAAAAAAgAAAAAA=</HashCode>
+      <HashCode>AQACAAAAAAAAAAQAgABAAAQAAAAAAIAAAAAAgAAAKAA=</HashCode>
       <FileName>Models\Product.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
@@ -23,7 +23,7 @@
   <Class Name="AppForClothes.API.Models.ProductSupplied">
     <Position X="4" Y="6" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>EAACAAAIAAAAAIAAgAAAAAAAAABAgAgAAAAAAAAAAAA=</HashCode>
+      <HashCode>EAACAAAIAAAAAIAAgAAAAAAAAABAgIgAAAAAAAAAAAA=</HashCode>
       <FileName>Models\ProductSupplied.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -37,7 +37,7 @@
   <Class Name="AppForClothes.API.Models.RestockProduct">
     <Position X="3.75" Y="2.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAIAAAAAAAAgAAIAEAIAABAAAEAAAAAgAAIAAA=</HashCode>
+      <HashCode>AAAAAAAIAAAAAAAAgAAIAEAIAABAAIEAAAAAgAAIAAA=</HashCode>
       <FileName>Models\RestockProduct.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -48,7 +48,7 @@
   <Class Name="AppForClothes.API.Models.Restock">
     <Position X="6.75" Y="2.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAABAAAAAAAAAAAAgCAAAEAAAAAAxAAAAAAAAAQAAAA=</HashCode>
+      <HashCode>AAABAAAAAAAAAAAAgCAAAEAAAAAAxIAAAAAAAAQAAAA=</HashCode>
       <FileName>Models\Restock.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -61,7 +61,7 @@
   <Class Name="AppForClothes.API.Models.Supplier">
     <Position X="7" Y="6" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACAAAAAggAAAAAQAAAAAAAEAAAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAAAAAACAAAAAggAAAAAQAAAAAAIEAAAAAAAAAAAA=</HashCode>
       <FileName>Models\Supplier.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>

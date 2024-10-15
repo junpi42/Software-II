@@ -12,20 +12,28 @@ namespace AppForClothes.API.Models
     {
 
         public Product() { }
-        public Product(int id, string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
+
+        public Product(int id, string name, int quantity, double purchasePrice, double sellPrice, string category, IList<ProductSupplied> productsSupplied, ICollection<Promotion> promotions)
         {
             Id = id;
             Name = name;
             Quantity = quantity;
             PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            Category = category;
             ProductsSupplied = productsSupplied;
+            Promotions = promotions;
         }
-        public Product(string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
+
+        public Product(string name, int quantity, double purchasePrice, double sellPrice, string category, IList<ProductSupplied> productsSupplied, ICollection<Promotion> promotions)
         {
             Name = name;
             Quantity = quantity;
             PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            Category = category;
             ProductsSupplied = productsSupplied;
+            Promotions = promotions;
         }
 
         [Key] public int Id { get; set; }
@@ -46,6 +54,7 @@ namespace AppForClothes.API.Models
         // n to n relation
         public ICollection<Promotion> Promotions { get; set; }
 
+        public override bool Equals(object? obj)
         public IList<CartItem> boughtClothes
         {
             get;
