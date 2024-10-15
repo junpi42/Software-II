@@ -12,7 +12,7 @@ namespace AppForClothes.API.Data
             public DbSet<Customer> Customers { get; set; }
             public DbSet<Membership> Memberships { get; set; }
             public DbSet<Promotion> Promotions { get; set; }
-    
+        public DbSet<Product> Products { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -29,6 +29,10 @@ namespace AppForClothes.API.Data
                 .HasOne(mp => mp.Promotion)
                 .WithMany(p => p.MembershipPromotions)
                 .HasForeignKey(mp => mp.PromotionId);
+            builder.Entity<Promotion>()
+            .HasMany(p => p.Products)
+            .WithMany(p => p.Promotions)
+            .UsingEntity(j => j.ToTable("PromotionProducts"));
         }
     }
 }
