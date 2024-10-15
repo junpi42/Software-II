@@ -1,17 +1,40 @@
-﻿namespace AppForClothes.API.Models
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Text;
+
+
+
+namespace AppForClothes.API.Models
 {
     public class Cart
     {
         public int CartId { get; set; }
 
-        // Relación con el usuario/cliente
-        public string UserId { get; set; }
+        
 
-        // Relación uno a muchos con los productos
-        public ICollection<CartItem> CartItems { get; set; }
+        public int NumberofClothes {  get; set; }
+
+
+        
+        
+
+        public IList<CartItem> boughtClotes
+        {
+            get => default;
+            set
+            {
+            }
+        }
+
+        
+
 
         // Total del carrito
-        public decimal TotalAmount;
+        public float TotalAmount;
         
     }
 }
