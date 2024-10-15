@@ -20,6 +20,13 @@ namespace AppForClothes.API.Models
             PurchasePrice = purchasePrice;
             ProductsSupplied = productsSupplied;
         }
+        public Product(string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
+        {
+            Name = name;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            ProductsSupplied = productsSupplied;
+        }
 
         [Key] public int Id { get; set; }
         public string Name { get; set; }
@@ -45,5 +52,20 @@ namespace AppForClothes.API.Models
             set;
         }
 
+        public override bool Equals(object? obj)
+        {
+            return obj is Product product &&
+                   Id == product.Id &&
+                   Name == product.Name &&
+                   Quantity == product.Quantity &&
+                   PurchasePrice == product.PurchasePrice &&
+                   SellPrice == product.SellPrice &&
+                   Category == product.Category;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Id, Name, Quantity, PurchasePrice, SellPrice, Category);
+        }
     }
 }
