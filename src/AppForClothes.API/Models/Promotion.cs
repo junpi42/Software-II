@@ -10,8 +10,9 @@
         public DateTime EndDate { get; set; }
 
         public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
+  
         
-        public ICollection<Product> Products { get; set; }
+        public ICollection<Product> Product { get; set; }
 
         public Campaign Campaign
         {
@@ -23,3 +24,5 @@
     }
 
 }
+
+
