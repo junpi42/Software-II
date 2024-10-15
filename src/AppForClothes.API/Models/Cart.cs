@@ -12,29 +12,15 @@ namespace AppForClothes.API.Models
 {
     public class Cart
     {
-        public int CartId { get; set; }
+        public int CartId { get; set; }  
 
         
-
-        public int NumberofClothes {  get; set; }
-
+        public int NumberofClothes { get; set; }
 
         
-        
+        public ICollection<CartItem> BoughtClothes { get; set; }  
 
-        public IList<CartItem> boughtClotes
-        {
-            get => default;
-            set
-            {
-            }
-        }
-
-        
-
-
-        // Total del carrito
-        public float TotalAmount;
-        
+        // Total amount for the cart
+        public float TotalAmount { get; set; } 
     }
 }

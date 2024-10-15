@@ -60,7 +60,7 @@ namespace AppForClothes.API.Data
                 .WithMany(p => p.MembershipPromotions)
                 .HasForeignKey(mp => mp.PromotionId);
             builder.Entity<Promotion>()
-            .HasMany(p => p.Products)
+            .HasMany(p => p.Product)
             .WithMany(p => p.Promotions)
             .UsingEntity(j => j.ToTable("PromotionProducts"));
 
@@ -69,7 +69,7 @@ namespace AppForClothes.API.Data
             builder.Entity<RestockProduct>().HasKey(pi => new { pi.RestockId, pi.ProductSuppliedId });
 
             builder.Entity<Cart>()
-              .HasMany(c => c.CartItems)
+              .HasMany(p => p.BoughtClothes)
               .WithOne(ci => ci.Cart)
               .HasForeignKey(ci => ci.CartId);
         }

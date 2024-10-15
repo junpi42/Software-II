@@ -41,8 +41,9 @@ namespace AppForClothes.API.Models
 
         public IList<CartItem> boughtClothes
         {
-            get => default;
-            set
+            get;
+            set;
         }
 
+    }
 }

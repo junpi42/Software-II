@@ -10,6 +10,8 @@ namespace AppForClothes.API.Models
 {
     public class CartItem
     {
+
+        public int CartId { get; set; }
         public Cart Cart
         {
             get => default;
