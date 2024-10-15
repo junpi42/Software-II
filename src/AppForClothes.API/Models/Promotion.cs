@@ -66,5 +66,3 @@ namespace AppForClothes.API.Models
         }
     }
 }
-
-

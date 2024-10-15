@@ -35,6 +35,13 @@ namespace AppForClothes.API.Models
             ProductsSupplied = productsSupplied;
             Promotions = promotions;
         }
+        public Product(string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
+        {
+            Name = name;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            ProductsSupplied = productsSupplied;
+        }
 
         [Key] public int Id { get; set; }
         public string Name { get; set; }
