@@ -1,7 +1,31 @@
-﻿namespace AppForClothes.API.Models
+﻿
+namespace AppForClothes.API.Models
 {
     public class Membership
     {
+
+        public Membership(int id, int customerId, float accumulatedSpending, string status, float vipThreshold)
+        {
+            Id = id;
+            CustomerId = customerId;
+            AccumulatedSpending = accumulatedSpending;
+            Status = status;
+            VipThreshold = vipThreshold;
+        }
+
+        public Membership(int customerId, float accumulatedSpending, string status, float vipThreshold)
+        {
+            CustomerId = customerId;
+            AccumulatedSpending = accumulatedSpending;
+            Status = status;
+            VipThreshold = vipThreshold;
+        }
+
+        public Membership()
+        {
+        }
+
+
         public int Id { get; set; }
         public int CustomerId { get; set; }
         public float AccumulatedSpending { get; set; }
@@ -10,7 +34,21 @@
 
         public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
         public Customer Customer { get; set; }
-    
 
-}
+        public override bool Equals(object? obj)
+        {
+            return obj is Membership membership &&
+                   Id == membership.Id &&
+                   CustomerId == membership.CustomerId &&
+                   AccumulatedSpending == membership.AccumulatedSpending &&
+                   Status == membership.Status &&
+                   VipThreshold == membership.VipThreshold;
+                   
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Id, CustomerId, AccumulatedSpending, Status, VipThreshold, Customer);
+        }
+    }
 }
