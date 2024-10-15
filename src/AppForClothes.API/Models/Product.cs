@@ -1,5 +1,4 @@
-﻿
-namespace AppForClothes.API.Models
+﻿namespace AppForClothes.API.Models
 {
     public class Product
     {
@@ -25,17 +24,15 @@ namespace AppForClothes.API.Models
         [Range(0, float.MaxValue, ErrorMessage = "Minimum price is 0 ")]
         [Display(Name = "Supplier Purchase Price")]
         public double PurchasePrice { get; set; }
+        public decimal Price { get; set; }
+        public string Category { get; set; }
 
         public IList<ProductSupplied> ProductsSupplied { get; set; }
+        // n to n relation
+        public ICollection<Promotion> Promotions { get; set; }
 
-        public override bool Equals(object? obj)
-        {
-            return obj is Product product &&
-                   Id == product.Id &&
-                   Name == product.Name &&
-                   Quantity == product.Quantity &&
-                   PurchasePrice == product.PurchasePrice &&
-                   EqualityComparer<IList<ProductSupplied>>.Default.Equals(ProductsSupplied, product.ProductsSupplied);
+            {
         }
     }
+
 }
