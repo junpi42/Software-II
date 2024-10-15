@@ -24,7 +24,7 @@
         [Range(0, float.MaxValue, ErrorMessage = "Minimum price is 0 ")]
         [Display(Name = "Supplier Purchase Price")]
         public double PurchasePrice { get; set; }
-        public decimal Price { get; set; }
+        public double SellPrice { get; set; }
         public string Category { get; set; }
 
         public IList<ProductSupplied> ProductsSupplied { get; set; }
