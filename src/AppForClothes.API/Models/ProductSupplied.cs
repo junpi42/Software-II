@@ -1,10 +1,22 @@
 ﻿
 
+
 namespace AppForClothes.API.Models
 {
     public class ProductSupplied
     {
         public ProductSupplied() { }
+
+        public ProductSupplied(int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice, IList<RestockProduct> restockProducts)
+        {
+            ProductId = productId;
+            SupplierEmail = supplierEmail;
+            Supplier = supplier;
+            Product = product;
+            UnityPrice = unityPrice;
+            RestockProducts = restockProducts;
+        }
+
         public ProductSupplied(int productSuppliedId, int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice, IList<RestockProduct> restockProducts)
         {
             ProductSuppliedId = productSuppliedId;
@@ -46,6 +58,11 @@ namespace AppForClothes.API.Models
                    EqualityComparer<Product>.Default.Equals(Product, supplied.Product) &&
                    UnityPrice == supplied.UnityPrice &&
                    EqualityComparer<IList<RestockProduct>>.Default.Equals(RestockProducts, supplied.RestockProducts);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(ProductSuppliedId, ProductId, SupplierEmail, Supplier, Product, UnityPrice, RestockProducts);
         }
     }
 }

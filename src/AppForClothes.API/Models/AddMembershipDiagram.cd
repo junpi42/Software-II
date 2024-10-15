@@ -3,43 +3,43 @@
   <Class Name="AppForClothes.API.Models.Customer">
     <Position X="2.25" Y="1.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAACAAAAACAAAAAAAAAAAAQAQAAAAAACAAgAAAAAAAA=</HashCode>
+      <HashCode>AAACAAAAACAAAAAAgAAAAAQAQAAAAIACAAgAAAAAAAA=</HashCode>
       <FileName>Models\Customer.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
       <Property Name="Membership" />
     </ShowAsAssociation>
   </Class>
-  <Class Name="AppForClothes.API.Models.Membership">
-    <Position X="5" Y="1.75" Width="1.5" />
-    <TypeIdentifier>
-      <HashCode>AAESAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAA=</HashCode>
-      <FileName>Models\Membership.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsAssociation>
-      <Property Name="Customer" />
-    </ShowAsAssociation>
-    <ShowAsCollectionAssociation>
-      <Property Name="MembershipPromotions" />
-    </ShowAsCollectionAssociation>
-  </Class>
   <Class Name="AppForClothes.API.Models.MembershipPromotion">
     <Position X="7.75" Y="1.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAABAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAAAACABAAAAAAAAAAAAAAQAAAAAAgAAAAAAAAAAA=</HashCode>
       <FileName>Models\MembershipPromotion.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Membership" />
       <Property Name="Promotion" />
+      <Property Name="Membership" />
     </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Promotion">
     <Position X="10.75" Y="1.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAACBAAAAAAAAAAAAAQgAAAACAAAAAAAAEACAAA=</HashCode>
+      <HashCode>AAACAAACBAAAAAAAgAAAAAQgAAEACIAAAAAAAEACAAA=</HashCode>
       <FileName>Models\Promotion.cs</FileName>
     </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="MembershipPromotions" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Membership">
+    <Position X="5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAESAAAEBAAAAAAAgAAAAAAAAAAAAJAAAAAAAAAIAAA=</HashCode>
+      <FileName>Models\Membership.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Customer" />
+    </ShowAsAssociation>
     <ShowAsCollectionAssociation>
       <Property Name="MembershipPromotions" />
     </ShowAsCollectionAssociation>
