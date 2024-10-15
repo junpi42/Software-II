@@ -1,4 +1,11 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Text;
+
 namespace AppForClothes.API.Models
 {
     public class Product
@@ -48,6 +55,13 @@ namespace AppForClothes.API.Models
         public ICollection<Promotion> Promotions { get; set; }
 
         public override bool Equals(object? obj)
+        public IList<CartItem> boughtClothes
+        {
+            get;
+            set;
+        }
+
+        public override bool Equals(object? obj)
         {
             return obj is Product product &&
                    Id == product.Id &&
@@ -56,7 +70,6 @@ namespace AppForClothes.API.Models
                    PurchasePrice == product.PurchasePrice &&
                    SellPrice == product.SellPrice &&
                    Category == product.Category;
-
         }
 
         public override int GetHashCode()
@@ -65,5 +78,3 @@ namespace AppForClothes.API.Models
         }
     }
 }
-
-
