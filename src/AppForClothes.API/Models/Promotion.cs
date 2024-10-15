@@ -12,6 +12,16 @@
         public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
     }
 }
+        
+        public ICollection<Product> Products { get; set; }
 
+        public Campaign Campaign
+        {
+            get => default;
+                set
+                {
+                }
+        }
+    }
 
-
+}

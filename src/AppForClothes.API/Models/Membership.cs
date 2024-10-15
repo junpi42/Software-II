@@ -10,7 +10,7 @@
 
         public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
         public Customer Customer { get; set; }
+    
 
-
-    }
+}
 }
