@@ -12,14 +12,13 @@ namespace AppForClothes.API.Models
     {
 
         public Product() { }
-        public Product(int id, string name, int quantity, double purchasePrice)
+        public Product(int id, string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
         {
             Id = id;
             Name = name;
             Quantity = quantity;
             PurchasePrice = purchasePrice;
-            
-            
+            ProductsSupplied = productsSupplied;
         }
 
         [Key] public int Id { get; set; }
@@ -36,12 +35,14 @@ namespace AppForClothes.API.Models
         public double SellPrice { get; set; }
         public string Category { get; set; }
 
+        public IList<ProductSupplied> ProductsSupplied { get; set; }
+        // n to n relation
+        public ICollection<Promotion> Promotions { get; set; }
+
         public IList<CartItem> boughtClothes
         {
             get => default;
             set
-            {
-            }
         }
-    }
+
 }
