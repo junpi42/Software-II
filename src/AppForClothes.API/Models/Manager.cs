@@ -2,6 +2,8 @@
 {
     public class Manager
     {
+
+        public Manager() { }
         public Manager(string email, string name, string telephoneNumber, string address, IList<Restock> restocks)
         {
             Email = email;

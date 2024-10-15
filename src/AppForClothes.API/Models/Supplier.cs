@@ -3,6 +3,7 @@ namespace AppForClothes.API.Models
 {
     public class Supplier
     {
+        public Supplier() { }
         public Supplier(string email, string name, string telephoneNumber, IList<ProductSupplied> productSupplied)
         {
             Email = email;

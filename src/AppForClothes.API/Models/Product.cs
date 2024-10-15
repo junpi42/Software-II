@@ -3,6 +3,8 @@ namespace AppForClothes.API.Models
 {
     public class Product
     {
+
+        public Product() { }
         public Product(int id, string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
         {
             Id = id;

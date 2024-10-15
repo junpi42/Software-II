@@ -22,6 +22,158 @@ namespace AppForClothes.API.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AppForClothes.API.Models.Manager", b =>
+                {
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TelephoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Email");
+
+                    b.ToTable("Manager");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Product", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("PurchasePrice")
+                        .HasColumnType("float");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Product");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.ProductSupplied", b =>
+                {
+                    b.Property<string>("SupplierEmail")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductSuppliedId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("UnityPrice")
+                        .HasColumnType("float");
+
+                    b.HasKey("SupplierEmail", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductSupplied");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Restock", b =>
+                {
+                    b.Property<int>("RestockId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RestockId"));
+
+                    b.Property<string>("DeliveryAddress")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ManagerEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RestockDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("TotalPrice")
+                        .HasColumnType("float");
+
+                    b.HasKey("RestockId");
+
+                    b.HasIndex("ManagerEmail");
+
+                    b.ToTable("Restock");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.RestockProduct", b =>
+                {
+                    b.Property<int>("RestockId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductSuppliedId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductSuppliedProductId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductSuppliedSupplierEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RestockProductId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("UnityPrice")
+                        .HasColumnType("float");
+
+                    b.HasKey("RestockId", "ProductSuppliedId");
+
+                    b.HasIndex("ProductSuppliedSupplierEmail", "ProductSuppliedProductId");
+
+                    b.ToTable("RestockProduct");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Supplier", b =>
+                {
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TelephoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Email");
+
+                    b.ToTable("Supplier");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -220,6 +372,55 @@ namespace AppForClothes.API.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("AppForClothes.API.Models.ProductSupplied", b =>
+                {
+                    b.HasOne("AppForClothes.API.Models.Product", "Product")
+                        .WithMany("ProductsSupplied")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppForClothes.API.Models.Supplier", "Supplier")
+                        .WithMany("ProductSupplied")
+                        .HasForeignKey("SupplierEmail")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Restock", b =>
+                {
+                    b.HasOne("AppForClothes.API.Models.Manager", "Manager")
+                        .WithMany("Restocks")
+                        .HasForeignKey("ManagerEmail")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Manager");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.RestockProduct", b =>
+                {
+                    b.HasOne("AppForClothes.API.Models.Restock", "Restock")
+                        .WithMany("RestockProducts")
+                        .HasForeignKey("RestockId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppForClothes.API.Models.ProductSupplied", "ProductSupplied")
+                        .WithMany("RestockProducts")
+                        .HasForeignKey("ProductSuppliedSupplierEmail", "ProductSuppliedProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductSupplied");
+
+                    b.Navigation("Restock");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -269,6 +470,31 @@ namespace AppForClothes.API.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Manager", b =>
+                {
+                    b.Navigation("Restocks");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Product", b =>
+                {
+                    b.Navigation("ProductsSupplied");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.ProductSupplied", b =>
+                {
+                    b.Navigation("RestockProducts");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Restock", b =>
+                {
+                    b.Navigation("RestockProducts");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Supplier", b =>
+                {
+                    b.Navigation("ProductSupplied");
                 });
 #pragma warning restore 612, 618
         }

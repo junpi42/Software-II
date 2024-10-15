@@ -3,6 +3,7 @@ namespace AppForClothes.API.Models
 {
     public class RestockProduct
     {
+        public RestockProduct() { }
         public RestockProduct(int restockProductId, int restockId, int productSuppliedId, ProductSupplied productSupplied, Restock restock, int quantity, double unityPrice, string productName)
         {
             RestockProductId = restockProductId;

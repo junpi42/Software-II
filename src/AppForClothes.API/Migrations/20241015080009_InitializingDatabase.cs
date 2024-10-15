@@ -51,6 +51,48 @@ namespace AppForClothes.API.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Manager",
+                columns: table => new
+                {
+                    Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TelephoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Manager", x => x.Email);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Product",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    PurchasePrice = table.Column<double>(type: "float", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Product", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Supplier",
+                columns: table => new
+                {
+                    Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TelephoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Supplier", x => x.Email);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AspNetRoleClaims",
                 columns: table => new
                 {
@@ -156,6 +198,85 @@ namespace AppForClothes.API.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Restock",
+                columns: table => new
+                {
+                    RestockId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DeliveryAddress = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PaymentMethod = table.Column<int>(type: "int", nullable: false),
+                    TotalPrice = table.Column<double>(type: "float", nullable: false),
+                    RestockDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ManagerEmail = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Restock", x => x.RestockId);
+                    table.ForeignKey(
+                        name: "FK_Restock_Manager_ManagerEmail",
+                        column: x => x.ManagerEmail,
+                        principalTable: "Manager",
+                        principalColumn: "Email",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProductSupplied",
+                columns: table => new
+                {
+                    ProductId = table.Column<int>(type: "int", nullable: false),
+                    SupplierEmail = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProductSuppliedId = table.Column<int>(type: "int", nullable: false),
+                    UnityPrice = table.Column<double>(type: "float", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProductSupplied", x => new { x.SupplierEmail, x.ProductId });
+                    table.ForeignKey(
+                        name: "FK_ProductSupplied_Product_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Product",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ProductSupplied_Supplier_SupplierEmail",
+                        column: x => x.SupplierEmail,
+                        principalTable: "Supplier",
+                        principalColumn: "Email",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RestockProduct",
+                columns: table => new
+                {
+                    RestockId = table.Column<int>(type: "int", nullable: false),
+                    ProductSuppliedId = table.Column<int>(type: "int", nullable: false),
+                    RestockProductId = table.Column<int>(type: "int", nullable: false),
+                    ProductSuppliedSupplierEmail = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ProductSuppliedProductId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    UnityPrice = table.Column<double>(type: "float", nullable: false),
+                    ProductName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RestockProduct", x => new { x.RestockId, x.ProductSuppliedId });
+                    table.ForeignKey(
+                        name: "FK_RestockProduct_ProductSupplied_ProductSuppliedSupplierEmail_ProductSuppliedProductId",
+                        columns: x => new { x.ProductSuppliedSupplierEmail, x.ProductSuppliedProductId },
+                        principalTable: "ProductSupplied",
+                        principalColumns: new[] { "SupplierEmail", "ProductId" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_RestockProduct_Restock_RestockId",
+                        column: x => x.RestockId,
+                        principalTable: "Restock",
+                        principalColumn: "RestockId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
                 table: "AspNetRoleClaims",
@@ -194,6 +315,21 @@ namespace AppForClothes.API.Migrations
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProductSupplied_ProductId",
+                table: "ProductSupplied",
+                column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Restock_ManagerEmail",
+                table: "Restock",
+                column: "ManagerEmail");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RestockProduct_ProductSuppliedSupplierEmail_ProductSuppliedProductId",
+                table: "RestockProduct",
+                columns: new[] { "ProductSuppliedSupplierEmail", "ProductSuppliedProductId" });
         }
 
         /// <inheritdoc />
@@ -215,10 +351,28 @@ namespace AppForClothes.API.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "RestockProduct");
+
+            migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
+
+            migrationBuilder.DropTable(
+                name: "ProductSupplied");
+
+            migrationBuilder.DropTable(
+                name: "Restock");
+
+            migrationBuilder.DropTable(
+                name: "Product");
+
+            migrationBuilder.DropTable(
+                name: "Supplier");
+
+            migrationBuilder.DropTable(
+                name: "Manager");
         }
     }
 }

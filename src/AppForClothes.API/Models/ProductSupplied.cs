@@ -4,6 +4,7 @@ namespace AppForClothes.API.Models
 {
     public class ProductSupplied
     {
+        public ProductSupplied() { }
         public ProductSupplied(int productSuppliedId, int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice, IList<RestockProduct> restockProducts)
         {
             ProductSuppliedId = productSuppliedId;

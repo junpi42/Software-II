@@ -3,6 +3,8 @@ namespace AppForClothes.API.Models
 {
     public class Restock
     {
+
+        public Restock() { }
         public Restock(int restockId, string deliveryAddress, PaymentMethodTypes paymentMethod, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
         {
             RestockId = restockId;
