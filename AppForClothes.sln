@@ -21,12 +21,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "requirements", "requirement
 	ProjectSection(SolutionItems) = preProject
 		requirements\Use Case - Create Promotion.docx = requirements\Use Case - Create Promotion.docx
 		requirements\Use Case - Restock Inventory.docx = requirements\Use Case - Restock Inventory.docx
-	EndProjectSection
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AppForClothes.UIT", "test\AppForClothes.UIT\AppForClothes.UIT.csproj", "{1D7A0728-6957-4E31-91C9-B36F0F52C3EF}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "requirements", "requirements", "{1749FF9D-E8BC-4BD9-B39F-5AD621B775CF}"
-	ProjectSection(SolutionItems) = preProject
-		requirements\Use_Case_-_buying_clothes1.1.docx = requirements\Use_Case_-_buying_clothes1.1.docx
+		requirements\Use_Case_-_buying_clothes.docx = requirements\Use_Case_-_buying_clothes.docx
 	EndProjectSection
 EndProject
 Global

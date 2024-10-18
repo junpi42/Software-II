@@ -61,7 +61,6 @@ namespace AppForClothes.API.Models
         // n to n relation
         public ICollection<Promotion> Promotions { get; set; }
 
-        public override bool Equals(object? obj)
         public IList<CartItem> boughtClothes
         {
             get;
