@@ -12,57 +12,51 @@ namespace AppForClothes.API.Models
     {
         public Promotion() { }
 
-        public Promotion(int promotionId, string name, decimal? discountAmount, decimal? discountPercentage, DateTime startDate, DateTime endDate, ICollection<Product> product)
+        public Promotion(int id, string name, decimal? discountPercentage, DateTime startDate, DateTime endDate, ICollection<PromotedProduct> promotedProduct)
         {
-            PromotionId = promotionId;
+            Id = id;
             Name = name;
-            DiscountAmount = discountAmount;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            Product = product;
+            PromotedProduct = promotedProduct;
         }
 
-        public Promotion(string name, decimal? discountAmount, decimal? discountPercentage, DateTime startDate, DateTime endDate, ICollection<Product> product)
+        public Promotion(string name, decimal? discountPercentage, DateTime startDate, DateTime endDate, ICollection<PromotedProduct> promotedProduct)
         {
             Name = name;
-            DiscountAmount = discountAmount;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            Product = product;
+            PromotedProduct = promotedProduct;
         }
 
-        public int PromotionId { get; set; }
+        public int Id { get; set; }
         public string Name { get; set; }
-        public decimal? DiscountAmount { get; set; }
         public decimal? DiscountPercentage { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
-        public ICollection<Product> Product { get; set; }
-        public Campaign Campaign { get; set; }
+        public ICollection<PromotedProduct> PromotedProduct { get; set; }
 
-        public override bool Equals(object obj)
+        
+
+
+        public override bool Equals(object? obj)
         {
-            if (obj == null || GetType() != obj.GetType())
-            {
-                return false;
-            }
-
-            var other = (Promotion)obj;
-
-            return PromotionId == other.PromotionId &&
-                   Name == other.Name &&
-                   DiscountAmount == other.DiscountAmount &&
-                   DiscountPercentage == other.DiscountPercentage &&
-                   StartDate == other.StartDate &&
-                   EndDate == other.EndDate;
+            return obj is Promotion promotion &&
+                   Id == promotion.Id &&
+                   Name == promotion.Name &&
+                   DiscountPercentage == promotion.DiscountPercentage &&
+                   StartDate == promotion.StartDate &&
+                   EndDate == promotion.EndDate &&
+                   EqualityComparer<ICollection<MembershipPromotion>>.Default.Equals(MembershipPromotions, promotion.MembershipPromotions) &&
+                   EqualityComparer<ICollection<PromotedProduct>>.Default.Equals(PromotedProduct, promotion.PromotedProduct);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(PromotionId, Name, DiscountAmount, DiscountPercentage, StartDate, EndDate);
+            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, MembershipPromotions, PromotedProduct);
         }
     }
 }

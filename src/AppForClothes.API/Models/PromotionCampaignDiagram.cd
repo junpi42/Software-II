@@ -1,31 +1,35 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ClassDiagram MajorVersion="1" MinorVersion="1">
-  <Class Name="AppForClothes.API.Models.Campaign">
-    <Position X="1" Y="1.5" Width="1.5" />
+  <Class Name="AppForClothes.API.Models.PromotedProduct">
+    <Position X="7.25" Y="2" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAQAAAAAAAAAAAAAAAAAAQgAAAAAAAAAAAAAEAAIAA=</HashCode>
-      <FileName>Models\Campaign.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="Promotions" />
-    </ShowAsCollectionAssociation>
-  </Class>
-  <Class Name="AppForClothes.API.Models.Promotion">
-    <Position X="3.75" Y="1.5" Width="1.5" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAACBAAAAAAAAAAAAAQgAAEACAAAAAAAAEACAAQ=</HashCode>
-      <FileName>Models\Promotion.cs</FileName>
+      <HashCode>EAACAAACABAAAAAAgAAAAAAAAAAAAIAAAAAAAAACAAA=</HashCode>
+      <FileName>Models\PromotedProduct.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Campaign" />
+      <Property Name="Product" />
+      <Property Name="Promotion" />
     </ShowAsAssociation>
   </Class>
-  <Class Name="AppForClothes.API.Models.Product">
-    <Position X="6.5" Y="1.5" Width="1.5" />
+  <Class Name="AppForClothes.API.Models.Promotion">
+    <Position X="10.5" Y="2" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AQACAAAAAAAAAAQAAABAAAQAAAAAAAAAAAAAgAAAKAA=</HashCode>
+      <HashCode>AAACAAAABAAAAAAAgAQAAAQgAAAAAIAAAAAAAEACAAA=</HashCode>
+      <FileName>Models\Promotion.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="PromotedProduct" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Product">
+    <Position X="4" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQACAAAAgAAAAAQAgABAAAQAAAAAAIAAAAAAgIAACAA=</HashCode>
       <FileName>Models\Product.cs</FileName>
     </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="promotedProducts" />
+    </ShowAsCollectionAssociation>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>
