@@ -10,33 +10,7 @@ namespace AppForClothes.API.Models
     {
         public Product() { }
 
-        public Product(
-            string name,
-            int quantity,
-            decimal purchasePrice,
-            decimal sellPrice = 0.0m,
-            string category = "",
-            ICollection<ProductSupplied> productsSupplied = null,
-            ICollection<Promotion> promotions = null)
-        {
-            Name = name;
-            Quantity = quantity;
-            PurchasePrice = purchasePrice;
-            SellPrice = sellPrice;
-            Category = category;
-            ProductsSupplied = productsSupplied ?? new List<ProductSupplied>();
-            Promotions = promotions ?? new List<Promotion>();
-        }
-
-        public Product(
-            int id,
-            string name,
-            int quantity,
-            decimal purchasePrice,
-            decimal sellPrice = 0.0m,
-            string category = "",
-            ICollection<ProductSupplied> productsSupplied = null,
-            ICollection<Promotion> promotions = null)
+        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, string category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
         {
             Id = id;
             Name = name;
@@ -44,10 +18,22 @@ namespace AppForClothes.API.Models
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
             Category = category;
-            ProductsSupplied = productsSupplied ?? new List<ProductSupplied>();
-            Promotions = promotions ?? new List<Promotion>();
+            this.promotedProducts = promotedProducts;
+            ProductsSupplied = productsSupplied;
+            CartItems = cartItems;
         }
 
+        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, string category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        {
+            Name = name;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            Category = category;
+            this.promotedProducts = promotedProducts;
+            ProductsSupplied = productsSupplied;
+            CartItems = cartItems;
+        }
 
         public int Id { get; set; }
 
@@ -68,8 +54,8 @@ namespace AppForClothes.API.Models
 
         public string Category { get; set; }
 
+        public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-        public ICollection<Promotion> Promotions { get; set; } = new List<Promotion>();
         public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
 
         public override bool Equals(object? obj)

@@ -1,28 +1,35 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ClassDiagram MajorVersion="1" MinorVersion="1">
   <Class Name="AppForClothes.API.Models.PromotedProduct">
-    <Position X="11.5" Y="2.25" Width="1.5" />
+    <Position X="7.25" Y="2" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAQAAAAAAAAAAAAgAAAAAQgAAAAAIAAAAAAAEAAAAA=</HashCode>
+      <HashCode>EAACAAACABAAAAAAgAAAAAAAAAAAAIAAAAAAAAACAAA=</HashCode>
       <FileName>Models\PromotedProduct.cs</FileName>
     </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Product" />
+      <Property Name="Promotion" />
+    </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Promotion">
-    <Position X="7.25" Y="2" Width="1.5" />
-    <Compartments>
-      <Compartment Name="Properties" Collapsed="true" />
-    </Compartments>
+    <Position X="10.5" Y="2" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAACAAAABAAAAAAAgAQAAAQgAAAAAIAAAAAAAEACAAA=</HashCode>
       <FileName>Models\Promotion.cs</FileName>
     </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="PromotedProduct" />
+    </ShowAsCollectionAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Product">
-    <Position X="4.5" Y="2" Width="1.5" />
+    <Position X="4" Y="2" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AQACAAAAgAAAAAQAgABAAAQAAAAAAIAAAAAAgAAAKAA=</HashCode>
+      <HashCode>AQACAAAAgAAAAAQAgABAAAQAAAAAAIAAAAAAgIAACAA=</HashCode>
       <FileName>Models\Product.cs</FileName>
     </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="promotedProducts" />
+    </ShowAsCollectionAssociation>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>

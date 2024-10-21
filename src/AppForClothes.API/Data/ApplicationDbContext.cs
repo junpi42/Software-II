@@ -59,10 +59,7 @@ namespace AppForClothes.API.Data
                 .HasOne(mp => mp.Promotion)
                 .WithMany(p => p.MembershipPromotions)
                 .HasForeignKey(mp => mp.PromotionId);
-            builder.Entity<Promotion>()
-            .HasMany(p => p.Product)
-            .WithMany(p => p.Promotions)
-            .UsingEntity(j => j.ToTable("PromotionProducts"));
+           
 
 
             builder.Entity<ProductSupplied>().HasKey(pi => new { pi.SupplierEmail, pi.ProductId });
