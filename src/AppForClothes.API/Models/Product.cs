@@ -2,18 +2,41 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Text;
 
 namespace AppForClothes.API.Models
 {
+    [Index(nameof(Name), IsUnique = true)]
     public class Product
     {
-
         public Product() { }
 
-        public Product(int id, string name, int quantity, double purchasePrice, double sellPrice, string category, IList<ProductSupplied> productsSupplied, ICollection<Promotion> promotions)
+        public Product(
+            string name,
+            int quantity,
+            decimal purchasePrice,
+            decimal sellPrice = 0.0m,
+            string category = "",
+            ICollection<ProductSupplied> productsSupplied = null,
+            ICollection<Promotion> promotions = null)
+        {
+            Name = name;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            Category = category;
+            ProductsSupplied = productsSupplied ?? new List<ProductSupplied>();
+            Promotions = promotions ?? new List<Promotion>();
+        }
+
+        public Product(
+            int id,
+            string name,
+            int quantity,
+            decimal purchasePrice,
+            decimal sellPrice = 0.0m,
+            string category = "",
+            ICollection<ProductSupplied> productsSupplied = null,
+            ICollection<Promotion> promotions = null)
         {
             Id = id;
             Name = name;
@@ -21,66 +44,42 @@ namespace AppForClothes.API.Models
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
             Category = category;
-            ProductsSupplied = productsSupplied;
-            Promotions = promotions;
+            ProductsSupplied = productsSupplied ?? new List<ProductSupplied>();
+            Promotions = promotions ?? new List<Promotion>();
         }
 
-        public Product(string name, int quantity, double purchasePrice, double sellPrice, string category, IList<ProductSupplied> productsSupplied, ICollection<Promotion> promotions)
-        {
-            Name = name;
-            Quantity = quantity;
-            PurchasePrice = purchasePrice;
-            SellPrice = sellPrice;
-            Category = category;
-            ProductsSupplied = productsSupplied;
-            Promotions = promotions;
-        }
-        public Product(string name, int quantity, double purchasePrice, IList<ProductSupplied> productsSupplied)
-        {
-            Name = name;
-            Quantity = quantity;
-            PurchasePrice = purchasePrice;
-            ProductsSupplied = productsSupplied;
-        }
 
-        [Key] public int Id { get; set; }
+        public int Id { get; set; }
+
+        [StringLength(50, ErrorMessage = "Name can not be longer than 50 characters.")]
         public string Name { get; set; }
 
-        [Required]
+        
         public int Quantity { get; set; }
 
-        [Required]
+        
         [DataType(DataType.Currency)]
-        [Range(0, float.MaxValue, ErrorMessage = "Minimum price is 0 ")]
-        [Display(Name = "Supplier Purchase Price")]
-        public double PurchasePrice { get; set; }
-        public double SellPrice { get; set; }
+        [Range(0.1, double.MaxValue, ErrorMessage = "Minimum price is 0.1")]
+        public decimal PurchasePrice { get; set; }
+
+        [DataType(DataType.Currency)]
+        [Range(0.1,300, ErrorMessage = "Sell price must be greater than or equal to 0.1 and lower or equal than 300")]
+        public decimal SellPrice { get; set; }
+
         public string Category { get; set; }
 
-        public IList<ProductSupplied> ProductsSupplied { get; set; }
-        // n to n relation
-        public ICollection<Promotion> Promotions { get; set; }
-
-        public IList<CartItem> boughtClothes
-        {
-            get;
-            set;
-        }
+        public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
+        public ICollection<Promotion> Promotions { get; set; } = new List<Promotion>();
+        public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
 
         public override bool Equals(object? obj)
         {
-            return obj is Product product &&
-                   Id == product.Id &&
-                   Name == product.Name &&
-                   Quantity == product.Quantity &&
-                   PurchasePrice == product.PurchasePrice &&
-                   SellPrice == product.SellPrice &&
-                   Category == product.Category;
+            return obj is Product product && Id == product.Id;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, Quantity, PurchasePrice, SellPrice, Category);
+            return Id.GetHashCode();
         }
     }
 }
