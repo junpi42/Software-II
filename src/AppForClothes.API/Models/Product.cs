@@ -10,7 +10,7 @@ namespace AppForClothes.API.Models
     {
         public Product() { }
 
-        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, string category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
         {
             Id = id;
             Name = name;
@@ -23,7 +23,7 @@ namespace AppForClothes.API.Models
             CartItems = cartItems;
         }
 
-        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, string category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
         {
             Name = name;
             Quantity = quantity;
@@ -52,7 +52,7 @@ namespace AppForClothes.API.Models
         [Range(0.1,300, ErrorMessage = "Sell price must be greater than or equal to 0.1 and lower or equal than 300")]
         public decimal SellPrice { get; set; }
 
-        public string Category { get; set; }
+        public Category Category { get; set; }
 
         public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
