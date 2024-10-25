@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿//I add this line because if not it doesn't recognize the class, but I don't know if it has to be added or not
+using AppForClothes.API.ProductDTOs;
+
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Runtime.InteropServices;
 
@@ -32,11 +35,21 @@ namespace AppForClothes.API.Controllers
 
         [HttpGet]
         [Route("[action]")]
-        [ProduceResponseType(typeof(IList<Cloth>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetMoviesForRental()
+        
+        [ProducesResponseType(typeof(IList<ProductForBuyingDTO>), (int)HttpStatusCode.OK)]
+        public async Task<ActionResult> GetMoviesForRental(string? name, string? category)
         {
-            IList<Cloth> cloth = await _context.Cloths.ToListAsync();
-            return Ok(cloths);
+            IList<ProductForBuyingDTO> cloth = await _context
+                .Products
+               
+                .Include(m=>m.Category)
+                //.Include(m=>RentalItems).ThenInclude(ri=>ri.Rental)
+                .Where(m=>m.Name.Contains(name) || name==null)
+                &&(m.Category.Name==category || category==null)
+                .OrderBy(m=>m.Title)
+                .Select(m=> new ProductForBuyingDTO(m.Id, m.Name, m.Category.Name, TODO)
+                .ToLystAsync();
+            return Ok(products);
         }
     }
 }
