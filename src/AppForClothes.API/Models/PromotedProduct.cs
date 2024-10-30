@@ -12,8 +12,9 @@ namespace AppForClothes.API.Models
     {
         public PromotedProduct() { }
 
-        public PromotedProduct(Product product, Promotion promotion, decimal? discountPercentage, decimal pricewithdiscount)
+        public PromotedProduct(int id, Product product, Promotion promotion, decimal? discountPercentage, decimal pricewithdiscount)
         {
+            id = Id;
             Product = product;
             ProductId = product.Id;
             Promotion = promotion;
@@ -23,6 +24,7 @@ namespace AppForClothes.API.Models
         }
 
 
+        public int Id { get; set; }
         public Product Product { get; set; }
         public int ProductId { get; set; }
         public Promotion Promotion { get; set; }
