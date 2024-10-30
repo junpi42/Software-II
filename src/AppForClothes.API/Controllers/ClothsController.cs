@@ -41,15 +41,14 @@ namespace AppForClothes.API.Controllers
         {
             IList<ProductForBuyingDTO> cloth = await _context
                 .Products
-               
                 .Include(m=>m.Category)
-                //.Include(m=>RentalItems).ThenInclude(ri=>ri.Rental)
+                .Include(m=>BuyingItems).ThenInclude(ri=>ri.Buying)
                 .Where(m=>m.Name.Contains(name) || name==null)
                 &&(m.Category.Name==category || category==null)
                 .OrderBy(m=>m.Title)
-                .Select(m=> new ProductForBuyingDTO(m.Id, m.Name, m.Category.Name, TODO)
+                .Select(m=> new ProductForBuyingDTO(m.Id, m.Name, m.Category.Name, m.BuyingItems.Max(ri=>ri))
                 .ToLystAsync();
-            return Ok(products);
+            return Ok(cloth);
         }
     }
 }
