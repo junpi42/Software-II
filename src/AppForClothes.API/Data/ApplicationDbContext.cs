@@ -19,7 +19,7 @@ namespace AppForClothes.API.Data
 
         }
             public DbSet<Customer> Customers { get; set; }
-            public DbSet<Membership> Memberships { get; set; }
+            public DbSet<MembershipCustomer> Memberships { get; set; }
             public DbSet<Promotion> Promotions { get; set; }
             public DbSet<Product> Products { get; set; }
             public DbSet<Cart> Carts { get; set; }
@@ -29,15 +29,15 @@ namespace AppForClothes.API.Data
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<MembershipPromotion>()
+            builder.Entity<Membership>()
                 .HasKey(mp => new { mp.MembershipId, mp.PromotionId }); 
 
-            builder.Entity<MembershipPromotion>()
+            builder.Entity<Membership>()
                 .HasOne(mp => mp.Membership)
                 .WithMany(m => m.MembershipPromotions)
                 .HasForeignKey(mp => mp.MembershipId);
 
-            builder.Entity<MembershipPromotion>()
+            builder.Entity<Membership>()
                 .HasOne(mp => mp.Promotion)
                 .WithMany(p => p.MembershipPromotions)
                 .HasForeignKey(mp => mp.PromotionId);
@@ -45,17 +45,17 @@ namespace AppForClothes.API.Data
             builder.Entity<Customer>()
             .HasOne(c => c.Membership)
             .WithOne(m => m.Customer)
-            .HasForeignKey<Membership>(m => m.CustomerId);
+            .HasForeignKey<MembershipCustomer>(m => m.CustomerId);
 
-            builder.Entity<MembershipPromotion>()
+            builder.Entity<Membership>()
                 .HasKey(mp => new { mp.MembershipId, mp.PromotionId }); 
 
-            builder.Entity<MembershipPromotion>()
+            builder.Entity<Membership>()
                 .HasOne(mp => mp.Membership)
                 .WithMany(m => m.MembershipPromotions)
                 .HasForeignKey(mp => mp.MembershipId);
 
-            builder.Entity<MembershipPromotion>()
+            builder.Entity<Membership>()
                 .HasOne(mp => mp.Promotion)
                 .WithMany(p => p.MembershipPromotions)
                 .HasForeignKey(mp => mp.PromotionId);
