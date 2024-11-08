@@ -12,18 +12,16 @@ namespace AppForClothes.API.Data
         public DbSet<Restock> Restock { get; set; }
         public DbSet<Supplier> Supplier { get; set; }
         public DbSet<Product> Product { get; set; }
-
-
+        public DbSet<Customer> Customers { get; set; }
+        public DbSet<Membership> Memberships { get; set; }
+        public DbSet<Promotion> Promotions { get; set; }
+        public DbSet<Product> Products { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
         public ApplicationDbContext(DbContextOptions options) : base(options)
         {
 
         }
-            public DbSet<Customer> Customers { get; set; }
-            public DbSet<Membership> Memberships { get; set; }
-            public DbSet<Promotion> Promotions { get; set; }
-            public DbSet<Product> Products { get; set; }
-            public DbSet<Cart> Carts { get; set; }
-            public DbSet<CartItem> CartItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -65,10 +63,7 @@ namespace AppForClothes.API.Data
             builder.Entity<ProductSupplied>().HasKey(pi => new { pi.SupplierEmail, pi.ProductId });
             builder.Entity<RestockProduct>().HasKey(pi => new { pi.RestockId, pi.ProductSuppliedId });
 
-            builder.Entity<Cart>()
-              .HasMany(p => p.BoughtClothes)
-              .WithOne(ci => ci.Cart)
-              .HasForeignKey(ci => ci.CartId);
+            
         }
     }
 }

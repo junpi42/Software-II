@@ -10,7 +10,7 @@ namespace AppForClothes.API.Models
     {
         public Product() { }
 
-        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied)
         {
             Id = id;
             Name = name;
@@ -20,10 +20,10 @@ namespace AppForClothes.API.Models
             Category = category;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            CartItems = cartItems;
+            
         }
 
-        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied)
         {
             Name = name;
             Quantity = quantity;
@@ -32,7 +32,7 @@ namespace AppForClothes.API.Models
             Category = category;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            CartItems = cartItems;
+            
         }
 
         public int Id { get; set; }
@@ -56,7 +56,7 @@ namespace AppForClothes.API.Models
 
         public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-        public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
+        
 
         public override bool Equals(object? obj)
         {
