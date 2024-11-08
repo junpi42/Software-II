@@ -35,7 +35,22 @@ namespace AppForClothes.API.Models
             }
         }
 
-       
+        public Order Order
+        {
+            get;
+            set
+            {
+            }
+        }
+
+        public Product Product
+        {
+            get => default;
+            set
+            {
+            }
+        }
+
         public OrderItem() { }
 
         

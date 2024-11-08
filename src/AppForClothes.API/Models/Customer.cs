@@ -11,6 +11,14 @@ namespace AppForClothes.API.Models
 
         public Membership Membership { get; set; }
 
+        public ICollection<Order> Orders
+        {
+            get;
+            set
+            {
+            }
+        }
+
         public Customer(int id, string name, string email, string password, float totalSpending, Membership membership)
         {
             Id = id;

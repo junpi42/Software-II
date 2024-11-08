@@ -24,7 +24,15 @@ namespace AppForClothes.API.Models
         [Display(Name = "Order Date")]
         public DateTime OrderDate { get; set; } = DateTime.Now;
 
-        public ICollection<OrderItem> OrderItems { get; set; }
+        public ICollection<OrderItem> OrderItem { get; set; }
+
+        public Customer Customer
+        {
+            get;
+            set
+            {
+            }
+        }
 
         public Order(int id, int customerId, string shippingAddress, double totalPrice, DateTime orderDate)
         {
@@ -33,7 +41,7 @@ namespace AppForClothes.API.Models
             ShippingAddress = shippingAddress;
             TotalPrice = totalPrice;
             OrderDate = orderDate;
-            OrderItems = new List<OrderItem>();  // Inicializando la colección como una lista vacía
+            OrderItem = new List<OrderItem>();  // Inicializando la colección como una lista vacía
         }
 
 
