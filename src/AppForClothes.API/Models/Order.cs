@@ -28,7 +28,7 @@ namespace AppForClothes.API.Models
 
         public Customer Customer
         {
-            get;
+            get => default;
             set
             {
             }

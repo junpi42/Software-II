@@ -57,9 +57,9 @@ namespace AppForClothes.API.Models
         public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
 
-        public ICollection<OrderItem> OrderLines
+        public IList<OrderItem> OrderLines
         {
-            get;
+            get => default;
             set
             {
             }

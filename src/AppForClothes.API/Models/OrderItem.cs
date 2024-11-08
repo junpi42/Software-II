@@ -37,7 +37,7 @@ namespace AppForClothes.API.Models
 
         public Order Order
         {
-            get;
+            get => default;
             set
             {
             }
