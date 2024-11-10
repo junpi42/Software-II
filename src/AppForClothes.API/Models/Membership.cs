@@ -33,7 +33,7 @@ namespace AppForClothes.API.Models
         public float VipThreshold { get; set; }
 
         public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
-        public Customer Customer { get; set; }
+        public ApplicationUser Customer { get; set; }
 
         public override bool Equals(object? obj)
         {

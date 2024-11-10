@@ -1,7 +1,54 @@
-using Microsoft.AspNetCore.Identity;
+﻿
 namespace AppForClothes.API.Models
 {
-    public class ApplicationUser : IdentityUser
+    public class ApplicationUser
     {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public string Password { get; set; }
+        public float TotalSpending { get; set; }
+
+        public Membership Membership { get; set; }
+
+        public ApplicationUser(int id, string name, string email, string password, float totalSpending, Membership membership)
+        {
+            Id = id;
+            Name = name;
+            Email = email;
+            Password = password;
+            TotalSpending = totalSpending;
+            Membership = membership;
+        }
+
+        public ApplicationUser(string name, string email, string password, float totalSpending, Membership membership)
+        {
+            Name = name;
+            Email = email;
+            Password = password;
+            TotalSpending = totalSpending;
+            Membership = membership;
+        }
+
+        public ApplicationUser()
+        {
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is ApplicationUser customer &&
+                   Id == customer.Id &&
+                   Name == customer.Name &&
+                   Email == customer.Email &&
+                   Password == customer.Password &&
+                   TotalSpending == customer.TotalSpending;
+                  
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Id, Name, Email, Password, TotalSpending, Membership);
+        }
     }
+
 }

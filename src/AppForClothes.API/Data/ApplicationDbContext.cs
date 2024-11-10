@@ -18,7 +18,7 @@ namespace AppForClothes.API.Data
         {
 
         }
-            public DbSet<Customer> Customers { get; set; }
+            public DbSet<ApplicationUser> Customers { get; set; }
             public DbSet<Membership> Memberships { get; set; }
             public DbSet<Promotion> Promotions { get; set; }
             public DbSet<Product> Products { get; set; }
@@ -42,7 +42,7 @@ namespace AppForClothes.API.Data
                 .WithMany(p => p.MembershipPromotions)
                 .HasForeignKey(mp => mp.PromotionId);
 
-            builder.Entity<Customer>()
+            builder.Entity<ApplicationUser>()
             .HasOne(c => c.Membership)
             .WithOne(m => m.Customer)
             .HasForeignKey<Membership>(m => m.CustomerId);
