@@ -1,54 +1,80 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+
 namespace AppForClothes.API.Models
 {
     public class Membership
     {
-
-        public Membership(int id, int customerId, float accumulatedSpending, string status, float vipThreshold)
+        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId, Promotion promotion)
         {
-            Id = id;
-            CustomerId = customerId;
-            AccumulatedSpending = accumulatedSpending;
-            Status = status;
-            VipThreshold = vipThreshold;
+            MembershipId = membershipId;
+            MembershipName = membershipName;
+            MembershipDescription = membershipDescription;
+            ApplicableDiscounts = applicableDiscounts;
+            StartDate = startDate;
+            EndDate = endDate;
+            PersonalizedMessage = personalizedMessage;
+            PromotionId = promotionId;
+            Promotion = promotion;
         }
 
-        public Membership(int customerId, float accumulatedSpending, string status, float vipThreshold)
-        {
-            CustomerId = customerId;
-            AccumulatedSpending = accumulatedSpending;
-            Status = status;
-            VipThreshold = vipThreshold;
-        }
+
 
         public Membership()
         {
         }
 
+        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId, Promotion promotion)
+        {
+            MembershipName = membershipName;
+            MembershipDescription = membershipDescription;
+            ApplicableDiscounts = applicableDiscounts;
+            StartDate = startDate;
+            EndDate = endDate;
+            PersonalizedMessage = personalizedMessage;
+            PromotionId = promotionId;
+            Promotion = promotion;
+        }
 
-        public int Id { get; set; }
-        public int CustomerId { get; set; }
-        public float AccumulatedSpending { get; set; }
-        public string Status { get; set; }
-        public float VipThreshold { get; set; }
+        public int MembershipId { get; set; }
 
-        public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
-        public ApplicationUser Customer { get; set; }
+        public string MembershipName { get; set; }
+        public string MembershipDescription { get; set; }
+        public decimal ApplicableDiscounts { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public string PersonalizedMessage { get; set; }
+
+        public int PromotionId { get; set; }
+        public Promotion Promotion { get; set; }
 
         public override bool Equals(object? obj)
         {
             return obj is Membership membership &&
-                   Id == membership.Id &&
-                   CustomerId == membership.CustomerId &&
-                   AccumulatedSpending == membership.AccumulatedSpending &&
-                   Status == membership.Status &&
-                   VipThreshold == membership.VipThreshold;
-                   
+                   MembershipId == membership.MembershipId &&
+                   MembershipName == membership.MembershipName &&
+                   MembershipDescription == membership.MembershipDescription &&
+                   ApplicableDiscounts == membership.ApplicableDiscounts &&
+                   StartDate == membership.StartDate &&
+                   EndDate == membership.EndDate &&
+                   PersonalizedMessage == membership.PersonalizedMessage &&
+                   PromotionId == membership.PromotionId &&
+                   EqualityComparer<Promotion>.Default.Equals(Promotion, membership.Promotion);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, CustomerId, AccumulatedSpending, Status, VipThreshold, Customer);
+            HashCode hash = new HashCode();
+            hash.Add(MembershipId);
+            hash.Add(MembershipName);
+            hash.Add(MembershipDescription);
+            hash.Add(ApplicableDiscounts);
+            hash.Add(StartDate);
+            hash.Add(EndDate);
+            hash.Add(PersonalizedMessage);
+            hash.Add(PromotionId);
+            hash.Add(Promotion);
+            return hash.ToHashCode();
         }
     }
 }
