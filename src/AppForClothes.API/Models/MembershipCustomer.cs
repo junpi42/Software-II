@@ -10,7 +10,7 @@ namespace AppForClothes.API.Models
             CustomerId = customerId;
             AccumulatedSpending = accumulatedSpending;
             Status = status;
-            VipThreshold = vipThreshold;
+            
         }
 
         public MembershipCustomer(int customerId, float accumulatedSpending, string status, float vipThreshold)
@@ -18,7 +18,7 @@ namespace AppForClothes.API.Models
             CustomerId = customerId;
             AccumulatedSpending = accumulatedSpending;
             Status = status;
-            VipThreshold = vipThreshold;
+           
         }
 
         public MembershipCustomer()
@@ -27,13 +27,12 @@ namespace AppForClothes.API.Models
 
 
         public int Id { get; set; }
-        public int CustomerId { get; set; }
-        public float AccumulatedSpending { get; set; }
         public string Status { get; set; }
-        public float VipThreshold { get; set; }
+       
 
         public ICollection<Membership> MembershipPromotions { get; set; }
         public Customer Customer { get; set; }
+
 
         public override bool Equals(object? obj)
         {
@@ -42,7 +41,7 @@ namespace AppForClothes.API.Models
                    CustomerId == membership.CustomerId &&
                    AccumulatedSpending == membership.AccumulatedSpending &&
                    Status == membership.Status &&
-                   VipThreshold == membership.VipThreshold;
+                   
                    
         }
 

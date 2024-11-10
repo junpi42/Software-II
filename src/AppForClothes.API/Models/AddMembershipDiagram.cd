@@ -6,9 +6,6 @@
       <HashCode>AAACAAAAACAAAAAAgAAAAAQAQAAAAIACAAgAAAAAAAA=</HashCode>
       <FileName>Models\ApplicationUser.cs</FileName>
     </TypeIdentifier>
-    <ShowAsAssociation>
-      <Property Name="Membership" />
-    </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Promotion">
     <Position X="10.75" Y="1.75" Width="1.5" />
@@ -17,23 +14,22 @@
       <FileName>Models\Promotion.cs</FileName>
     </TypeIdentifier>
   </Class>
-  <Class Name="AppForClothes.API.Models.MembershipCustomer">
-    <Position X="5" Y="1.75" Width="1.5" />
-    <TypeIdentifier>
-      <HashCode>AAESAAAEBAAAAAAAgAAAAAAAAAAAAJAAAAAAAAAIAAA=</HashCode>
-      <FileName>Models\MembershipCustomer.cs</FileName>
-    </TypeIdentifier>
-  </Class>
   <Class Name="AppForClothes.API.Models.Membership">
-    <Position X="7.75" Y="1.75" Width="1.5" />
+    <Position X="7.75" Y="2" Width="2.25" />
     <TypeIdentifier>
-      <HashCode>AAAAAAACABAAAAAAgAAAAAAAQAAAAIAgAAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAAAACEBAAAAAggAAAAAQgAAAAAIAgAAAAAEAAAQA=</HashCode>
       <FileName>Models\Membership.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Membership" />
       <Property Name="Promotion" />
     </ShowAsAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.MembershipCustomer" Collapsed="true">
+    <Position X="4.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAECAAAEBAAAAAAAgAAAAAAAAAAAAJAAAAAAAAAIAAA=</HashCode>
+      <FileName>Models\MembershipCustomer.cs</FileName>
+    </TypeIdentifier>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>
