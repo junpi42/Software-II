@@ -38,8 +38,8 @@ namespace AppForClothes.API.Models
         public DateTime? EndDate { get; set; }
         public ICollection<PromotedProduct> PromotedProduct { get; set; }
 
-        public int PromotionId { get; set; }
-        public ICollection<Membership> Memberships { get; set; }
+        //one to many relationship
+        public ICollection<Membership> Memberships { get; set; } = new List<Membership>();
 
 
 
