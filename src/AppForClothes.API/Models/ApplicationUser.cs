@@ -11,9 +11,10 @@ namespace AppForClothes.API.Models
         public string Password { get; set; }
         public float TotalSpending { get; set; }
 
-        public MembershipCustomer Membership { get; set; }
+        public MembershipCustomer MembershipCustomer { get; set; }
+        //public MembershipCustomer Membership { get; set; }
 
-        public ApplicationUser(int id, string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membership)
+        public ApplicationUser(int id, string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Id = id;
             Name = name;
@@ -22,10 +23,10 @@ namespace AppForClothes.API.Models
             Email = email;
             Password = password;
             TotalSpending = totalSpending;
-            Membership = membership;
+            MembershipCustomer = membershipCustomer;
         }
 
-        public ApplicationUser(string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membership)
+        public ApplicationUser(string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Name = name;
             Surname = surname;
@@ -33,7 +34,7 @@ namespace AppForClothes.API.Models
             Email = email;
             Password = password;
             TotalSpending = totalSpending;
-            Membership = membership;
+            MembershipCustomer = membershipCustomer;
         }
 
         public ApplicationUser()
@@ -54,7 +55,7 @@ namespace AppForClothes.API.Models
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, Email, Password, TotalSpending, Membership);
+            return HashCode.Combine(Id, Name, Email, Password, TotalSpending, MembershipCustomer);
         }
     }
 

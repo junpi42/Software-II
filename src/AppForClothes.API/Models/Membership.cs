@@ -45,8 +45,20 @@ namespace AppForClothes.API.Models
         public DateTime EndDate { get; set; }
         public string PersonalizedMessage { get; set; }
 
-        public int PromotionId { get; set; }
+        public MembershipCustomer MembershipCustomer { get; set; }
+
+        public int? PromotionId { get; set; }
         public Promotion Promotion { get; set; }
+
+
+
+        public Promotion Promotion1
+        {
+            get => default;
+            set
+            {
+            }
+        }
 
         public override bool Equals(object? obj)
         {

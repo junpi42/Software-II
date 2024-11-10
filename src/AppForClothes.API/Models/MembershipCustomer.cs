@@ -4,9 +4,9 @@ namespace AppForClothes.API.Models
     public class MembershipCustomer
     {
 
-        public MembershipCustomer(int id, int applicationUserId, float accumulatedSpending, string status, float vipThreshold)
+        public MembershipCustomer(int membershipCustomerId, int applicationUserId, float accumulatedSpending, string status, float vipThreshold)
         {
-            Id = id;
+            MembershipCustomerId = membershipCustomerId;
             ApplicationUserId = applicationUserId;
             
             Status = status;
@@ -26,19 +26,21 @@ namespace AppForClothes.API.Models
         }
 
 
-        public int Id { get; set; }
+        public int MembershipCustomerId { get; set; }
         public int ApplicationUserId { get; set; }
      
         public string Status { get; set; }
         
 
-        public ICollection<Membership> MembershipPromotions { get; set; }
+        public ICollection<Membership> Memberships { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
+
+       
 
         public override bool Equals(object? obj)
         {
             return obj is MembershipCustomer membership &&
-                   Id == membership.Id &&
+                   MembershipCustomerId == membership.MembershipCustomerId &&
                    ApplicationUserId == membership.ApplicationUserId &&
                    
                    Status == membership.Status;
@@ -47,7 +49,7 @@ namespace AppForClothes.API.Models
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, ApplicationUserId, Status, Customer);
+            return HashCode.Combine(MembershipCustomerId, ApplicationUserId, Status, ApplicationUser);
         }
     }
 }

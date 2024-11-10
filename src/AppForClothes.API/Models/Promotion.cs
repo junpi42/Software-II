@@ -36,10 +36,12 @@ namespace AppForClothes.API.Models
         public decimal DiscountPercentage { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public ICollection<Membership> MembershipPromotions { get; set; }
         public ICollection<PromotedProduct> PromotedProduct { get; set; }
 
-        
+        public int PromotionId { get; set; }
+        public ICollection<Membership> Memberships { get; set; }
+
+
 
 
         public override bool Equals(object? obj)
@@ -50,13 +52,13 @@ namespace AppForClothes.API.Models
                    DiscountPercentage == promotion.DiscountPercentage &&
                    StartDate == promotion.StartDate &&
                    EndDate == promotion.EndDate &&
-                   EqualityComparer<ICollection<Membership>>.Default.Equals(MembershipPromotions, promotion.MembershipPromotions) &&
+                   EqualityComparer<ICollection<Membership>>.Default.Equals(Memberships, promotion.Memberships) &&
                    EqualityComparer<ICollection<PromotedProduct>>.Default.Equals(PromotedProduct, promotion.PromotedProduct);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, MembershipPromotions, PromotedProduct);
+            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, Memberships, PromotedProduct);
         }
     }
 }
