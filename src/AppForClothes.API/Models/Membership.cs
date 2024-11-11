@@ -52,13 +52,7 @@ namespace AppForClothes.API.Models
 
 
 
-        public Promotion Promotion1
-        {
-            get => default;
-            set
-            {
-            }
-        }
+       
 
         public override bool Equals(object? obj)
         {

@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="AppForClothes.API.Models.ApplicationUser">
+    <Position X="2" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAABAACAAAAAAgAAAAAQABAAAAIACAAgAAAAAAAA=</HashCode>
+      <FileName>Models\ApplicationUser.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Membership">
+    <Position X="7" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABCEBAAAAAggAAAAAQgAAAAAIAgAAAAAEAAAQA=</HashCode>
+      <FileName>Models\Membership.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AppForClothes.API.Models.MembershipCustomer">
+    <Position X="4.25" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEAAAAAACQogAAAAAAAAAAAIAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\MembershipCustomer.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Promotion">
+    <Position X="10.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAggQAAAQgAAAAAIAAAAAAAEACAAA=</HashCode>
+      <FileName>Models\Promotion.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
