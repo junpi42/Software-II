@@ -32,12 +32,6 @@ namespace AppForClothes.API.Data
         {
             base.OnModelCreating(builder);
 
-            // Configure one-to-many relationship between Promotion and Membership
-            builder.Entity<Promotion>()
-                .HasMany(p => p.Memberships)
-                .WithOne(m => m.Promotion)
-                .HasForeignKey(m => m.PromotionId);
-
             builder.Entity<ProductSupplied>().HasKey(pi => new { pi.SupplierEmail, pi.ProductId });
             builder.Entity<RestockProduct>().HasKey(pi => new { pi.RestockId, pi.ProductSuppliedId });
 

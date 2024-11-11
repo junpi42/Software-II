@@ -6,27 +6,43 @@
       <HashCode>AAACAABAACAAAAAAgAAAAAQABAAAAIACAAgAAAAAAAA=</HashCode>
       <FileName>Models\ApplicationUser.cs</FileName>
     </TypeIdentifier>
-  </Class>
-  <Class Name="AppForClothes.API.Models.Membership">
-    <Position X="7" Y="0.5" Width="2" />
-    <TypeIdentifier>
-      <HashCode>AAAAAABCEBAAAAAggAAAAAQgAAAAAIAgAAAAAEAAAQA=</HashCode>
-      <FileName>Models\Membership.cs</FileName>
-    </TypeIdentifier>
-  </Class>
-  <Class Name="AppForClothes.API.Models.MembershipCustomer">
-    <Position X="4.25" Y="0.5" Width="2" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAAEAAAAAACQogAAAAAAAAAAAIAAAAAAAAAAAAA=</HashCode>
-      <FileName>Models\MembershipCustomer.cs</FileName>
-    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="MembershipCustomer" />
+    </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Promotion">
-    <Position X="10.25" Y="0.5" Width="1.5" />
+    <Position X="11.5" Y="0.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAACAAAAAAAAAAAAggQAAAQgAAAAAIAAAAAAAEACAAA=</HashCode>
       <FileName>Models\Promotion.cs</FileName>
     </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Memberships" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Membership">
+    <Position X="7.75" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABCEAAAAAAggAAAAAQgAAAAAIAgAAAAAEAAIQA=</HashCode>
+      <FileName>Models\Membership.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="MembershipCustomer" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="Promotions" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.MembershipCustomer">
+    <Position X="4.5" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEAAAAAACQoAAAAAAAQAAAAIAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\MembershipCustomer.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="ApplicationUser" />
+      <Property Name="Membership" />
+    </ShowAsAssociation>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>

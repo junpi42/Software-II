@@ -5,7 +5,7 @@ namespace AppForClothes.API.Models
 {
     public class Membership
     {
-        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId, Promotion promotion)
+        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId)
         {
             MembershipId = membershipId;
             MembershipName = membershipName;
@@ -15,7 +15,6 @@ namespace AppForClothes.API.Models
             EndDate = endDate;
             PersonalizedMessage = personalizedMessage;
             PromotionId = promotionId;
-            Promotion = promotion;
         }
 
 
@@ -24,7 +23,7 @@ namespace AppForClothes.API.Models
         {
         }
 
-        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId, Promotion promotion)
+        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId)
         {
             MembershipName = membershipName;
             MembershipDescription = membershipDescription;
@@ -33,7 +32,6 @@ namespace AppForClothes.API.Models
             EndDate = endDate;
             PersonalizedMessage = personalizedMessage;
             PromotionId = promotionId;
-            Promotion = promotion;
         }
 
         public int MembershipId { get; set; }
@@ -48,7 +46,7 @@ namespace AppForClothes.API.Models
         public MembershipCustomer MembershipCustomer { get; set; }
 
         public int? PromotionId { get; set; }
-        public Promotion Promotion { get; set; }
+        public ICollection<Promotion> Promotions { get; set; }
 
 
 
@@ -64,8 +62,7 @@ namespace AppForClothes.API.Models
                    StartDate == membership.StartDate &&
                    EndDate == membership.EndDate &&
                    PersonalizedMessage == membership.PersonalizedMessage &&
-                   PromotionId == membership.PromotionId &&
-                   EqualityComparer<Promotion>.Default.Equals(Promotion, membership.Promotion);
+                   PromotionId == membership.PromotionId;
         }
 
         public override int GetHashCode()
@@ -79,7 +76,6 @@ namespace AppForClothes.API.Models
             hash.Add(EndDate);
             hash.Add(PersonalizedMessage);
             hash.Add(PromotionId);
-            hash.Add(Promotion);
             return hash.ToHashCode();
         }
     }

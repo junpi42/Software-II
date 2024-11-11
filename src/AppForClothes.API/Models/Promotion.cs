@@ -39,7 +39,7 @@ namespace AppForClothes.API.Models
         public ICollection<PromotedProduct> PromotedProduct { get; set; }
 
         //one to many relationship
-        public ICollection<Membership> Memberships { get; set; } = new List<Membership>();
+        public ICollection<Membership> Memberships { get; set; }
 
 
 

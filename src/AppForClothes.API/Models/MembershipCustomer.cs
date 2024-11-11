@@ -32,7 +32,7 @@ namespace AppForClothes.API.Models
         public string Status { get; set; }
         
 
-        public ICollection<Membership> Memberships { get; set; }
+        public Membership Membership { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
        
