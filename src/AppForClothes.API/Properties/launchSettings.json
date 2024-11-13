@@ -16,7 +16,10 @@
       "launchUrl": "swagger",
       "applicationUrl": "http://localhost:5255",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DBConnection2Use": "AzureSQL",
+        "AzureSQL": "Server=tcp:appforclothes-dbserver.database.windows.net,1433;Initial Catalog=appforclothes-db;Persist Security Info=False;User ID=hector;Password=password;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30; "
+        "WEBSITE_TIME_ZONE": "Europe/Madrid"
       }
     },
     "https": {

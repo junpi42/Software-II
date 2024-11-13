@@ -21,16 +21,16 @@ namespace AppForClothes.API.Controllers
             _logger = logger;
         }
 
-        [HttpGet]
-        [Route("[action]")]
-        [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetProductsToPromote()
-        {
-           var products = await _context.Products
-                .Select(p => new ProductToPromoteDTO(p.Id, p.Name, p.SellPrice))
-                .ToListAsync();
-            return Ok(products);
-        }
+        //[HttpGet]
+        //[Route("[action]")]
+        //[ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
+        //public async Task<ActionResult> GetProductsToPromote()
+        //{
+        //   var products = await _context.Products
+        //        .Select(p => new ProductToPromoteDTO(p.Id, p.Name, p.SellPrice))
+        //        .ToListAsync();
+        //    return Ok(products);
+        //}
 
         [HttpGet]
         [Route("[action]")]

@@ -26,10 +26,10 @@ namespace AppForClothes.UT.ProductsController_test
             Assert.Equal(expectedresult, decimalresult);
         }
 
-        public static IEnumerable<object[]> GenerateTestCases()
-        {
+        //public static IEnumerable<object[]> GenerateTestCases()
+        //{
             
-        }
+        //}
 
 
     }
