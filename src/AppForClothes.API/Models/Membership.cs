@@ -5,7 +5,7 @@ namespace AppForClothes.API.Models
 {
     public class Membership
     {
-        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId)
+        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipId = membershipId;
             MembershipName = membershipName;
@@ -13,7 +13,7 @@ namespace AppForClothes.API.Models
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
-            PersonalizedMessage = personalizedMessage;
+           
             PromotionId = promotionId;
         }
 
@@ -23,14 +23,14 @@ namespace AppForClothes.API.Models
         {
         }
 
-        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId)
+        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipName = membershipName;
             MembershipDescription = membershipDescription;
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
-            PersonalizedMessage = personalizedMessage;
+            
             PromotionId = promotionId;
         }
 
@@ -41,7 +41,7 @@ namespace AppForClothes.API.Models
         public decimal ApplicableDiscounts { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string PersonalizedMessage { get; set; }
+        
 
         public MembershipCustomer MembershipCustomer { get; set; }
 
@@ -61,7 +61,7 @@ namespace AppForClothes.API.Models
                    ApplicableDiscounts == membership.ApplicableDiscounts &&
                    StartDate == membership.StartDate &&
                    EndDate == membership.EndDate &&
-                   PersonalizedMessage == membership.PersonalizedMessage &&
+                   
                    PromotionId == membership.PromotionId;
         }
 
@@ -74,7 +74,7 @@ namespace AppForClothes.API.Models
             hash.Add(ApplicableDiscounts);
             hash.Add(StartDate);
             hash.Add(EndDate);
-            hash.Add(PersonalizedMessage);
+            
             hash.Add(PromotionId);
             return hash.ToHashCode();
         }
