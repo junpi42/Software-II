@@ -5,7 +5,7 @@ namespace AppForClothes.API.Models
 {
     public class Membership
     {
-        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        public Membership(int membershipId, string membershipName, enum status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipId = membershipId;
             MembershipName = membershipName;
@@ -13,6 +13,7 @@ namespace AppForClothes.API.Models
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
+            Status = status;
            
             PromotionId = promotionId;
         }
@@ -23,13 +24,14 @@ namespace AppForClothes.API.Models
         {
         }
 
-        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        public Membership(string membershipName, enum status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipName = membershipName;
             MembershipDescription = membershipDescription;
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
+            Status = status;
             
             PromotionId = promotionId;
         }
@@ -43,7 +45,21 @@ namespace AppForClothes.API.Models
 
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        
+
+        public enum Status
+        {
+            Silver,
+            Gold,
+            Platinum
+        }
+
+        public class Membership
+        {
+            public int Id { get; set; }
+            public MembershipType Type { get; set; }
+        }
+
+
 
         public IList<MembershipCustomer> MembershipCustomer { get; set; }
 

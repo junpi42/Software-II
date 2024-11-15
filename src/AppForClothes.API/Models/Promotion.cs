@@ -12,23 +12,23 @@ namespace AppForClothes.API.Models
     {
         public Promotion() { }
 
-        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProduct)
+        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProducts)
         {
             Id = id;
             Name = name;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            PromotedProduct = promotedProduct;
+            PromotedProducts = promotedProducts;
         }
 
-        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProduct)
+        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProducts)
         {
             Name = name;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            PromotedProduct = promotedProduct;
+            PromotedProducts = promotedProduct;
         }
 
         public int Id { get; set; }
@@ -36,10 +36,10 @@ namespace AppForClothes.API.Models
         public decimal DiscountPercentage { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public ICollection<PromotedProduct> PromotedProduct { get; set; }
+        public IList<PromotedProduct> PromotedProducts { get; set; }
 
-        //one to many relationship
-        public ICollection<Membership> Memberships { get; set; }
+        
+        public  Membership Membership{ get; set; }
 
 
 
@@ -52,13 +52,14 @@ namespace AppForClothes.API.Models
                    DiscountPercentage == promotion.DiscountPercentage &&
                    StartDate == promotion.StartDate &&
                    EndDate == promotion.EndDate &&
-                   EqualityComparer<ICollection<Membership>>.Default.Equals(Memberships, promotion.Memberships) &&
-                   EqualityComparer<ICollection<PromotedProduct>>.Default.Equals(PromotedProduct, promotion.PromotedProduct);
+                   Membership == promotion.Membership &&
+                   PromotedProducts.SequenceEqual(promotion.PromotedProducts);
+                
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, Memberships, PromotedProduct);
+            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, Memberships, PromotedProducts);
         }
     }
 }
