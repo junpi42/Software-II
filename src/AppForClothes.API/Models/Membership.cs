@@ -38,7 +38,9 @@ namespace AppForClothes.API.Models
 
         public string MembershipName { get; set; }
         public string MembershipDescription { get; set; }
+        [Column(TypeName = "decimal(18, 2)")]
         public decimal ApplicableDiscounts { get; set; }
+
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         
