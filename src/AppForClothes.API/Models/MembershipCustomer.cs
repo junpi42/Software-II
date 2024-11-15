@@ -4,7 +4,7 @@ namespace AppForClothes.API.Models
     public class MembershipCustomer
     {
 
-        public MembershipCustomer(int membershipCustomerId, int applicationUserId, float accumulatedSpending, string status, float vipThreshold, string personalizedMessage)
+        public MembershipCustomer(int membershipCustomerId, int applicationUserId, float accumulatedSpending, string status, string personalizedMessage)
         {
             MembershipCustomerId = membershipCustomerId;
             ApplicationUserId = applicationUserId;
