@@ -43,10 +43,10 @@ namespace AppForClothes.API.Models
         public DateTime EndDate { get; set; }
         
 
-        public MembershipCustomer MembershipCustomer { get; set; }
+        public IList<MembershipCustomer> MembershipCustomer { get; set; }
 
         public int? PromotionId { get; set; }
-        public ICollection<Promotion> Promotions { get; set; }
+        public IList<Promotion> Promotions { get; set; }
 
 
 
@@ -61,6 +61,7 @@ namespace AppForClothes.API.Models
                    ApplicableDiscounts == membership.ApplicableDiscounts &&
                    StartDate == membership.StartDate &&
                    EndDate == membership.EndDate &&
+                   MembershipCustomer == membership.MembershipCustomer &&
                    
                    PromotionId == membership.PromotionId;
         }
