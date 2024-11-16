@@ -44,14 +44,13 @@ namespace AppForClothes.API.Models
             return obj is MembershipCustomer membership &&
                    MembershipCustomerId == membership.MembershipCustomerId &&
                    ApplicationUserId == membership.ApplicationUserId &&
-                   PersonalizedMessage == membership.PersonalizedMessage &&
-                   Status == membership.Status;
+                   PersonalizedMessage == membership.PersonalizedMessage;
                    
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(MembershipCustomerId, ApplicationUserId, Status, ApplicationUser, PersonalizedMessage);
+            return HashCode.Combine(MembershipCustomerId, ApplicationUserId, ApplicationUser, PersonalizedMessage);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace AppForClothes.API.Models
     {
         public Promotion() { }
 
-        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProducts)
+        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts)
         {
             Id = id;
             Name = name;
@@ -22,17 +22,19 @@ namespace AppForClothes.API.Models
             PromotedProducts = promotedProducts;
         }
 
-        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProducts)
+        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts)
         {
             Name = name;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            PromotedProducts = promotedProduct;
+            PromotedProducts = promotedProducts;
         }
 
         public int Id { get; set; }
         public string Name { get; set; }
+
+        [Precision(10, 2)]
         public decimal DiscountPercentage { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
@@ -59,7 +61,7 @@ namespace AppForClothes.API.Models
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, Memberships, PromotedProducts);
+            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, Membership, PromotedProducts);
         }
     }
 }

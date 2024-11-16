@@ -5,7 +5,7 @@ namespace AppForClothes.API.Models
 {
     public class Membership
     {
-        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        public Membership(int membershipId, string membershipName, StatusTypes status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipId = membershipId;
             MembershipName = membershipName;
@@ -13,6 +13,7 @@ namespace AppForClothes.API.Models
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
+            Status= status;
             
            
             PromotionId = promotionId;
@@ -24,15 +25,16 @@ namespace AppForClothes.API.Models
         {
         }
 
-        public Membership(string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        public Membership(string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipName = membershipName;
             MembershipDescription = membershipDescription;
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
-            
-            
+            Status = status;
+
+
             PromotionId = promotionId;
         }
 
@@ -46,12 +48,7 @@ namespace AppForClothes.API.Models
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
-        public enum Status
-        {
-            Silver,
-            Gold,
-            Platinum
-        }
+        
 
   
 
@@ -62,9 +59,10 @@ namespace AppForClothes.API.Models
         public int? PromotionId { get; set; }
         public IList<Promotion> Promotions { get; set; }
 
+        [Display(Name = "Status")]
+        public StatusTypes Status { get; set; }
 
 
-       
 
         public override bool Equals(object? obj)
         {
@@ -94,4 +92,11 @@ namespace AppForClothes.API.Models
             return hash.ToHashCode();
         }
     }
+    public enum StatusTypes
+            {
+                Silver,
+                Gold,
+                Platinum
+            }
+
 }
