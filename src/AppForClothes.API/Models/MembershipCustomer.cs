@@ -37,8 +37,7 @@ namespace AppForClothes.API.Models
         public Membership Membership { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
-        public ICollection<Membership> MembershipPromotions { get; set; }
-        public Customer Customer { get; set; }
+       
        
 
         public override bool Equals(object? obj)

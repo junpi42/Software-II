@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using System;
-using System.Collections.Generic;
 
 namespace AppForClothes.API.Models
 {
@@ -55,7 +53,7 @@ namespace AppForClothes.API.Models
 
   
 
-        public int MembershipId { get; set; }
+        
 
 
         public IList<MembershipCustomer> MembershipCustomer { get; set; }
