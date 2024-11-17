@@ -9,6 +9,9 @@ using Microsoft.AspNetCore.Components.Authorization;
 using System.Diagnostics.Metrics;
 using Microsoft.Data.SqlClient;
 
+using AppForClothes.API.Data;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -37,7 +37,7 @@ namespace AppForClothes.API.Controllers
                     .Where(m => (string.IsNullOrEmpty(name) || m.Name.Contains(name))
                                 && (string.IsNullOrEmpty(email) || m.Email.Contains(email)))
                     .OrderBy(m => m.Name)
-                    .Select(m => new ApplicationUserForMembershipDTO(m.Id, m.Name, m.Surname, m.Email, m.MembershipCustomer.Membership.MembershipName)
+                    .Select(m => new ApplicationUserForMembershipDTO(m.Id, m.Name, m.Surname, m.Email, m.MembershipCustomer.Membership.MembershipName ?? "No Membership")
                     )
                     .ToListAsync();
 
