@@ -12,7 +12,7 @@ namespace AppForClothes.API.Models
     {
         public Promotion() { }
 
-        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts)
+        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts, Membership? membership)
         {
             Id = id;
             Name = name;
@@ -20,15 +20,17 @@ namespace AppForClothes.API.Models
             StartDate = startDate;
             EndDate = endDate;
             PromotedProducts = promotedProducts;
+            Membership = membership;
         }
 
-        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts)
+        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts, Membership? membership)
         {
             Name = name;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
             PromotedProducts = promotedProducts;
+            Membership = membership;
         }
 
         public int Id { get; set; }
@@ -41,7 +43,7 @@ namespace AppForClothes.API.Models
         public IList<PromotedProduct> PromotedProducts { get; set; }
 
         
-        public  Membership Membership{ get; set; }
+        public  Membership? Membership{ get; set; }
 
 
 
