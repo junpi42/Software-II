@@ -12,33 +12,27 @@ namespace AppForClothes.API.Models
     {
         public PromotedProduct() { }
 
-        public PromotedProduct(Product product, int productId, Promotion promotion, int promotionId, decimal? discountPercentage)
+        public PromotedProduct(int id, Product product, Promotion promotion, decimal? discountPercentage, decimal pricewithdiscount)
         {
+            id = Id;
             Product = product;
-            ProductId = productId;
+            ProductId = product.Id;
             Promotion = promotion;
-            PromotionId = promotionId;
+            PromotionId = promotion.Id;
             DiscountPercentage = discountPercentage;
+            PriceWithDiscount = pricewithdiscount;
         }
 
-        public PromotedProduct(Product product, decimal? discountPercentage)
-        {
-            Product = product;
-            DiscountPercentage = discountPercentage;
-        }
 
-        public PromotedProduct(int productId, Promotion promotion, decimal? discountPercentage)
-        {
-            ProductId = productId;
-            Promotion = promotion;
-            DiscountPercentage = discountPercentage;
-        }
-
+        public int Id { get; set; }
         public Product Product { get; set; }
         public int ProductId { get; set; }
         public Promotion Promotion { get; set; }
         public int PromotionId { get; set; }
+        [Precision(10, 2)]
         public decimal? DiscountPercentage { get; set; }
+        [Precision(10, 2)]
+        public decimal PriceWithDiscount { get; set; }
 
         public override bool Equals(object? obj)
         {
@@ -47,12 +41,13 @@ namespace AppForClothes.API.Models
                    ProductId == product.ProductId &&
                    EqualityComparer<Promotion>.Default.Equals(Promotion, product.Promotion) &&
                    PromotionId == product.PromotionId &&
-                   DiscountPercentage == product.DiscountPercentage;
+                   DiscountPercentage == product.DiscountPercentage &&
+                   PriceWithDiscount == product.PriceWithDiscount;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Product, ProductId, Promotion, PromotionId, DiscountPercentage);
+            return HashCode.Combine(Product, ProductId, Promotion, PromotionId, DiscountPercentage, PriceWithDiscount);
         }
     }
 }

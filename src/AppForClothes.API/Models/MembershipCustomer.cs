@@ -4,21 +4,21 @@ namespace AppForClothes.API.Models
     public class MembershipCustomer
     {
 
-        public MembershipCustomer(int id, int customerId, float accumulatedSpending, string status, float vipThreshold)
+        public MembershipCustomer(int membershipCustomerId, int applicationUserId, float accumulatedSpending, string personalizedMessage)
         {
-            Id = id;
-            CustomerId = customerId;
-            AccumulatedSpending = accumulatedSpending;
-            Status = status;
+            MembershipCustomerId = membershipCustomerId;
+            ApplicationUserId = applicationUserId;
+            PersonalizedMessage= personalizedMessage;
+            
             
         }
 
-        public MembershipCustomer(int customerId, float accumulatedSpending, string status, float vipThreshold)
+        public MembershipCustomer(int applicationUserId, string personalizedMessage)
         {
-            CustomerId = customerId;
-            AccumulatedSpending = accumulatedSpending;
-            Status = status;
-           
+            ApplicationUserId = applicationUserId;
+            PersonalizedMessage = personalizedMessage;
+            
+            
         }
 
         public MembershipCustomer()
@@ -26,28 +26,33 @@ namespace AppForClothes.API.Models
         }
 
 
-        public int Id { get; set; }
-        public string Status { get; set; }
-       
+        public int MembershipCustomerId { get; set; }
+        public int ApplicationUserId { get; set; }
+     
+        
+
+        public string PersonalizedMessage { get; set; }
+
+
+        public Membership Membership { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
 
         public ICollection<Membership> MembershipPromotions { get; set; }
         public Customer Customer { get; set; }
-
+       
 
         public override bool Equals(object? obj)
         {
             return obj is MembershipCustomer membership &&
-                   Id == membership.Id &&
-                   CustomerId == membership.CustomerId &&
-                   AccumulatedSpending == membership.AccumulatedSpending &&
-                   Status == membership.Status &&
-                   
+                   MembershipCustomerId == membership.MembershipCustomerId &&
+                   ApplicationUserId == membership.ApplicationUserId &&
+                   PersonalizedMessage == membership.PersonalizedMessage;
                    
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, CustomerId, AccumulatedSpending, Status, VipThreshold, Customer);
+            return HashCode.Combine(MembershipCustomerId, ApplicationUserId, ApplicationUser, PersonalizedMessage);
         }
     }
 }

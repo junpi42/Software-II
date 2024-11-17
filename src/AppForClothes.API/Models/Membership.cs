@@ -1,4 +1,6 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+
 using System;
 using System.Collections.Generic;
 
@@ -6,7 +8,7 @@ namespace AppForClothes.API.Models
 {
     public class Membership
     {
-        public Membership(int membershipId, string membershipName, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, string personalizedMessage, int promotionId, Promotion promotion)
+        public Membership(int membershipId, string membershipName, StatusTypes status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipId = membershipId;
             MembershipName = membershipName;
@@ -14,9 +16,10 @@ namespace AppForClothes.API.Models
             ApplicableDiscounts = applicableDiscounts;
             StartDate = startDate;
             EndDate = endDate;
-            PersonalizedMessage = personalizedMessage;
+            Status= status;
+            
+           
             PromotionId = promotionId;
-            Promotion = promotion;
         }
 
 
@@ -25,17 +28,45 @@ namespace AppForClothes.API.Models
         {
         }
 
+        public Membership(string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        {
+            MembershipName = membershipName;
+            MembershipDescription = membershipDescription;
+            ApplicableDiscounts = applicableDiscounts;
+            StartDate = startDate;
+            EndDate = endDate;
+            Status = status;
+
+
+            PromotionId = promotionId;
+        }
+
         public int MembershipId { get; set; }
 
         public string MembershipName { get; set; }
         public string MembershipDescription { get; set; }
+        [Column(TypeName = "decimal(18, 2)")]
         public decimal ApplicableDiscounts { get; set; }
+
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string PersonalizedMessage { get; set; }
 
-        public int PromotionId { get; set; }
-        public Promotion Promotion { get; set; }
+        
+
+  
+
+        public int MembershipId { get; set; }
+
+
+        public IList<MembershipCustomer> MembershipCustomer { get; set; }
+
+        public int? PromotionId { get; set; }
+        public IList<Promotion> Promotions { get; set; }
+
+        [Display(Name = "Status")]
+        public StatusTypes Status { get; set; }
+
+
 
         public override bool Equals(object? obj)
         {
@@ -46,9 +77,9 @@ namespace AppForClothes.API.Models
                    ApplicableDiscounts == membership.ApplicableDiscounts &&
                    StartDate == membership.StartDate &&
                    EndDate == membership.EndDate &&
-                   PersonalizedMessage == membership.PersonalizedMessage &&
-                   PromotionId == membership.PromotionId &&
-                   EqualityComparer<Promotion>.Default.Equals(Promotion, membership.Promotion);
+                   MembershipCustomer == membership.MembershipCustomer &&
+                   
+                   PromotionId == membership.PromotionId;
         }
 
         public override int GetHashCode()
@@ -60,12 +91,18 @@ namespace AppForClothes.API.Models
             hash.Add(ApplicableDiscounts);
             hash.Add(StartDate);
             hash.Add(EndDate);
-            hash.Add(PersonalizedMessage);
+            
             hash.Add(PromotionId);
-            hash.Add(Promotion);
             return hash.ToHashCode();
         }
     }
+    public enum StatusTypes
+            {
+                Silver,
+                Gold,
+                Platinum
+            }
+
 }
 
 

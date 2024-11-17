@@ -10,43 +10,33 @@ namespace AppForClothes.API.Models
 {
     public class CartItem
     {
-        public CartItem()
+        public CartItem() { }
+
+        public CartItem(int id, int cartId, int productId)
         {
-            
-        }
-        public CartItem(int cartId)
-        {
+            id = Id;
             CartId = cartId;
+            ProductId = productId;
         }
 
+        public int Id { get; set; }
         public int CartId { get; set; }
-        public Cart Cart
-        {
-            get => default;
-            set
-            {
-            }
-        }
+        public int ProductId { get; set; } // Nueva clave foránea para Product
 
-        public Product Product
-        {
-            get => default;
-            set
-            {
-            }
-        }
+        public Cart Cart { get; set; }
+        public Product Product { get; set; }
 
         public override bool Equals(object? obj)
         {
             return obj is CartItem item &&
                    CartId == item.CartId &&
-                   EqualityComparer<Cart>.Default.Equals(Cart, item.Cart) &&
-                   EqualityComparer<Product>.Default.Equals(Product, item.Product);
+                   ProductId == item.ProductId;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(CartId, Cart, Product);
+            return HashCode.Combine(CartId, ProductId);
         }
     }
+
 }
