@@ -56,14 +56,7 @@ namespace AppForClothes.API.Models
 
         public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-
-        public IList<OrderItem> OrderLines
-        {
-            get => default;
-            set
-            {
-            }
-        }
+        public ICollection<OrderItem> OrderItem { get; set; } = new List<OrderItem>();
 
         public override bool Equals(object? obj)
         {
