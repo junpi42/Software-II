@@ -34,6 +34,14 @@ namespace AppForClothes.API.Models
             }
         }
 
+        public ApplicationUser ApplicationUser
+        {
+            get => default;
+            set
+            {
+            }
+        }
+
         public Order(int id, int customerId, string shippingAddress, double totalPrice, DateTime orderDate)
         {
             Id = id;  // Asignación del identificador

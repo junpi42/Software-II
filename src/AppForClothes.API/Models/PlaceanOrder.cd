@@ -24,25 +24,19 @@
   <Class Name="AppForClothes.API.Models.Order">
     <Position X="8.25" Y="1.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>CAECAAAAQAEAAAAAAAAAAAAAAAAAQBAAAAAAAAAAAAA=</HashCode>
+      <HashCode>CAECAAAAQAAAAAAYAAAAAAAAAAAAQBAAAAAAAAAAAAA=</HashCode>
       <FileName>Models\Order.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Customer" />
+      <Property Name="ApplicationUser" />
     </ShowAsAssociation>
-    <ShowAsCollectionAssociation>
-      <Property Name="OrderItems" />
-    </ShowAsCollectionAssociation>
   </Class>
-  <Class Name="AppForClothes.API.Models.Customer">
-    <Position X="11.5" Y="1.25" Width="1.5" />
+  <Class Name="AppForClothes.API.Models.ApplicationUser">
+    <Position X="11" Y="1.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAECAAAAACAAAAAAgAAAAAQAQAAAAIACAAgAAAAAAAA=</HashCode>
-      <FileName>Models\Customer.cs</FileName>
+      <HashCode>AAEAAAAAAAAAAAAAgAAAAAQAQAAAAIAAAAgAAAAAAAA=</HashCode>
+      <FileName>Models\ApplicationUser.cs</FileName>
     </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="Orders" />
-    </ShowAsCollectionAssociation>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>
