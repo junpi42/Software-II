@@ -11,7 +11,6 @@ namespace AppForClothes.API.Data
         public DbSet<RestockProduct> RestockProduct { get; set; }
         public DbSet<Restock> Restock { get; set; }
         public DbSet<Supplier> Supplier { get; set; }
-        public DbSet<Product> Product { get; set; }
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<Promotion> Promotions { get; set; }
