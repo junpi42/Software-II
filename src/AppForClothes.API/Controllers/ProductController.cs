@@ -87,5 +87,19 @@ namespace AppForClothes.API.Controllers
                 return BadRequest("Unable to get products");
             }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }

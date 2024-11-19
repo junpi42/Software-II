@@ -26,13 +26,7 @@ namespace AppForClothes.API.Models
 
         public ICollection<OrderItem> OrderItem { get; set; }
 
-        public Customer Customer
-        {
-            get => default;
-            set
-            {
-            }
-        }
+        public Customer Customer { get; set; }
 
         public ApplicationUser ApplicationUser
         {
@@ -42,13 +36,12 @@ namespace AppForClothes.API.Models
             }
         }
 
-        public Order(int id, int customerId, string shippingAddress, double totalPrice, DateTime orderDate)
+        public Order(int customerId, string shippingAddress, double totalPrice, DateTime? orderDate = null)
         {
-            Id = id;  // Asignación del identificador
             CustomerId = customerId;
             ShippingAddress = shippingAddress;
             TotalPrice = totalPrice;
-            OrderDate = orderDate;
+            OrderDate = orderDate ?? DateTime.Now;  // Usa el valor proporcionado o la fecha actual
             OrderItem = new List<OrderItem>();  // Inicializando la colección como una lista vacía
         }
 
