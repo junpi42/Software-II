@@ -93,6 +93,7 @@ namespace AppForClothes.API.Controllers
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(string), (int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetProductsToPromote(string? name, string? category)
         {
             IList<ProductToPromoteDTO> selectProducts = await _context.Products
@@ -105,8 +106,13 @@ namespace AppForClothes.API.Controllers
  
                 .OrderBy(p => p.Name)
 
-                .Select(p => new ProductToPromoteDTO(p.Id, p.Name, p.SellPrice, p.PurchasePrice, p.Category.Name))
+                .Select(p => new ProductToPromoteDTO(p.Id, p.Name, p.SellPrice, p.Category.Name))
                 .ToListAsync();
+
+            if (!selectProducts.Any())
+            {
+                return NotFound("No products found");
+            }
 
             return Ok(selectProducts);
         }

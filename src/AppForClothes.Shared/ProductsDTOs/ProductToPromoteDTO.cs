@@ -14,12 +14,12 @@ namespace AppForClothes.Shared.ProductsDTOs
         {
         }
 
-        public ProductToPromoteDTO(int id, string name, decimal sellPrice, decimal purchasePrice, string category)
+        public ProductToPromoteDTO(int id, string name, decimal sellPrice, string category)
         {
             Id = id;
             Name = name;
             SellPrice = sellPrice;
-            PurchasePrice = purchasePrice;
+          
             Category = category;
         }
         public int Id { get; set; }
@@ -27,9 +27,7 @@ namespace AppForClothes.Shared.ProductsDTOs
         [StringLength(40, ErrorMessage = "Name too long")]
         public string Name { get; set; }
 
-        [DataType(DataType.Currency)]
-        [Range(0.1, double.MaxValue, ErrorMessage = "Minimum price is 0.1")]
-        public decimal PurchasePrice { get; set; }
+        
 
         [DataType(DataType.Currency)]
         [Range(0.1, 300, ErrorMessage = "Sell price must be greater than or equal to 0.1 and lower or equal than 300")]
@@ -42,7 +40,6 @@ namespace AppForClothes.Shared.ProductsDTOs
             return obj is ProductToPromoteDTO dTO &&
                    Id == dTO.Id &&
                    Name == dTO.Name &&
-                   PurchasePrice == dTO.PurchasePrice &&
                    SellPrice == dTO.SellPrice &&
                    Category == dTO.Category;
         }
