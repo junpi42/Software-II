@@ -48,6 +48,7 @@ namespace AppForClothes.API.Models
 
         [DataType(DataType.Currency)]
         [Range(0.1, double.MaxValue, ErrorMessage = "Minimum price is 0.1")]
+        [Precision(18, 2)]
         public decimal PurchasePrice { get; set; }
 
         [DataType(DataType.Currency)]
