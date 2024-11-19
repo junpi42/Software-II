@@ -26,13 +26,7 @@ namespace AppForClothes.API.Models
 
         public ICollection<OrderItem> OrderItem { get; set; }
 
-        public Customer Customer
-        {
-            get => default;
-            set
-            {
-            }
-        }
+       
 
         public ApplicationUser ApplicationUser
         {
