@@ -12,34 +12,40 @@ namespace AppForClothes.API.Models
     {
         public Promotion() { }
 
-        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProduct)
+        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts, Membership? membership)
         {
             Id = id;
             Name = name;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            PromotedProduct = promotedProduct;
+            PromotedProducts = promotedProducts;
+            Membership = membership;
         }
 
-        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, ICollection<PromotedProduct> promotedProduct)
+        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts, Membership? membership)
         {
             Name = name;
             DiscountPercentage = discountPercentage;
             StartDate = startDate;
             EndDate = endDate;
-            PromotedProduct = promotedProduct;
+            PromotedProducts = promotedProducts;
+            Membership = membership;
         }
 
         public int Id { get; set; }
         public string Name { get; set; }
+
+        [Precision(10, 2)]
         public decimal DiscountPercentage { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
-        public ICollection<PromotedProduct> PromotedProduct { get; set; }
+        public IList<PromotedProduct> PromotedProducts { get; set; }
 
         
+        public  Membership? Membership{ get; set; }
+
+
 
 
         public override bool Equals(object? obj)
@@ -50,13 +56,14 @@ namespace AppForClothes.API.Models
                    DiscountPercentage == promotion.DiscountPercentage &&
                    StartDate == promotion.StartDate &&
                    EndDate == promotion.EndDate &&
-                   EqualityComparer<ICollection<MembershipPromotion>>.Default.Equals(MembershipPromotions, promotion.MembershipPromotions) &&
-                   EqualityComparer<ICollection<PromotedProduct>>.Default.Equals(PromotedProduct, promotion.PromotedProduct);
+                   Membership == promotion.Membership &&
+                   PromotedProducts.SequenceEqual(promotion.PromotedProducts);
+                
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, MembershipPromotions, PromotedProduct);
+            return HashCode.Combine(Id, Name, DiscountPercentage, StartDate, EndDate, Membership, PromotedProducts);
         }
     }
 }
