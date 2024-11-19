@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppForClothes.API.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241119123727_InitializingDatabase3")]
-    partial class InitializingDatabase3
+    [Migration("20241119181713_InitializeDB")]
+    partial class InitializeDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -41,9 +41,6 @@ namespace AppForClothes.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("MembershipId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -60,8 +57,6 @@ namespace AppForClothes.API.Migrations
                         .HasColumnType("real");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("MembershipId");
 
                     b.ToTable("ApplicationUser");
                 });
@@ -349,7 +344,7 @@ namespace AppForClothes.API.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("MembershipId")
+                    b.Property<int>("MembershipId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -649,17 +644,6 @@ namespace AppForClothes.API.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("AppForClothes.API.Models.ApplicationUser", b =>
-                {
-                    b.HasOne("AppForClothes.API.Models.Membership", "Membership")
-                        .WithMany()
-                        .HasForeignKey("MembershipId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Membership");
-                });
-
             modelBuilder.Entity("AppForClothes.API.Models.MembershipCustomer", b =>
                 {
                     b.HasOne("AppForClothes.API.Models.ApplicationUser", "ApplicationUser")
@@ -682,7 +666,7 @@ namespace AppForClothes.API.Migrations
             modelBuilder.Entity("AppForClothes.API.Models.Order", b =>
                 {
                     b.HasOne("AppForClothes.API.Models.ApplicationUser", "ApplicationUser")
-                        .WithMany("Orders")
+                        .WithMany()
                         .HasForeignKey("ApplicationUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -762,7 +746,9 @@ namespace AppForClothes.API.Migrations
                 {
                     b.HasOne("AppForClothes.API.Models.Membership", "Membership")
                         .WithMany("Promotions")
-                        .HasForeignKey("MembershipId");
+                        .HasForeignKey("MembershipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Membership");
                 });
@@ -852,8 +838,6 @@ namespace AppForClothes.API.Migrations
                 {
                     b.Navigation("MembershipCustomer")
                         .IsRequired();
-
-                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("AppForClothes.API.Models.Category", b =>

@@ -29,7 +29,7 @@ namespace AppForClothes.UT.ProductsController_test
 
             var promotions = new List<Promotion>
             {
-                new Promotion("Winter Sale", 15.0m, null, null, new List<PromotedProduct>(), null)
+                new Promotion("Winter Sale", 15.0m, null, null, new List<PromotedProduct>())
             };
 
             // Agregar datos al contexto
