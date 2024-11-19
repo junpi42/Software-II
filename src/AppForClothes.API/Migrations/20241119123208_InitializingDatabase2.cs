@@ -5,7 +5,7 @@
 namespace AppForClothes.API.Migrations
 {
     /// <inheritdoc />
-    public partial class mig1 : Migration
+    public partial class InitializingDatabase2 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
