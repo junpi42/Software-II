@@ -26,46 +26,55 @@ namespace AppForClothes.API.Controllers
         [Route("[action]")]
         [ProducesResponseType(typeof(List<Product>), 200)]
         [ProducesResponseType(typeof(string), 400)]
-        public async Task<ActionResult> GetProducts(string? name, string? genre, string? size, string? clothingType)
+        public async Task<ActionResult> GetProducts(string? name, string? genre, string? size, string? clothingType, int pageNumber = 1, int pageSize = 10)
         {
             try
             {
-                // Consulta inicial para obtener todos los productos
+                // Initial query to get all products
                 var products = _context.Products.AsQueryable();
 
-                // Filtrar por nombre si se proporciona
+                // Filter by name if provided
                 if (!string.IsNullOrEmpty(name))
                 {
                     products = products.Where(p => p.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
                 }
 
-                // Filtrar por género si se proporciona
+                // Filter by genre if provided
                 if (!string.IsNullOrEmpty(genre))
                 {
                     products = products.Where(p => p.Genre.Equals(genre, StringComparison.OrdinalIgnoreCase));
                 }
 
-                // Filtrar por tamaño si se proporciona
+                // Filter by size if provided
                 if (!string.IsNullOrEmpty(size))
                 {
                     products = products.Where(p => p.Size.Equals(size, StringComparison.OrdinalIgnoreCase));
                 }
 
-                // Filtrar por tipo de prenda si se proporciona
+                // Filter by clothing type if provided
                 if (!string.IsNullOrEmpty(clothingType))
                 {
                     products = products.Where(p => p.ClothingType.Equals(clothingType, StringComparison.OrdinalIgnoreCase));
                 }
 
-                // Obtener la lista de productos resultante
-                var result = await products.ToListAsync();
-                return Ok(result);
+                // Apply pagination
+                var paginatedProducts = await products
+                    .Skip((pageNumber - 1) * pageSize) // Skip products from previous pages
+                    .Take(pageSize) // Take the products for the current page
+                    .ToListAsync();
+
+                if (!paginatedProducts.Any())
+                {
+                    return NotFound("No products found");
+                }
+
+                return Ok(paginatedProducts);
             }
             catch (Exception ex)
             {
-                // Registrar el error y devolver una respuesta de error
+                // Log the error and return an error response
                 _logger.LogError($"{DateTime.Now} - Error: {ex.Message}");
-                return BadRequest("No se pueden obtener los productos");
+                return BadRequest("Unable to get products");
             }
         }
     }
