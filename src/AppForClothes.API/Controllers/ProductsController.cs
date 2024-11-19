@@ -93,18 +93,15 @@ namespace AppForClothes.API.Controllers
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetMoviesForPurchase(string? name, string? category)
+        public async Task<ActionResult> GetProductsToPromote(string? name, string? category)
         {
             IList<ProductToPromoteDTO> selectProducts = await _context.Products
                 .Include(p => p.Category)
-
-                //join tables Movie and PurchaseItem and then Purchase
-                //more info about lazy loading and eager loading https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager
                 .Include(p=> p.PromotedProducts).ThenInclude(pp=>pp.Promotion)
 
-                .Where(movie => movie.Quantity > 0 // where clause
-                    && (name == null || movie.Name.Contains(name)) //in case user has provided a title
-                    && (category == null || movie.Category.Name.Equals(category))) //in case user has selected a genre
+                .Where(movie => movie.Quantity > 0
+                    && (name == null || movie.Name.Contains(name))
+                    && (category == null || movie.Category.Name.Equals(category)))
  
                 .OrderBy(p => p.Name)
 
