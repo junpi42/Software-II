@@ -21,15 +21,13 @@ namespace AppForClothes.API.Models
             
         }
 
-        public MembershipCustomer()
-        {
-        }
+        public MembershipCustomer(){}
 
 
         public int MembershipCustomerId { get; set; }
         public int ApplicationUserId { get; set; }
-     
-        
+        public int MembershipId { get; set; }
+
 
         public string PersonalizedMessage { get; set; }
 
@@ -44,6 +42,7 @@ namespace AppForClothes.API.Models
             return obj is MembershipCustomer membership &&
                    MembershipCustomerId == membership.MembershipCustomerId &&
                    ApplicationUserId == membership.ApplicationUserId &&
+                   MembershipId == membership.MembershipId &&
                    PersonalizedMessage == membership.PersonalizedMessage;
                    
         }

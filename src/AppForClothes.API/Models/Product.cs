@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore; // Necesario para la anotación Precision
 
 namespace AppForClothes.API.Models
 {
@@ -53,6 +54,7 @@ namespace AppForClothes.API.Models
 
         [DataType(DataType.Currency)]
         [Range(0.1, 300, ErrorMessage = "Sell price must be greater than or equal to 0.1 and lower or equal than 300")]
+        [Precision(18, 2)] // Añadimos la anotación de precisión aquí también
         public decimal SellPrice { get; set; }
 
         public Category Category { get; set; }
