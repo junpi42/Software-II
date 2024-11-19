@@ -7,6 +7,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using AppForClothes.Shared.ProductDTOs;
+using AppForClothes.Shared.ProductsDTOs;
 
 namespace AppForClothes.API.Controllers
 {
@@ -86,6 +87,34 @@ namespace AppForClothes.API.Controllers
                 _logger.LogError($"{DateTime.Now} - Error in GetProducts: {ex.Message}");
                 return BadRequest("Unable to get products");
             }
+        }
+
+        //GET: api/Products/GetProductsToPromote
+        [HttpGet]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(string), (int)HttpStatusCode.NotFound)]
+        public async Task<ActionResult> GetProductsToPromote(string? name, string? category)
+        {
+            IList<ProductToPromoteDTO> selectProducts = await _context.Products
+                .Include(p => p.Category)
+                .Include(p=> p.PromotedProducts).ThenInclude(pp=>pp.Promotion)
+
+                .Where(movie => movie.Quantity > 0
+                    && (name == null || movie.Name.Contains(name))
+                    && (category == null || movie.Category.Name.Equals(category)))
+ 
+                .OrderBy(p => p.Name)
+
+                .Select(p => new ProductToPromoteDTO(p.Id, p.Name, p.SellPrice, p.Category.Name))
+                .ToListAsync();
+
+            if (!selectProducts.Any())
+            {
+                return NotFound("No products found");
+            }
+
+            return Ok(selectProducts);
         }
     }
 }
