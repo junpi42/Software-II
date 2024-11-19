@@ -10,7 +10,7 @@ namespace AppForClothes.API.Models
     {
         public Product() { }
 
-        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, string genre, string size, string clothingType, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied)
         {
             Id = id;
             Name = name;
@@ -18,21 +18,25 @@ namespace AppForClothes.API.Models
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
             Category = category;
+            Genre = genre;
+            Size = size;
+            ClothingType = clothingType;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            CartItems = cartItems;
         }
 
-        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, string genre, string size, string clothingType, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied)
         {
             Name = name;
             Quantity = quantity;
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
             Category = category;
+            Genre = genre;
+            Size = size;
+            ClothingType = clothingType;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            CartItems = cartItems;
         }
 
         public int Id { get; set; }
@@ -40,25 +44,38 @@ namespace AppForClothes.API.Models
         [StringLength(50, ErrorMessage = "Name can not be longer than 50 characters.")]
         public string Name { get; set; }
 
-        
         public int Quantity { get; set; }
 
-        
         [DataType(DataType.Currency)]
         [Range(0.1, double.MaxValue, ErrorMessage = "Minimum price is 0.1")]
         [Precision(18, 2)]
         public decimal PurchasePrice { get; set; }
 
         [DataType(DataType.Currency)]
-        [Range(0.1,300, ErrorMessage = "Sell price must be greater than or equal to 0.1 and lower or equal than 300")]
-        [Precision(18, 2)]
+        [Range(0.1, 300, ErrorMessage = "Sell price must be greater than or equal to 0.1 and lower or equal than 300")]
         public decimal SellPrice { get; set; }
 
         public Category Category { get; set; }
 
+        [StringLength(20, ErrorMessage = "Genre can not be longer than 20 characters.")]
+        public string Genre { get; set; } // Ejemplo: Hombre, Mujer, Unisex
+
+        [StringLength(10, ErrorMessage = "Size can not be longer than 10 characters.")]
+        public string Size { get; set; } // Ejemplo: S, M, L, XL
+
+        [StringLength(30, ErrorMessage = "ClothingType can not be longer than 30 characters.")]
+        public string ClothingType { get; set; } // Ejemplo: Camisa, Pantalón, Vestido
+
         public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-        public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
+
+        public IList<OrderItem> OrderLines
+        {
+            get => default;
+            set
+            {
+            }
+        }
 
         public override bool Equals(object? obj)
         {
