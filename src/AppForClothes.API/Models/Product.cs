@@ -8,9 +8,11 @@ namespace AppForClothes.API.Models
     [Index(nameof(Name), IsUnique = true)]
     public class Product
     {
+        // Constructor vacío para Entity Framework
         public Product() { }
 
-        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, string genre, string size, string clothingType, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied)
+        // Constructor con todos los parámetros
+        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, string genre, string size, string clothingType, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied)
         {
             Id = id;
             Name = name;
@@ -21,11 +23,12 @@ namespace AppForClothes.API.Models
             Genre = genre;
             Size = size;
             ClothingType = clothingType;
-            this.promotedProducts = promotedProducts;
+            PromotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
         }
 
-        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, string genre, string size, string clothingType, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied)
+        // Constructor simplificado sin el ID
+        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, string genre, string size, string clothingType, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied)
         {
             Name = name;
             Quantity = quantity;
@@ -35,10 +38,11 @@ namespace AppForClothes.API.Models
             Genre = genre;
             Size = size;
             ClothingType = clothingType;
-            this.promotedProducts = promotedProducts;
+            PromotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
         }
 
+        // Propiedades del producto
         public int Id { get; set; }
 
         [StringLength(50, ErrorMessage = "Name can not be longer than 50 characters.")]
@@ -66,15 +70,22 @@ namespace AppForClothes.API.Models
         [StringLength(30, ErrorMessage = "ClothingType cannot be longer than 30 characters.")]
         public string ClothingType { get; set; } // Ejemplo: Camisa, Pantalón, Vestido
 
-        public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
-        public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-        public ICollection<OrderItem> OrderItem { get; set; } = new List<OrderItem>();
+        // Relación con productos promocionados usando IList
+        public IList<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
 
+        // Relación con productos suministrados usando IList
+        public IList<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
+
+        // Relación con OrderItems usando IList
+        public IList<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
+        // Sobrecarga de Equals para comparar productos por ID
         public override bool Equals(object? obj)
         {
             return obj is Product product && Id == product.Id;
         }
 
+        // Sobrecarga de GetHashCode basada en el ID
         public override int GetHashCode()
         {
             return Id.GetHashCode();

@@ -1,15 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ClassDiagram MajorVersion="1" MinorVersion="1">
-  <Class Name="AppForClothes.API.Models.Product">
-    <Position X="9.25" Y="2.5" Width="1.5" />
-    <TypeIdentifier>
-      <HashCode>AQACAAAAAAAAAAQIgABAAAQAAAAAAIAAAAAAgIAACAA=</HashCode>
-      <FileName>Models\Product.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="OrderItem" />
-    </ShowAsCollectionAssociation>
-  </Class>
   <Class Name="AppForClothes.API.Models.OrderItem">
     <Position X="6.5" Y="2.5" Width="1.5" />
     <TypeIdentifier>
@@ -18,31 +8,31 @@
     </TypeIdentifier>
     <ShowAsAssociation>
       <Property Name="Order" />
-      <Property Name="Product" />
     </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Order">
     <Position X="4" Y="2.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>CAECAAAAQAAAAAAYAAAAAAAAAAAAQBAAAAAAAAAAAAA=</HashCode>
+      <HashCode>CAACAAAAQAEAAAAQAAAAAAAAAAAAQBAAAAAAAAAAAAA=</HashCode>
       <FileName>Models\Order.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
       <Property Name="ApplicationUser" />
     </ShowAsAssociation>
-    <ShowAsCollectionAssociation>
-      <Property Name="OrderItem" />
-    </ShowAsCollectionAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.ApplicationUser">
     <Position X="1" Y="2.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAEAAAAAAAAAAAAAgAAAAAQAQAAAAIAAAAgAAAAAAAA=</HashCode>
+      <HashCode>AAECAABAACAAAAAAgAAAAAQARAAAAIACAAgAAAAAAAA=</HashCode>
       <FileName>Models\ApplicationUser.cs</FileName>
     </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="Orders" />
-    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Product">
+    <Position X="9.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gQACAAAAAAEAgAQAgCJAAAQAAAAAAIAAAAAAgAAACAA=</HashCode>
+      <FileName>Models\Product.cs</FileName>
+    </TypeIdentifier>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>

@@ -4,12 +4,10 @@ namespace AppForClothes.API.Models
     public class ApplicationUser
 
     {
-        
-        
 
         public Membership Membership { get; set; }
 
-        public ICollection<Order> Orders { get; set; } = new List<Order>();
+        public IList<Order> Orders { get; set; } = new List<Order>();
 
         public int Id { get; set; }
         public string Name { get; set; }
