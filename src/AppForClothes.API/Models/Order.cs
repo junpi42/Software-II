@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace AppForClothes.API.Models
@@ -45,6 +46,17 @@ namespace AppForClothes.API.Models
             OrderDate = orderDate;
             OrderItem = new List<OrderItem>();  // Inicializando la colección como una lista vacía
         }
+
+
+
+            OrderDate = orderDate;
+            OrderItem = new List<OrderItem>();  // Inicializando la colección como una lista vacía
+        }
+
+
+
+            OrderDate = orderDate;
+}        }
 
 
 
