@@ -27,7 +27,8 @@ namespace AppForClothes.API.Models
             TotalSpending = totalSpending;
             MembershipCustomer = membershipCustomer;
         }
-
+       
+        
 
 
 
