@@ -4,8 +4,17 @@ using Microsoft.EntityFrameworkCore;
 using System.Reflection.Emit;
 namespace AppForClothes.API.Data
 {
+
+
     public class ApplicationDbContext : IdentityDbContext<IdentityUser>
     {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+                : base(options)
+        {
+
+
+        }
+
         public DbSet<ProductSupplied> ProductSupplied { get; set; }
         public DbSet<Manager> Manager { get; set; }
         public DbSet<RestockProduct> RestockProduct { get; set; }
@@ -14,10 +23,7 @@ namespace AppForClothes.API.Data
         public DbSet<Product> Product { get; set; }
 
 
-        public ApplicationDbContext(DbContextOptions options) : base(options)
-        {
-
-        }
+  
 
 
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }

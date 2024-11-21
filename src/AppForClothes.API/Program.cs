@@ -39,20 +39,21 @@ switch (connection2Database)
         ////ALTERNATIVE WITHOUT USERSECRET: you must include:
         ////Password:"ThePasswordYouHaveSetinAZURE";
         ////in the environmentvariable AZURESQL
-
-
-        //ALTERNATIVE WITH USERSCRET
-        //read the connectionstring to the AzureSQL db from launchsetting
-        var conStrBuilder = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("AzureSQL"));
-        //use the usersecret for not publishing the password using the CLI for storing the DbPasswod:
-        //dotnet user-secrets init
-        //dotnet user-secrets set "DbPassword" "ThePasswordYouHaveSetinAZURE"
-        //use the secret:
-        conStrBuilder.Password = builder.Configuration["DbPassword"];
-        var dbConnection = new SqlConnection(conStrBuilder.ConnectionString);
         builder.Services.AddDbContext<ApplicationDbContext>(opt =>
-                       // opt.UseSqlServer(Environment.GetEnvironmentVariable("AzureSQL")));
-                       opt.UseSqlServer(dbConnection));
+               opt.UseSqlServer(Environment.GetEnvironmentVariable("AzureSQL")));
+
+
+        //ALTERNATIVE WITH USERSECRET
+        //read the connectionstring to the AzureSQL db from launchsetting
+        //var conStrBuilder = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("AzureSQL"));
+        ////use the usersecret for not publishing the password using the CLI for storing the DbPasswod:
+        ////dotnet user-secrets init
+        ////dotnet user-secrets set "DbPassword" "ThePasswordYouHaveSetinAZURE"
+        ////use the secret:
+        //conStrBuilder.Password = builder.Configuration["DbPassword"];
+        //var dbConnection = new SqlConnection(conStrBuilder.ConnectionString);
+        //builder.Services.AddDbContext<ApplicationDbContext>(opt =>
+        //               opt.UseSqlServer(dbConnection));
 
 
 

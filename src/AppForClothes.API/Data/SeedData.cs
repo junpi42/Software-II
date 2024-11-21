@@ -15,7 +15,7 @@ namespace AppForClothes.API.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             SeedRoles(roleManager, rolesNames);
 
-            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
             SeedUsers(userManager, rolesNames);
 
             var userJuanito = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.Email == "juanito@gmail.com");
@@ -43,7 +43,7 @@ namespace AppForClothes.API.Data
             }
         }
 
-        public static void SeedUsers(UserManager<ApplicationUser> userManager, List<string> roles)
+        public static void SeedUsers(UserManager<IdentityUser> userManager, List<string> roles)
         {
             if (userManager.FindByEmailAsync("juanito@gmail.com").Result == null)
             {
@@ -51,10 +51,12 @@ namespace AppForClothes.API.Data
                 {
                     
                     Email = "juanito@gmail.com",
+                    UserName = "juanito@gmail.com",
                     Name = "Juanito",
                     Surname = "Pérez García",
                     Address = "Calle Falsa 123, Madrid",
-                    TotalSpending = 100.50f
+                    TotalSpending = 100.50f,
+                    EmailConfirmed = true
                 };
 
                 var result = userManager.CreateAsync(user, "Contraseña123").Result;
@@ -70,13 +72,15 @@ namespace AppForClothes.API.Data
                 {
                     
                     Email = "maria@gmail.com",
+                    UserName = "maria@gmail.com",
                     Name = "María",
                     Surname = "López Fernández",
                     Address = "Avenida Avenida 21, Barcelona",
-                    TotalSpending = 250.00f
+                    TotalSpending = 250.00f,
+                    EmailConfirmed = true
                 };
 
-                var result = userManager.CreateAsync(user, "contraaa").Result;
+                var result = userManager.CreateAsync(user, "Contraaa123%").Result;
                 if (result.Succeeded)
                 {
                     userManager.AddToRoleAsync(user, roles[2]).Wait();
@@ -89,6 +93,7 @@ namespace AppForClothes.API.Data
                 {
                     
                     Email = "pepe@gmail.com",
+                    UserName = "pepe@gmail.com",
                     Name = "Pepe",
                     Surname = "Rodríguez Sánchez",
                     Address = "Plaza Mayor 232, Sevilla",
@@ -108,6 +113,7 @@ namespace AppForClothes.API.Data
                 {
                     
                     Email = "lucia@gmail.com",
+                    UserName = "lucia@gmail.com",
                     Name = "Lucía",
                     Surname = "Martínez Gómez",
                     Address = "Camino Caminable 123313, Valencia",
@@ -121,24 +127,7 @@ namespace AppForClothes.API.Data
                 }
             }
 
-            if (userManager.FindByEmailAsync("quijote@gmail.com").Result == null)
-            {
-                ApplicationUser user = new ApplicationUser
-                {
-                    
-                    
-                    Name = "Don Quijote",
-                    Surname = "de la Mancha",
-                    Address = "Molinos de Viento, La Mancha",
-                    TotalSpending = 0.00f
-                };
 
-                var result = userManager.CreateAsync(user, "SanchoPanza").Result;
-                if (result.Succeeded)
-                {
-                    userManager.AddToRoleAsync(user, roles[2]).Wait();
-                }
-            }
         }
 
         public static void SeedMemberships(ApplicationDbContext dbContext)

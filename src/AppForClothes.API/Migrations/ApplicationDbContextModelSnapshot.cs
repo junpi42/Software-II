@@ -22,42 +22,6 @@ namespace AppForClothes.API.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("AppForClothes.API.Models.ApplicationUser", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Surname")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<float>("TotalSpending")
-                        .HasColumnType("real");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ApplicationUsers");
-                });
-
             modelBuilder.Entity("AppForClothes.API.Models.Cart", b =>
                 {
                     b.Property<int>("CartId")
@@ -184,8 +148,9 @@ namespace AppForClothes.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MembershipCustomerId"));
 
-                    b.Property<int>("ApplicationUserId")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("MembershipId")
                         .HasColumnType("int");
@@ -474,6 +439,11 @@ namespace AppForClothes.API.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("nvarchar(21)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -525,6 +495,10 @@ namespace AppForClothes.API.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasDiscriminator().HasValue("IdentityUser");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -606,6 +580,28 @@ namespace AppForClothes.API.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.ApplicationUser", b =>
+                {
+                    b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityUser");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Surname")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("TotalSpending")
+                        .HasColumnType("real");
+
+                    b.HasDiscriminator().HasValue("ApplicationUser");
                 });
 
             modelBuilder.Entity("AppForClothes.API.Models.CartItem", b =>
@@ -785,12 +781,6 @@ namespace AppForClothes.API.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AppForClothes.API.Models.ApplicationUser", b =>
-                {
-                    b.Navigation("MembershipCustomer")
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("AppForClothes.API.Models.Cart", b =>
                 {
                     b.Navigation("BoughtClothes");
@@ -840,6 +830,12 @@ namespace AppForClothes.API.Migrations
             modelBuilder.Entity("AppForClothes.API.Models.Supplier", b =>
                 {
                     b.Navigation("ProductSupplied");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("MembershipCustomer")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

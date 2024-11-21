@@ -1,27 +1,27 @@
 ﻿
 namespace AppForClothes.API.Models
 {
-    public class ApplicationUser
+    public class ApplicationUser:IdentityUser
     {
-        public int Id { get; set; }
+
         public string Name { get; set; }
         public string Surname { get; set; }
         public string Address {  get; set; }
-        public string Email { get; set; }
-        public string Password { get; set; }
+
+
         public float TotalSpending { get; set; }
 
         public MembershipCustomer MembershipCustomer { get; set; }
         //public MembershipCustomer Membership { get; set; }
 
-        public ApplicationUser(int id, string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membershipCustomer)
+        public ApplicationUser(string id, string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Id = id;
             Name = name;
             Surname = surname;
             Address = address;  
             Email = email;
-            Password = password;
+            PasswordHash = password;
             TotalSpending = totalSpending;
             MembershipCustomer = membershipCustomer;
         }
@@ -32,7 +32,7 @@ namespace AppForClothes.API.Models
             Surname = surname;
             Address = address;
             Email = email;
-            Password = password;
+            PasswordHash = password;
             TotalSpending = totalSpending;
             MembershipCustomer = membershipCustomer;
         }
@@ -48,14 +48,14 @@ namespace AppForClothes.API.Models
                    Name == customer.Name &&
                    Surname == customer.Surname &&
                    Email == customer.Email &&
-                   Password == customer.Password &&
+                   PasswordHash == customer.PasswordHash &&
                    TotalSpending == customer.TotalSpending;
                   
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, Email, Password, TotalSpending, MembershipCustomer);
+            return HashCode.Combine(Id, Name, Email, PasswordHash, TotalSpending, MembershipCustomer);
         }
     }
 

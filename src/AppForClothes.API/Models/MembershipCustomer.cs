@@ -4,7 +4,7 @@ namespace AppForClothes.API.Models
     public class MembershipCustomer
     {
 
-        public MembershipCustomer(int membershipCustomerId, int applicationUserId, float accumulatedSpending, string personalizedMessage)
+        public MembershipCustomer(int membershipCustomerId, string applicationUserId, float accumulatedSpending, string personalizedMessage)
         {
             MembershipCustomerId = membershipCustomerId;
             ApplicationUserId = applicationUserId;
@@ -13,7 +13,7 @@ namespace AppForClothes.API.Models
             
         }
 
-        public MembershipCustomer(int applicationUserId, string personalizedMessage)
+        public MembershipCustomer(string applicationUserId, string personalizedMessage)
         {
             ApplicationUserId = applicationUserId;
             PersonalizedMessage = personalizedMessage;
@@ -27,7 +27,7 @@ namespace AppForClothes.API.Models
 
 
         public int MembershipCustomerId { get; set; }
-        public int ApplicationUserId { get; set; }
+        public string ApplicationUserId { get; set; }
      
         
 

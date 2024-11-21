@@ -11,7 +11,7 @@ namespace AppForClothes.API.ProductDTOs
 
 
         //you have to change the signature to add the Category an ad variables TODO without def
-        public ApplicationUserForMembershipDTO(int id, string name, string surname, string email, string membershipName)
+        public ApplicationUserForMembershipDTO(string id, string name, string surname, string email, string membershipName)
         {
             Id = id;
             Name = name;
@@ -21,7 +21,7 @@ namespace AppForClothes.API.ProductDTOs
 
         }
 
-        public int Id { get; set; }
+        public string Id { get; set; }
 
 
         public string Name { get; set; }
