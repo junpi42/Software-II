@@ -61,22 +61,7 @@ namespace AppForClothes.API.Data
 
             if (userManager.FindByNameAsync("maria@uclm.es").Result == null)
             {
-                ApplicationUser user = new ApplicationUser
-                ("Maria", "Gomez", "maria@uclm.es", 0.0f, "2");
-                    UserName = "maria@uclm.es",
-                    Email = "maria@uclm.es",
-                    Name = "María",
-                    Surname = "García",
-                    Address = "Calle Menor 2",
-                    TotalSpending = 0
-                };
-                    UserName = "maria@uclm.es",
-                    Email = "maria@uclm.es",
-                    Name = "María",
-                    Surname = "García",
-                    Address = "Calle Menor 2",
-                    TotalSpending = 0
-                };
+                ApplicationUser user = new ApplicationUser ("Maria", "Gomez", "maria@uclm.es", 0.0f, "2");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -90,8 +75,7 @@ namespace AppForClothes.API.Data
 
             if (userManager.FindByNameAsync("pepe@uclm.es").Result == null)
             {
-                ApplicationUser user = new ApplicationUser
-                ("Pepe", "Lopez", "pepe@uclm.es", 0.0f, "3");
+                ApplicationUser user = new ApplicationUser("Pepe", "Lopez", "pepe@uclm.es", 0.0f, "3");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -123,42 +107,21 @@ namespace AppForClothes.API.Data
         {
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Silver"))
             {
-                var silver = new Membership
-                {
-                    MembershipName = "Silver",
-                    MembershipDescription = "Membresía Silver",
-                    ApplicableDiscounts = 0.05m,
-                    StartDate = DateTime.Now,
-                    EndDate = DateTime.Now.AddDays(30)
-                };
+                var silver = new Membership("Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
                 dbContext.Memberships.Add(silver);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Gold"))
             {
-                var gold = new Membership
-                {
-                    MembershipName = "Gold",
-                    MembershipDescription = "Membresía Gold",
-                    ApplicableDiscounts = 0.10m,
-                    StartDate = DateTime.Now,
-                    EndDate = DateTime.Now.AddDays(90)
-                };
+                var gold = new Membership( "Gold", "Gold Membership", StatusTypes.Gold,  0.15m,  DateTime.Now,  DateTime.Now.AddDays(30), 2);
                 dbContext.Memberships.Add(gold);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Platinum"))
             {
-                var platinum = new Membership
-                {
-                    MembershipName = "Platinum",
-                    MembershipDescription = "Membresía Platinum",
-                    ApplicableDiscounts = 0.15m,
-                    StartDate = DateTime.Now,
-                    EndDate = DateTime.Now.AddDays(180)
-                };
+                var platinum = new Membership( "Platinum",  "Platinum Membership", StatusTypes.Platinum,  0.35m,  DateTime.Now,  DateTime.Now.AddDays(30), 3);
                 dbContext.Memberships.Add(platinum);
             }
             dbContext.SaveChanges();
