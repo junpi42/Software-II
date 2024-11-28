@@ -15,16 +15,12 @@ namespace AppForClothes.API.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             SeedRoles(roleManager, rolesNames);
 
-            var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
-            SeedUsers(userManager, rolesNames);
-
-            var userJuanito = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.Email == "juanito@gmail.com");
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            SeedUsers(userManager);
 
             SeedMemberships(dbContext);
             SeedPromotions(dbContext);
             SeedMembershipCustomers(dbContext);
-
-            dbContext.SaveChanges();
         }
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager, List<string> roles)
@@ -33,101 +29,42 @@ namespace AppForClothes.API.Data
             {
                 if (!roleManager.RoleExistsAsync(roleName).Result)
                 {
-                    IdentityRole role = new IdentityRole
+                    IdentityRole role = new IdentityRole(roleName)
                     {
-                        Name = roleName,
                         NormalizedName = roleName.ToUpper()
                     };
-                    IdentityResult roleResult = roleManager.CreateAsync(role).Result;
+                    roleManager.CreateAsync(role).Wait();
                 }
             }
         }
 
-        public static void SeedUsers(UserManager<IdentityUser> userManager, List<string> roles)
+        public static void SeedUsers(UserManager<ApplicationUser> userManager)
         {
-            if (userManager.FindByEmailAsync("juanito@gmail.com").Result == null)
-            {
-                ApplicationUser user = new ApplicationUser
+            var users = new List<(string Email, string Name, string Surname, string Address, float TotalSpending, string Password)>
                 {
-                    
-                    Email = "juanito@gmail.com",
-                    UserName = "juanito@gmail.com",
-                    Name = "Juanito",
-                    Surname = "Pérez García",
-                    Address = "Calle Falsa 123, Madrid",
-                    TotalSpending = 100.50f,
-                    EmailConfirmed = true
+                    ("juanito@gmail.com", "Juanito", "Pérez García", "Calle Falsa 123, Madrid", 100.50f, "Contraseña123"),
+                    ("maria@gmail.com", "María", "López Fernández", "Avenida Avenida 21, Barcelona", 250.00f, "Contraaa123%"),
+                    ("pepe@gmail.com", "Pepe", "Rodríguez Sánchez", "Plaza Mayor 232, Sevilla", 75.25f, "ElPepe123"),
+                    ("lucia@gmail.com", "Lucía", "Martínez Gómez", "Camino Caminable 123313, Valencia", 500.00f, "LuciaMartinez")
                 };
 
-                var result = userManager.CreateAsync(user, "Contraseña123").Result;
-                if (result.Succeeded)
-                {
-                    userManager.AddToRoleAsync(user, roles[2]).Wait();
-                }
-            }
-
-            if (userManager.FindByEmailAsync("maria@gmail.com").Result == null)
+            foreach (var (Email, Name, Surname, Address, TotalSpending, Password) in users)
             {
-                ApplicationUser user = new ApplicationUser
+                if (userManager.FindByEmailAsync(Email).Result == null)
                 {
-                    
-                    Email = "maria@gmail.com",
-                    UserName = "maria@gmail.com",
-                    Name = "María",
-                    Surname = "López Fernández",
-                    Address = "Avenida Avenida 21, Barcelona",
-                    TotalSpending = 250.00f,
-                    EmailConfirmed = true
-                };
+                    ApplicationUser user = new ApplicationUser(Name, Surname, Address, Email, Password, TotalSpending, null)
+                    {
+                        UserName = Email,
+                        EmailConfirmed = true
+                    };
 
-                var result = userManager.CreateAsync(user, "Contraaa123%").Result;
-                if (result.Succeeded)
-                {
-                    userManager.AddToRoleAsync(user, roles[2]).Wait();
+                    var result = userManager.CreateAsync(user, Password).Result;
+                    if (result.Succeeded)
+                    {
+                        userManager.AddToRoleAsync(user, "Customer").Wait();
+                    }
                 }
             }
-
-            if (userManager.FindByEmailAsync("pepe@gmail.com").Result == null)
-            {
-                ApplicationUser user = new ApplicationUser
-                {
-                    
-                    Email = "pepe@gmail.com",
-                    UserName = "pepe@gmail.com",
-                    Name = "Pepe",
-                    Surname = "Rodríguez Sánchez",
-                    Address = "Plaza Mayor 232, Sevilla",
-                    TotalSpending = 75.25f
-                };
-
-                var result = userManager.CreateAsync(user, "ElPepe123").Result;
-                if (result.Succeeded)
-                {
-                    userManager.AddToRoleAsync(user, roles[2]).Wait();
-                }
-            }
-
-            if (userManager.FindByEmailAsync("lucia@gmail.com").Result == null)
-            {
-                ApplicationUser user = new ApplicationUser
-                {
-                    
-                    Email = "lucia@gmail.com",
-                    UserName = "lucia@gmail.com",
-                    Name = "Lucía",
-                    Surname = "Martínez Gómez",
-                    Address = "Camino Caminable 123313, Valencia",
-                    TotalSpending = 500.00f
-                };
-
-                var result = userManager.CreateAsync(user, "LuciaMartinez").Result;
-                if (result.Succeeded)
-                {
-                    userManager.AddToRoleAsync(user, roles[2]).Wait();
-                }
-            }
-
-
         }
 
         public static void SeedMemberships(ApplicationDbContext dbContext)
@@ -135,37 +72,14 @@ namespace AppForClothes.API.Data
             if (!dbContext.Memberships.Any())
             {
                 var memberships = new List<Membership>
-                {
-                    new Membership
                     {
-                        MembershipName = "Silver",
-                        MembershipDescription = "Silver Level",
-                        Status = StatusTypes.Silver,
-                        ApplicableDiscounts = 5.0m,
-                        StartDate = DateTime.Today,
-                        EndDate = DateTime.Today.AddYears(1)
-                    },
-                    new Membership
-                    {
-                        MembershipName = "Gold",
-                        MembershipDescription = "Gold Level",
-                        Status = StatusTypes.Gold,
-                        ApplicableDiscounts = 10.0m,
-                        StartDate = DateTime.Today,
-                        EndDate = DateTime.Today.AddYears(1)
-                    },
-                    new Membership
-                    {
-                        MembershipName = "Platinum",
-                        MembershipDescription = "Platinum Level",
-                        Status = StatusTypes.Platinum,
-                        ApplicableDiscounts = 15.0m,
-                        StartDate = DateTime.Today,
-                        EndDate = DateTime.Today.AddYears(1)
-                    }
-                };
+                        new Membership("Silver", "Silver Level", StatusTypes.Silver, 5.0m, DateTime.Today, DateTime.Today.AddYears(1), 1),
+                        new Membership("Gold", "Gold Level", StatusTypes.Gold, 10.0m, DateTime.Today, DateTime.Today.AddYears(1), 2),
+                        new Membership("Platinum", "Platinum Level", StatusTypes.Platinum, 15.0m, DateTime.Today, DateTime.Today.AddYears(1), 3)
+                    };
 
                 dbContext.Memberships.AddRange(memberships);
+                dbContext.SaveChanges();
             }
         }
 
@@ -174,24 +88,13 @@ namespace AppForClothes.API.Data
             if (!dbContext.Promotions.Any())
             {
                 var promotions = new List<Promotion>
-                {
-                    new Promotion
                     {
-                        Name = "Summer Offers",
-                        DiscountPercentage = 20.0m,
-                        StartDate = DateTime.Today,
-                        EndDate = DateTime.Today.AddMonths(1)
-                    },
-                    new Promotion
-                    {
-                        Name = "Black Friday",
-                        DiscountPercentage = 50.0m,
-                        StartDate = new DateTime(DateTime.Today.Year, 11, 25),
-                        EndDate = new DateTime(DateTime.Today.Year, 11, 27)
-                    }
-                };
+                        new Promotion("Summer Offers", 20.0m, DateTime.Today, DateTime.Today.AddMonths(1), new List<PromotedProduct>(), null),
+                        new Promotion("Black Friday", 50.0m, new DateTime(DateTime.Today.Year, 11, 25), new DateTime(DateTime.Today.Year, 11, 27), new List<PromotedProduct>(), null)
+                    };
 
                 dbContext.Promotions.AddRange(promotions);
+                dbContext.SaveChanges();
             }
         }
 
@@ -205,22 +108,19 @@ namespace AppForClothes.API.Data
                 var goldMembership = dbContext.Memberships.FirstOrDefault(m => m.MembershipName == "Gold");
 
                 var membershipCustomers = new List<MembershipCustomer>
-                {
-                    new MembershipCustomer
                     {
-                        ApplicationUserId = userJuanito.Id,
-                        Membership = silverMembership,
-                        PersonalizedMessage = "Enjoy your silver membership!"
-                    },
-                    new MembershipCustomer
-                    {
-                        ApplicationUserId = userMaria.Id,
-                        Membership = goldMembership,
-                        PersonalizedMessage = "Enjoy your gold membership!"
-                    }
-                };
+                        new MembershipCustomer(userJuanito.Id, "Enjoy your Silver membership!")
+                        {
+                            Membership = silverMembership
+                        },
+                        new MembershipCustomer(userMaria.Id, "Disfruta de tu Gold membership!")
+                        {
+                            Membership = goldMembership
+                        }
+                    };
 
                 dbContext.MembershipCustomers.AddRange(membershipCustomers);
+                dbContext.SaveChanges();
             }
         }
     }
