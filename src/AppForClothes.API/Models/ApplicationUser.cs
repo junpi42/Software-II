@@ -14,34 +14,34 @@ namespace AppForClothes.API.Models
         public MembershipCustomer MembershipCustomer { get; set; }
         //public MembershipCustomer Membership { get; set; }
 
-        public ApplicationUser(string id, string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membershipCustomer)
+        public ApplicationUser(string id, string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Id = id;
             Name = name;
             Surname = surname;
             Address = address;
-            Email = email;
+            Email = userName;
             PasswordHash = password;
             TotalSpending = totalSpending;
             MembershipCustomer = membershipCustomer;
         }
 
-        public ApplicationUser(string name, string surname, string address, string email, string password, float totalSpending, MembershipCustomer membershipCustomer)
+        public ApplicationUser(string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Name = name;
             Surname = surname;
             Address = address;
-            Email = email;
+            Email = userName;
             PasswordHash = password;
             TotalSpending = totalSpending;
             MembershipCustomer = membershipCustomer;
         }
 
-        public ApplicationUser(string name, string surname, string email, float totalSpending, string id)
+        public ApplicationUser(string name, string surname, string userName, float totalSpending, string id)
         {
             Name = name;
             Surname = surname;
-            Email = email;
+            Email = userName;
             TotalSpending = totalSpending;
             Id = id;
         }
