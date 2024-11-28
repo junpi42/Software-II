@@ -1,12 +1,12 @@
-﻿
+﻿using Microsoft.AspNetCore.Identity;
 namespace AppForClothes.API.Models
 {
-    public class ApplicationUser:IdentityUser
+    public class ApplicationUser : IdentityUser
     {
 
         public string Name { get; set; }
         public string Surname { get; set; }
-        public string Address {  get; set; }
+        public string Address { get; set; }
 
 
         public float TotalSpending { get; set; }
@@ -19,7 +19,7 @@ namespace AppForClothes.API.Models
             Id = id;
             Name = name;
             Surname = surname;
-            Address = address;  
+            Address = address;
             Email = email;
             PasswordHash = password;
             TotalSpending = totalSpending;
@@ -37,6 +37,15 @@ namespace AppForClothes.API.Models
             MembershipCustomer = membershipCustomer;
         }
 
+        public ApplicationUser(string name, string surname, string email, float totalSpending, string id)
+        {
+            Name = name;
+            Surname = surname;
+            Email = email;
+            TotalSpending = totalSpending;
+            Id = id;
+        }
+
         public ApplicationUser()
         {
         }
@@ -50,7 +59,7 @@ namespace AppForClothes.API.Models
                    Email == customer.Email &&
                    PasswordHash == customer.PasswordHash &&
                    TotalSpending == customer.TotalSpending;
-                  
+
         }
 
         public override int GetHashCode()

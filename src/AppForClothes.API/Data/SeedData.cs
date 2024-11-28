@@ -19,11 +19,13 @@ namespace AppForClothes.API.Data
             var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
             SeedUsers(userManager, roleNames);
 
-            SeedMemberships(dbContext);
-            SeedPromotions(dbContext);
-            SeedMembershipCustomers(dbContext);
+            var user = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "juanito@uclm.es");
 
-            dbContext.SaveChanges();
+            SeedMemberships(dbContext);
+            SeedPromotions(dbContext, user);
+            SeedMembershipCustomers(dbContext, user);
+
+
         }
 
         public static void SeedRoles(RoleManager<IdentityRole> roleManager, List<string> roles)
@@ -45,14 +47,7 @@ namespace AppForClothes.API.Data
             if (userManager.FindByNameAsync("juanito@uclm.es").Result == null)
             {
                 ApplicationUser user = new ApplicationUser
-                {
-                    UserName = "juanito@uclm.es",
-                    Email = "juanito@uclm.es",
-                    Name = "Juanito",
-                    Surname = "Pérez",
-                    Address = "Calle Mayor 1",
-                    TotalSpending = 0
-                };
+                ("Juanito", "Perez", "juanito@uclm.es", 0.0f, "1");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -67,14 +62,7 @@ namespace AppForClothes.API.Data
             if (userManager.FindByNameAsync("maria@uclm.es").Result == null)
             {
                 ApplicationUser user = new ApplicationUser
-                {
-                    UserName = "maria@uclm.es",
-                    Email = "maria@uclm.es",
-                    Name = "María",
-                    Surname = "García",
-                    Address = "Calle Menor 2",
-                    TotalSpending = 0
-                };
+                ("Maria", "Gomez", "maria@uclm.es", 0.0f, "2");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -89,14 +77,7 @@ namespace AppForClothes.API.Data
             if (userManager.FindByNameAsync("pepe@uclm.es").Result == null)
             {
                 ApplicationUser user = new ApplicationUser
-                {
-                    UserName = "pepe@uclm.es",
-                    Email = "pepe@uclm.es",
-                    Name = "Pepe",
-                    Surname = "López",
-                    Address = "Calle Nueva 3",
-                    TotalSpending = 0
-                };
+                ("Pepe", "Lopez", "pepe@uclm.es", 0.0f, "3");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -111,14 +92,7 @@ namespace AppForClothes.API.Data
             if (userManager.FindByNameAsync("lucia@uclm.es").Result == null)
             {
                 ApplicationUser user = new ApplicationUser
-                {
-                    UserName = "lucia@uclm.es",
-                    Email = "lucia@uclm.es",
-                    Name = "Lucía",
-                    Surname = "Martínez",
-                    Address = "Avenida Central 4",
-                    TotalSpending = 0
-                };
+                ("Lucia", "Martinez", "lucia@uclm.es", 0.0f, "4");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -176,7 +150,7 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
-        public static void SeedPromotions(ApplicationDbContext dbContext)
+        public static void SeedPromotions(ApplicationDbContext dbContext, ApplicationUser user)
         {
             if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
             {
@@ -205,7 +179,7 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
-        public static void SeedMembershipCustomers(ApplicationDbContext dbContext)
+        public static void SeedMembershipCustomers(ApplicationDbContext dbContext, ApplicationUser user)
         {
             var userJuanito = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.Email == "juanito@uclm.es");
             var userMaria = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.Email == "maria@uclm.es");
@@ -217,13 +191,19 @@ namespace AppForClothes.API.Data
             {
                 if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userJuanito.Id && mc.MembershipCustomerId == silverMembership.MembershipId))
                 {
-                    var membershipCustomer = new MembershipCustomer
+                    
+                    if (userMaria != null && goldMembership != null)
                     {
-                        ApplicationUserId = userJuanito.Id,
-                        MembershipCustomerId = silverMembership.MembershipId,
-                        PersonalizedMessage = "Welcome to the Silver membership!"
-                    };
-                    dbContext.MembershipCustomers.Add(membershipCustomer);
+                        if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
+                        {
+                            var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, 0.0f, "Welcome to the Gold membership!");
+                            dbContext.MembershipCustomers.Add(membershipCustomer);
+                        }
+                        
+                    }
+                    dbContext.SaveChanges();
+                    
+                    
                 }
             }
             dbContext.SaveChanges();
@@ -232,19 +212,15 @@ namespace AppForClothes.API.Data
             {
                 if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
                 {
-                    var membershipCustomer = new MembershipCustomer
-                    {
-                        ApplicationUserId = userMaria.Id,
-                        MembershipCustomerId = goldMembership.MembershipId,
-                        PersonalizedMessage = "Welcome to the Gold membership!"
-                    };
+                    var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, 0.0f, "Welcome to the Gold membership!");
                     dbContext.MembershipCustomers.Add(membershipCustomer);
                 }
             }
             dbContext.SaveChanges();
+
         }
     }
 
 
-       
+
 }
