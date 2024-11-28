@@ -63,6 +63,20 @@ namespace AppForClothes.API.Data
             {
                 ApplicationUser user = new ApplicationUser
                 ("Maria", "Gomez", "maria@uclm.es", 0.0f, "2");
+                    UserName = "maria@uclm.es",
+                    Email = "maria@uclm.es",
+                    Name = "María",
+                    Surname = "García",
+                    Address = "Calle Menor 2",
+                    TotalSpending = 0
+                };
+                    UserName = "maria@uclm.es",
+                    Email = "maria@uclm.es",
+                    Name = "María",
+                    Surname = "García",
+                    Address = "Calle Menor 2",
+                    TotalSpending = 0
+                };
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
