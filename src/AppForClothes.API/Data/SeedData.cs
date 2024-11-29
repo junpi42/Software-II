@@ -161,28 +161,29 @@ namespace AppForClothes.API.Data
             {
                 if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userJuanito.Id && mc.MembershipCustomerId == silverMembership.MembershipId))
                 {
-                    
-                    if (userMaria != null && goldMembership != null)
-                    {
-                        if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
-                        {
-                            var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, 0.0f, "Welcome to the Gold membership!");
-                            dbContext.MembershipCustomers.Add(membershipCustomer);
-                        }
-                        
-                    }
-                    dbContext.SaveChanges();
-                    
-                    
+                    var membershipCustomer = new MembershipCustomer(silverMembership.MembershipId, userJuanito.Id, "Welcome to the Silver membership!");
+                    dbContext.MembershipCustomers.Add(membershipCustomer);
                 }
+                dbContext.SaveChanges();
             }
-            dbContext.SaveChanges();
 
             if (userMaria != null && goldMembership != null)
             {
                 if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
                 {
-                    var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, 0.0f, "Welcome to the Gold membership!");
+                    var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, "Welcome to the Gold membership!");
+                    dbContext.MembershipCustomers.Add(membershipCustomer);
+                }
+
+            }
+            dbContext.SaveChanges();
+            
+
+            if (userMaria != null && goldMembership != null)
+            {
+                if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
+                {
+                    var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, "Welcome to the Gold membership!");
                     dbContext.MembershipCustomers.Add(membershipCustomer);
                 }
             }
