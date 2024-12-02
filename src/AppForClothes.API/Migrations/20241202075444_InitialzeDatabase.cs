@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AppForClothes.API.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialializingDatabase : Migration
+    public partial class InitialzeDatabase : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppForClothes.API.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241121111906_InitialializingDatabase")]
-    partial class InitialializingDatabase
+    [Migration("20241202075444_InitialzeDatabase")]
+    partial class InitialzeDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

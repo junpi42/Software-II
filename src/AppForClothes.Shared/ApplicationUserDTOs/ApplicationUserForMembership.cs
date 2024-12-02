@@ -9,8 +9,6 @@ namespace AppForClothes.API.ProductDTOs
     public class ApplicationUserForMembershipDTO
     {
 
-
-        //you have to change the signature to add the Category an ad variables TODO without def
         public ApplicationUserForMembershipDTO(string id, string name, string surname, string email, string membershipName)
         {
             Id = id;
