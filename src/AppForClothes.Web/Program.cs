@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using AppForClothes.Web.Components;
 using AppForClothes.Web.Components.Account;
 using AppForClothes.Web.Data;
+using AppForClothes.Web.API;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +70,11 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.Requ
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+
+//the environment variable is defined in Properties\launchsettings.json
+builder.Services.AddScoped<AppForClochesAPIclient>(sp =>
+        new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForMovies_API"), new HttpClient())
+    );
 
 var app = builder.Build();
 
