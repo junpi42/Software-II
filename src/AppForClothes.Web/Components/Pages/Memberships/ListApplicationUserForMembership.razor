@@ -26,6 +26,7 @@
                             <span class="input-group-text" id="basic-addon1">Title</span>
                             <InputText class="form-control" @bind="applicationUserTotalSpending" id="filterByTotalSpending" placeholder="Total Spending" aria-label="Total Spending" aria-describedby="basic-addon1" />
                         </div>
+                        <button type="button" @onclick="@SearchApplicationUsers" class="btn btn-primary">Search application users</button>
                     </div>
                     <h3>Filter Customers</h3>
                 </div>
@@ -38,4 +39,8 @@
     //private ICollection<ApplicationUserForMembership> applicationUsers;
     private string? applicationUserUsername;
     private decimal applicationUserTotalSpending;
+    private void SearchApplicationUsers()
+    {
+        
+    }
 }
