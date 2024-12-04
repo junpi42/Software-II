@@ -5,7 +5,6 @@
 
 @attribute [Authorize]
 
-
 <h3>Component</h3>
 
 <div class="container-fluid">
@@ -19,13 +18,13 @@
                     <div class="row">
                         <div class="input-group mb-3">
                             <span class="input-group-text" id="basic-addon1">Title</span>
-                            <InputText class="form-control" id="filterByUsername" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1" />
+                            <InputText class="form-control" @bind="applicationUserUsername" id="filterByUsername" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1" />
                         </div>
                     </div>
                     <div class="row">
                         <div class="input-group mb-3">
                             <span class="input-group-text" id="basic-addon1">Title</span>
-                            <InputText class="form-control" id="filterByTotalSpendin" placeholder="Total Spending" aria-label="Total Spending" aria-describedby="basic-addon1" />
+                            <InputText class="form-control" @bind="applicationUserTotalSpending" id="filterByTotalSpending" placeholder="Total Spending" aria-label="Total Spending" aria-describedby="basic-addon1" />
                         </div>
                     </div>
                     <h3>Filter Customers</h3>
@@ -36,5 +35,7 @@
 </div>
 
 @code {
-
+    //private ICollection<ApplicationUserForMembership> applicationUsers;
+    private string? applicationUserUsername;
+    private decimal applicationUserTotalSpending;
 }
