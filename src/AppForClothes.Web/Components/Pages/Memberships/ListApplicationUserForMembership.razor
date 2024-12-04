@@ -1,5 +1,7 @@
 ﻿@page "/memberships/listapplicationuserformembership"
 @using AppForClothes.Web.API
+@using AppForClothes.Shared.ApplicationUserDTOs
+
 @using Microsoft.AspNetCore.Authorization
 @rendermode InteractiveServer
 
@@ -39,9 +41,10 @@
 </div>
 
 @code {
-    //private ICollection<ApplicationUserForMembership> applicationUsers;
+    private ICollection<ApplicationUserForMembershipDTO> applicationUsers;
     private string? applicationUserUsername;
     private decimal applicationUserTotalSpending;
+    //private bool HideErrorMessage {get{return=applicationUsers!=null }}
 
     private string error = "";
 
@@ -55,7 +58,14 @@
     //     error = "Error: We could not connect the system, please, try it later on!";
     //     logger.LogError($"{DateTime.Now} Error: errror connect to the API");
     //     }
-           
-        
+    //StateHasChanged();
+    //}
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
     }
+
+
+
 }

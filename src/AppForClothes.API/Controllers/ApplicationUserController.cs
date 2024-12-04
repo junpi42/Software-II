@@ -1,10 +1,9 @@
-﻿using AppForClothes.API.ProductDTOs;
-//using AppForClothes.Shared.ApplicationUserDTOs;
-
-
+﻿using AppForClothes.Shared.ApplicationUserDTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Runtime.InteropServices;
+using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 namespace AppForClothes.API.Controllers
 {
