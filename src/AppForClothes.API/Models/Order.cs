@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-
-namespace AppForClothes.API.Models
+﻿namespace AppForClothes.API.Models
 {
     public class Order
     {

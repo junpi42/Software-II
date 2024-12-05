@@ -32,6 +32,15 @@ namespace AppForClothes.API.Models
             PromotedProducts = promotedProducts;
             Membership = membership;
         }
+        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate)
+        {
+            Name = name;
+            DiscountPercentage = discountPercentage;
+            StartDate = startDate;
+            EndDate = endDate;
+            
+            
+        }
 
         public int Id { get; set; }
         public string Name { get; set; }
