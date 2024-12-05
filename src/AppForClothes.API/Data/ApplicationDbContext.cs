@@ -31,10 +31,7 @@ namespace AppForClothes.API.Data
             builder.Entity<ProductSupplied>().HasKey(pi => new { pi.SupplierEmail, pi.ProductId });
             builder.Entity<RestockProduct>().HasKey(pi => new { pi.RestockId, pi.ProductSuppliedId });
 
-            builder.Entity<Cart>()
-              .HasMany(p => p.BoughtClothes)
-              .WithOne(ci => ci.Cart)
-              .HasForeignKey(ci => ci.CartId);
+          
         }
     }
 }
