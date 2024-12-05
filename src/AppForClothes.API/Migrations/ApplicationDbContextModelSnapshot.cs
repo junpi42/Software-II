@@ -22,48 +22,6 @@ namespace AppForClothes.API.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("AppForClothes.API.Models.Cart", b =>
-                {
-                    b.Property<int>("CartId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CartId"));
-
-                    b.Property<int>("NumberofClothes")
-                        .HasColumnType("int");
-
-                    b.Property<float>("TotalAmount")
-                        .HasColumnType("real");
-
-                    b.HasKey("CartId");
-
-                    b.ToTable("Carts");
-                });
-
-            modelBuilder.Entity("AppForClothes.API.Models.CartItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CartId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CartId");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("CartItems");
-                });
-
             modelBuilder.Entity("AppForClothes.API.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -167,6 +125,67 @@ namespace AppForClothes.API.Migrations
                     b.HasIndex("MembershipId");
 
                     b.ToTable("MembershipCustomers");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ShippingAddress")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<double>("TotalPrice")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("AppForClothes.API.Models.Product", b =>
@@ -604,25 +623,6 @@ namespace AppForClothes.API.Migrations
                     b.HasDiscriminator().HasValue("ApplicationUser");
                 });
 
-            modelBuilder.Entity("AppForClothes.API.Models.CartItem", b =>
-                {
-                    b.HasOne("AppForClothes.API.Models.Cart", "Cart")
-                        .WithMany("BoughtClothes")
-                        .HasForeignKey("CartId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("AppForClothes.API.Models.Product", "Product")
-                        .WithMany("CartItems")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Cart");
-
-                    b.Navigation("Product");
-                });
-
             modelBuilder.Entity("AppForClothes.API.Models.MembershipCustomer", b =>
                 {
                     b.HasOne("AppForClothes.API.Models.ApplicationUser", "ApplicationUser")
@@ -640,6 +640,34 @@ namespace AppForClothes.API.Migrations
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Membership");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.Order", b =>
+                {
+                    b.HasOne("AppForClothes.API.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("ApplicationUserId");
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("AppForClothes.API.Models.OrderItem", b =>
+                {
+                    b.HasOne("AppForClothes.API.Models.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AppForClothes.API.Models.Product", "Product")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("AppForClothes.API.Models.Product", b =>
@@ -781,11 +809,6 @@ namespace AppForClothes.API.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AppForClothes.API.Models.Cart", b =>
-                {
-                    b.Navigation("BoughtClothes");
-                });
-
             modelBuilder.Entity("AppForClothes.API.Models.Category", b =>
                 {
                     b.Navigation("Products");
@@ -803,9 +826,14 @@ namespace AppForClothes.API.Migrations
                     b.Navigation("Promotions");
                 });
 
+            modelBuilder.Entity("AppForClothes.API.Models.Order", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
             modelBuilder.Entity("AppForClothes.API.Models.Product", b =>
                 {
-                    b.Navigation("CartItems");
+                    b.Navigation("OrderItems");
 
                     b.Navigation("ProductsSupplied");
 
