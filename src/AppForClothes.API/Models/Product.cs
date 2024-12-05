@@ -21,7 +21,7 @@ namespace AppForClothes.API.Models
             Category = category;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            Orderitems = orderItems;
+            OrderItems = orderItems;
         }
 
         public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
