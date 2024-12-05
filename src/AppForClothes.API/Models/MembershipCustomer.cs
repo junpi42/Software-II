@@ -43,7 +43,6 @@ namespace AppForClothes.API.Models
             return obj is MembershipCustomer membership &&
                    MembershipCustomerId == membership.MembershipCustomerId &&
                    ApplicationUserId == membership.ApplicationUserId &&
-                   MembershipId == membership.MembershipId &&
                    PersonalizedMessage == membership.PersonalizedMessage;
                    
         }
