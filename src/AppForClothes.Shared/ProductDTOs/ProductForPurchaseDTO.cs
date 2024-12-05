@@ -10,8 +10,6 @@ namespace AppForClothes.Shared.ProductDTOs
         public string Size { get; set; }
         public string ClothingType { get; set; }
         public decimal SellPrice { get; set; }
-        public int Stock { get; set; } // Cantidad disponible
-        public int TotalPurchases { get; set; } // Cantidad de compras realizadas
-        public DateTime? LastPurchaseDate { get; set; } // Fecha de la última compra
+        
     }
 }
