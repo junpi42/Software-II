@@ -11,7 +11,7 @@ namespace AppForClothes.API.Models
     {
         public Product() { }
 
-        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(int id, string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
         {
             Id = id;
             Name = name;
@@ -21,10 +21,10 @@ namespace AppForClothes.API.Models
             Category = category;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            CartItems = cartItems;
+            Orderitems = orderItems;
         }
 
-        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<CartItem> cartItems)
+        public Product(string name, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
         {
             Name = name;
             Quantity = quantity;
@@ -33,7 +33,7 @@ namespace AppForClothes.API.Models
             Category = category;
             this.promotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
-            CartItems = cartItems;
+            OrderItems = orderItems;
         }
 
         public int Id { get; set; }
@@ -59,7 +59,7 @@ namespace AppForClothes.API.Models
 
         public ICollection<PromotedProduct> promotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-        public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
         public override bool Equals(object? obj)
         {
