@@ -199,6 +199,11 @@ namespace AppForClothes.API.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -214,6 +219,16 @@ namespace AppForClothes.API.Migrations
                     b.Property<decimal>("SellPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Size")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id");
 
@@ -703,7 +718,7 @@ namespace AppForClothes.API.Migrations
             modelBuilder.Entity("AppForClothes.API.Models.PromotedProduct", b =>
                 {
                     b.HasOne("AppForClothes.API.Models.Product", "Product")
-                        .WithMany("promotedProducts")
+                        .WithMany("PromotedProducts")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -837,7 +852,7 @@ namespace AppForClothes.API.Migrations
 
                     b.Navigation("ProductsSupplied");
 
-                    b.Navigation("promotedProducts");
+                    b.Navigation("PromotedProducts");
                 });
 
             modelBuilder.Entity("AppForClothes.API.Models.ProductSupplied", b =>
