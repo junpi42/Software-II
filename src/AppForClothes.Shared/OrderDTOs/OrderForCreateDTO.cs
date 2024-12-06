@@ -35,12 +35,13 @@ namespace AppForClothes.Shared.OrderDTOs
         public IList<OrderItemDTO> OrderItems { get; set; }
 
         // Precio total calculado
+        
         [Display(Name = "Total Price")]
         public decimal TotalPrice
         {
             get
             {
-                return OrderItems.Sum(oi => oi.Quantity * oi.Price);
+                return OrderItems.Sum(oi => oi.TotalPrice); // Solo sumar los TotalPrice de los ítems
             }
         }
 
