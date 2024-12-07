@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Identity.Client;
 namespace AppForClothes.API.Models
 {
     public class ApplicationUser : IdentityUser
@@ -14,6 +15,13 @@ namespace AppForClothes.API.Models
         public MembershipCustomer MembershipCustomer { get; set; }
         //public MembershipCustomer Membership { get; set; }
 
+        public ApplicationUser(string id, string name, string surname, string userName) 
+        {
+            Id = id;
+            Name = name;
+            Surname = surname;
+            Email = userName;
+        }
         public ApplicationUser(string id, string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Id = id;

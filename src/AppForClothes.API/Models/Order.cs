@@ -5,21 +5,22 @@
         public Order() { }
 
         // Constructor con todos los parámetros
-        public Order(int id, int customerId, string shippingAddress, double totalPrice, DateTime orderDate)
+        public Order(string id, string customerId, string shippingAddress, double totalPrice)
         {
             Id = id;  // Asignación del identificador
             CustomerId = customerId;
             ShippingAddress = shippingAddress;
             TotalPrice = totalPrice;
-            OrderDate = orderDate;
+            
             OrderItems = new List<OrderItem>();  // Inicializando la colección como una lista vacía
         }
 
+
         // Propiedades del pedido
 
-        public int Id { get; set; }
+        public string Id { get; set; }
 
-        public int CustomerId { get; set; }
+        public string CustomerId { get; set; }
 
         [Required]
         [StringLength(200)]
