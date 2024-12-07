@@ -15,6 +15,7 @@ public class GetProducts_test : AppForClothes4SqliteUT
         var categories = new List<Category>() {
             new Category(1, "Clothing", new List<Product>()), // Category "Clothing" with no initial products
             new Category(2, "Accessories", new List<Product>()), // Category "Accessories" with no initial products
+            new Category(3 , "Kids", new ,List<Product>()), 
         };
 
         // Create test products and associate them with categories
@@ -28,6 +29,7 @@ public class GetProducts_test : AppForClothes4SqliteUT
         ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
         var order = new Order("1", "1", "Afueras MedioDia", 120.00);
+        
 
         // Add products to their respective categories
         categories[0].Products.Add(products[0]); // Add T-Shirt to "Clothing"
@@ -39,6 +41,17 @@ public class GetProducts_test : AppForClothes4SqliteUT
         _context.AddRange(products);
         _context.SaveChanges();
     }
+
+    public static IEnumerable<object[]> TestCasesFor_GetProductsForPurchase
+
+
+
+
+
+
+
+
+
     [Fact]
     public async Task GetProductsForPurchase_FilsterByGEnder()   //se fltra por genero
     {
