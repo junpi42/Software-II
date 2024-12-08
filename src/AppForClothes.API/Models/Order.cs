@@ -42,7 +42,7 @@
         {
             TotalPrice = decimal.Round(orderItems.Sum(oi => oi.Price * oi.Quantity), 2);
 
-            // Constructor autogenerado
+            
             OrderDate = orderDate;
             DeliveryAddress = deliveryAddress;
             OrderItems = orderItems;

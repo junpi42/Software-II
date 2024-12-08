@@ -12,14 +12,15 @@ namespace AppForClothes.Shared.ProductDTOs
         }
 
         // Constructor con inicialización automática
-        public ProductForPurchaseDTO(int id, string name, string type, decimal priceForPurchase, int quantityForPurchase)
+        public ProductForPurchaseDTO(int id, string name,string typeOfClothes,decimal priceForPurchase, int quantityForPurchase, int numberOfPurchaseItems)
         {
             Id = id;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             PriceForPurchase = priceForPurchase;
-            Type = type ?? throw new ArgumentNullException(nameof(type));
+            TypeOfClothes = typeOfClothes ?? throw new ArgumentNullException(nameof(typeOfClothes));
             QuantityForPurchase= quantityForPurchase;
-           
+            NumberOfPurchaseItems = numberOfPurchaseItems;
+
         }
         
 
@@ -30,21 +31,20 @@ namespace AppForClothes.Shared.ProductDTOs
         [StringLength(50, ErrorMessage = "El nombre no puede tener más de 50 caracteres.")]
         public string Name { get; set; } = string.Empty;
 
-        public string Type {  get; set; }
+        public string TypeOfClothes {  get; set; }
 
-        [DataType(DataType.Date)]
-        [DisplayFormat(DataFormatString = "{0:dd/MM/yyyy}", ApplyFormatInEditMode = true)]
-        [Display(Name = "Release Date")]
-        public DateTime ReleaseDate { get; set; }
+        
         [DataType(DataType.Currency)]
         [Range(1, float.MaxValue, ErrorMessage = "Minimum price is 1 ")]
         [Display(Name = "Price For Purchase")]
         [Precision(10, 2)]
         public decimal PriceForPurchase { get; set; }
 
+
         [Display(Name = "Quantity For Purchase")]
         [Range(1, int.MaxValue, ErrorMessage = "Minimum quantity for Purchase is 1")]
         public int QuantityForPurchase { get; set; }
+
 
         [Display(Name = "Number of Purchase Items")]
         public int NumberOfPurchaseItems { get; set; }
@@ -58,7 +58,7 @@ namespace AppForClothes.Shared.ProductDTOs
                    Id == dTO.Id &&
                    Name == dTO.Name &&
                    PriceForPurchase == dTO.PriceForPurchase &&
-                   Type == dTO.Type &&
+                   TypeOfClothes == dTO.TypeOfClothes &&
                    QuantityForPurchase == dTO.QuantityForPurchase;
         }
 

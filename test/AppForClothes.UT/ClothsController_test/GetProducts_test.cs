@@ -29,24 +29,30 @@ public class GetProducts_test : AppForClothes4SqliteUT
         ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
 
-        var order = new Order("1", "1", "Afueras MedioDia", 120.00);
-        
+        var order = new Order("Junpi42","Juan Picazo", user,"Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.CreditCard);
 
-        // Add products to their respective categories
-        categories[0].Products.Add(products[0]); // Add T-Shirt to "Clothing"
-        categories[0].Products.Add(products[1]); // Add Jeans to "Clothing"
-        categories[1].Products.Add(products[2]); // Add Ring to "Accessories"
+        var orderItem = new OrderItem(products[products.Count - 1], 10, order);
+        order.OrderItems.Add(orderItem);
 
-        // Add test data to the context
+
+
+        _context.Add(user);
         _context.AddRange(categories);
         _context.AddRange(products);
+        _context.Add(order); //
         _context.SaveChanges();
+
     }
 
     public static IEnumerable<object[]> TestCasesFor_GetProductsForPurchase
 
 
-
+        var productDTOs = new List<ProductForPurchaseDTO>()
+        {
+            new ProductForPurchaseDTO(1,"T-Shirt","Shirt","",1)
+            new ProductForPurchaseDTO()
+            new ProductForPurchaseDTO()
+        }
 
 
 

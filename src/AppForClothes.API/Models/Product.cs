@@ -12,23 +12,23 @@ namespace AppForClothes.API.Models
         // Constructor vacío para Entity Framework
         public Product() { }
 
-        public Product(int id, string name, string gender, string size, string type, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
+        public Product(int id, string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes types, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
         {
             Id = id;
             Name = name;
             Gender = gender;
             Size = size;
-            Type = type;
+    
             Quantity = quantity;
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
-            Category = category;
+            types = types;
             PromotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
             OrderItems = orderItems;
         }
 
-        public Product(string name, string gender, string size, string type, int quantity, decimal purchasePrice, decimal sellPrice, Category category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
+        public Product(string name, string gender, string size, string type, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes types, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
         {
             Name = name;
             Gender = gender;
@@ -37,7 +37,7 @@ namespace AppForClothes.API.Models
             Quantity = quantity;
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
-            Category = category;
+            TypeofClothes = types;
             PromotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
             OrderItems = orderItems;
@@ -73,7 +73,7 @@ namespace AppForClothes.API.Models
         [Precision(18, 2)]
         public decimal SellPrice { get; set; }
 
-        public Category Category { get; set; }
+        public TypeofClothes TypeofClothes { get; set; }
 
         public ICollection<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();

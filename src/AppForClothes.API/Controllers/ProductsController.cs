@@ -10,7 +10,7 @@ namespace AppForClothes.API.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly ILogger _logger;
+        private readonly ILogger <ProductsController> _logger;
 
         public ProductsController(ApplicationDbContext context, ILogger<ProductsController> logger)
         {
@@ -22,21 +22,23 @@ namespace AppForClothes.API.Controllers
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductForPurchaseDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetProductsForPurchase( string? productName,string? productCategory)
+        public async Task<ActionResult> GetProductsForPurchase( string? productName,string? productType)
             
         {
-            IList<ProductForPurchaseDTO> selectProducts = await_context.Products
-            .Include(m => m.Type)
+            IList<ProductForPurchaseDTO> selectProducts = await _context.Products
+            .Include(m => m.TypeofClothes)
 
             .Include(m => m.OrderItems).ThenInclude(pi => pi.Order)
 
             .Where(product => product.QuantityforPurchase >0
                 && (productName == null || product.Name.Contains(productName)
-                && (productType == null || product.type.Name.Equals(product.Type)))
+                && (productType == null || product.TypeofClothes.Name.Equals(productType)))
             .OrderBy(m => m.Name)
 
-            .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.Type.Name,
-                        m.PriceForPurchase, m.QuantityForPurchase)
+            .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.TypeofClothes.Name,
+                        m.PriceForPurchase, m.QuantityForPurchase,
+                        m.OrderItems.Count()
+                        )
                     )
                 )
                 .ToListAsync(); 
