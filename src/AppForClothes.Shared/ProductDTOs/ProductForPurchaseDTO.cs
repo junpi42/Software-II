@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace AppForClothes.Shared.ProductDTOs
@@ -11,20 +12,16 @@ namespace AppForClothes.Shared.ProductDTOs
         }
 
         // Constructor con inicialización automática
-        public ProductForPurchaseDTO(int id, string name, decimal sellPrice, string gender, string size, string type, int stock)
+        public ProductForPurchaseDTO(int id, string name, string type, decimal priceForPurchase, int quantityForPurchase)
         {
             Id = id;
-
-            // Validación de valores nulos
             Name = name ?? throw new ArgumentNullException(nameof(name));
-            SellPrice = sellPrice;
-
-            // Inicialización y validación
-            Gender = gender ?? throw new ArgumentNullException(nameof(gender));
-            Size = size ?? throw new ArgumentNullException(nameof(size));
+            PriceForPurchase = priceForPurchase;
             Type = type ?? throw new ArgumentNullException(nameof(type));
-            Stock = stock >= 0 ? stock : throw new ArgumentOutOfRangeException(nameof(stock), "El stock no puede ser negativo.");
+            QuantityForPurchase= quantityForPurchase;
+           
         }
+        
 
         // Propiedades del DTO
 
@@ -33,42 +30,41 @@ namespace AppForClothes.Shared.ProductDTOs
         [StringLength(50, ErrorMessage = "El nombre no puede tener más de 50 caracteres.")]
         public string Name { get; set; } = string.Empty;
 
+        public string Type {  get; set; }
+
+        [DataType(DataType.Date)]
+        [DisplayFormat(DataFormatString = "{0:dd/MM/yyyy}", ApplyFormatInEditMode = true)]
+        [Display(Name = "Release Date")]
+        public DateTime ReleaseDate { get; set; }
         [DataType(DataType.Currency)]
-        [Range(0.01, double.MaxValue, ErrorMessage = "El precio de venta debe ser mayor a 0.")]
-        [Display(Name = "Precio de Venta")]
-        public decimal SellPrice { get; set; }
+        [Range(1, float.MaxValue, ErrorMessage = "Minimum price is 1 ")]
+        [Display(Name = "Price For Purchase")]
+        [Precision(10, 2)]
+        public decimal PriceForPurchase { get; set; }
 
-        [Required(ErrorMessage = "El género es obligatorio.")]
-        [StringLength(20, ErrorMessage = "El género no puede tener más de 20 caracteres.")]
-        public string Gender { get; set; } = string.Empty;
+        [Display(Name = "Quantity For Purchase")]
+        [Range(1, int.MaxValue, ErrorMessage = "Minimum quantity for Purchase is 1")]
+        public int QuantityForPurchase { get; set; }
 
-        [Required(ErrorMessage = "La talla es obligatoria.")]
-        [StringLength(10, ErrorMessage = "La talla no puede tener más de 10 caracteres.")]
-        public string Size { get; set; } = string.Empty;
+        [Display(Name = "Number of Purchase Items")]
+        public int NumberOfPurchaseItems { get; set; }
 
-        [Required(ErrorMessage = "El tipo es obligatorio.")]
-        [StringLength(30, ErrorMessage = "El tipo no puede tener más de 30 caracteres.")]
-        public string Type { get; set; } = string.Empty;
-
-        [Range(0, int.MaxValue, ErrorMessage = "El stock debe ser mayor o igual a 0.")]
-        public int Stock { get; set; }
 
         // Sobrescribir Equals para comparar objetos (opcional)
-        public override bool Equals(object? obj)
+        
+       public override bool Equals(object? obj)
         {
-            return obj is ProductForPurchaseDTO dto &&
-                   Id == dto.Id &&
-                   Name == dto.Name &&
-                   SellPrice == dto.SellPrice &&
-                   Gender == dto.Gender &&
-                   Size == dto.Size &&
-                   Type == dto.Type &&
-                   Stock == dto.Stock;
+            return obj is ProductForPurchaseDTO dTO &&
+                   Id == dTO.Id &&
+                   Name == dTO.Name &&
+                   PriceForPurchase == dTO.PriceForPurchase &&
+                   Type == dTO.Type &&
+                   QuantityForPurchase == dTO.QuantityForPurchase;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, SellPrice, Gender, Size, Type, Stock);
+            return HashCode.Combine(Id, Name);
         }
     }
 }

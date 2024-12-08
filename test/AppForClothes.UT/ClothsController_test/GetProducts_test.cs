@@ -15,7 +15,7 @@ public class GetProducts_test : AppForClothes4SqliteUT
         var categories = new List<Category>() {
             new Category(1, "Clothing", new List<Product>()), // Category "Clothing" with no initial products
             new Category(2, "Accessories", new List<Product>()), // Category "Accessories" with no initial products
-            new Category(3 , "Kids", new ,List<Product>()), 
+            new Category(3 , "Kids", new List<Product>()), 
         };
 
         // Create test products and associate them with categories
@@ -27,6 +27,7 @@ public class GetProducts_test : AppForClothes4SqliteUT
         };
 
         ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
+
 
         var order = new Order("1", "1", "Afueras MedioDia", 120.00);
         

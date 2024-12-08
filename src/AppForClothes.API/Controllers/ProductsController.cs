@@ -22,52 +22,29 @@ namespace AppForClothes.API.Controllers
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductForPurchaseDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetProductsForPurchase(
-            string? productName,
-            string? productCategory,
-            string? gender,
-            string? size,
-            string? typeOfClothing)
-        {
-            var query = _context.Products
-                .Include(p => p.Category) // Incluimos la categoría
-                .Where(product => product.Quantity > 0); // Filtro de stock disponible
-
-            // Filtros opcionales
-           
-
+        public async Task<ActionResult> GetProductsForPurchase( string? productName,string? productCategory)
             
+        {
+            IList<ProductForPurchaseDTO> selectProducts = await_context.Products
+            .Include(m => m.Type)
 
-            if (!string.IsNullOrEmpty(gender))
-            {
-                query = query.Where(p => p.Gender == gender);
-            }
+            .Include(m => m.OrderItems).ThenInclude(pi => pi.Order)
 
-            if (!string.IsNullOrEmpty(size))
-            {
-                query = query.Where(p => p.Size == size);
-            }
+            .Where(product => product.QuantityforPurchase >0
+                && (productName == null || product.Name.Contains(productName)
+                && (productType == null || product.type.Name.Equals(product.Type)))
+            .OrderBy(m => m.Name)
 
-            if (!string.IsNullOrEmpty(typeOfClothing))
-            {
-                query = query.Where(p => p.Type == typeOfClothing);
-            }
-
-            // Orden y selección final del DTO
-            var selectProducts = await query
-                .OrderBy(p => p.Name)
-                .Select(p => new ProductForPurchaseDTO(
-                    p.Id,
-                    p.Name,
-                    p.SellPrice,
-                    p.Gender,
-                    p.Size,
-                    p.Type,
-                    p.Quantity)) // Usar p.Quantity como Stock
-                .ToListAsync();
-
+            .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.Type.Name,
+                        m.PriceForPurchase, m.QuantityForPurchase)
+                    )
+                )
+                .ToListAsync(); 
             return Ok(selectProducts);
 
+
+
+           
         }
     }
 }
