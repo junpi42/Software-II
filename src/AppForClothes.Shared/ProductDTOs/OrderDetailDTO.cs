@@ -2,28 +2,32 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace AppForClothes.Shared.ProductDTOs
+namespace AppForMovies.Shared.OrderDTOs
 {
-    public class OrderDetailDTO
+    public class PurchaseDetailDTO : OrderForCreateDTO
     {
-        public int Id { get; set; }
-        public string ShippingAddress { get; set; }
-        public List<OrderItemDTO> OrderItems { get; set; }
-        public string ClientEmail { get; set; }
-        public string ClientName { get; set; }
-        public string ClientSurname { get; set; }
-        
-        public DateTime OrderDate { get; set; }
-    }
+        public PurchaseDetailDTO() { }
 
-    public class OrderItemDTO
-    {
-        public int ProductId { get; set; }
-        public string ProductName { get; set; }
-        public int Quantity { get; set; }
-        public decimal UnitPrice { get; set; }
-        public decimal TotalPrice { get; set; }
+        public PurchaseDetailDTO(int id, string deliveryAddress, IList<OrderItemDTO> purchaseItems, string userName, string nameSurname, PaymentMethodTypes paymentMethod, DateTime purchaseDate) :
+            base(deliveryAddress, purchaseItems, userName, nameSurname, paymentMethod)
+        {
+            Id = id;
+            PurchaseDate = purchaseDate;
+        }
+
+        public int Id { get; set; }
+
+        public DateTime PurchaseDate { get; set; }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is OrderDetailDTO dTO &&
+                   base.Equals(obj) &&
+                   (PurchaseDate.Subtract(dTO.PurchaseDate) < new TimeSpan(0, 1, 0)) &&
+                   Id == dTO.Id;
+        }
     }
 }

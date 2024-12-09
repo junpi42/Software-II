@@ -7,51 +7,47 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace AppForClothes.Shared.OrderDTOs
+namespace AppForMovies.Shared.OrderDTOs
 {
     public class OrderItemDTO
     {
-        public OrderItemDTO(int productId, string productName, decimal unitPrice, int quantity, decimal totalPrice)
+
+        public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity)
         {
-            ProductId = productId;
-            ProductName = productName ?? throw new ArgumentNullException(nameof(productName));
-            UnitPrice = unitPrice;
+            ProductID = productID;
+            Name = name ?? throw new ArgumentNullException(nameof(name));
+            PriceForPurchase = priceForPurchase;
+            Type = type ?? throw new ArgumentNullException(nameof(type));
             Quantity = quantity;
-            TotalPrice = totalPrice;
         }
 
-        // ID del producto
-        public int ProductId { get; set; }
+        public int ProductID { get; set; }
 
-        [StringLength(100, ErrorMessage = "Product name cannot be longer than 100 characters.")]
-        public string ProductName { get; set; } // Nombre del producto
 
-        [Display(Name = "Unit Price")]
-        [Precision(18, 2)] // Precisión para datos monetarios
-        public decimal UnitPrice { get; set; } // Precio unitario del producto
+        [StringLength(50, ErrorMessage = "First name cannot be longer than 50 characters.")]
+        public string Name { get; set; }
+
+
+        [Display(Name = "Price For Purchase")]
+        [Precision(10, 2)]
+        public decimal PriceForPurchase { get; set; }
+
+        public string Type { get; set; }
 
         [Required]
-        [Range(1, int.MaxValue, ErrorMessage = "Quantity must be at least 1.")]
-        public int Quantity { get; set; } // Cantidad del producto en el pedido
+        //this is defined to check that at least one movie is bought
+        [Range(1, Double.MaxValue, ErrorMessage = "You must provide a valid quantity")]
+        public int Quantity { get; set; }
 
-        [Display(Name = "Total Price")]
-        [Precision(18, 2)] // Precisión para datos monetarios
-        public decimal TotalPrice { get; set; } // Precio total del ítem
-
-        // Sobrescribir Equals para comparar objetos
-        public override bool Equals(object? obj)
+        public override bool Equals(object obj)
         {
-            return obj is OrderItemDTO dto &&
-                   ProductId == dto.ProductId &&
-                   ProductName == dto.ProductName &&
-                   UnitPrice == dto.UnitPrice &&
-                   Quantity == dto.Quantity &&
-                   TotalPrice == dto.TotalPrice;
-        }
-
-        public override int GetHashCode()
-        {
-            return HashCode.Combine(ProductId, ProductName, UnitPrice, Quantity, TotalPrice);
+            return obj is PurchaseItemDTO model &&
+                ProductID == model.ProductID &&
+                PriceForPurchase == model.PriceForPurchase &&
+                Quantity == model.Quantity &&
+                Type == model.Type &&
+                Name == model.Name;
         }
     }
+
 }
