@@ -25,6 +25,8 @@ namespace AppForClothes.Shared.OrderDTOs
             
         }
 
+        
+
         // Dirección de entrega
         [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your address for delivery.")]
         [StringLength(50, MinimumLength = 10, ErrorMessage = "Delivery address must have at least 10 characters.")]
@@ -54,8 +56,10 @@ namespace AppForClothes.Shared.OrderDTOs
         [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your Name and Surname.")]
         [StringLength(50, MinimumLength = 10, ErrorMessage = "Name and Surname must have at least 10 characters.")]
         public string CustomerFullName { get; set; }
-
         
+        
+
+
 
         // Sobrescribir Equals para comparar objetos
         public override bool Equals(object? obj)
