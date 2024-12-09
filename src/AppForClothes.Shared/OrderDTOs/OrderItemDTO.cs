@@ -21,6 +21,15 @@ namespace AppForClothes.Shared.OrderDTOs
             Quantity = quantity;
         }
 
+        public decimal TotalPrice
+        {
+            get
+            {
+                return PriceForPurchase * Quantity;
+            }
+        }
+
+
         public int ProductID { get; set; }
 
 
