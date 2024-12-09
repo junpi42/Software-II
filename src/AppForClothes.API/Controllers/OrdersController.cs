@@ -1,6 +1,6 @@
 ﻿using AppForClothes.API.Models;
 using AppForClothes.Shared.OrderDTOs;
-using AppForMovies.Shared.OrderDTOs;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -54,7 +54,6 @@ namespace AppForClothes.API.Controllers
             .ToList(),
         order.CustomerUserName,
         order.CustomerNameSurname,
-        (Shared.PaymentMethodTypes)order.PaymentMethod,
         order.OrderDate
     ))
     .FirstOrDefaultAsync();
