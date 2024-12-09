@@ -20,10 +20,6 @@ namespace AppForClothes.API.Data
         public DbSet<RestockProduct> RestockProduct { get; set; }
         public DbSet<Restock> Restock { get; set; }
         public DbSet<Supplier> Supplier { get; set; }
-        public DbSet<Product> Product { get; set; }
-
-
-
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<MembershipCustomer> MembershipCustomers { get; set; }
@@ -31,7 +27,8 @@ namespace AppForClothes.API.Data
         public DbSet<Product> Products { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
-       
+        public DbSet<TypeofClothes> TypeofClothes { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

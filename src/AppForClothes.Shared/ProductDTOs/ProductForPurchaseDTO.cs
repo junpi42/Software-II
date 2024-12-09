@@ -12,14 +12,16 @@ namespace AppForClothes.Shared.ProductDTOs
         }
 
         // Constructor con inicialización automática
-        public ProductForPurchaseDTO(int id, string name,string typeOfClothes,decimal priceForPurchase, int quantityForPurchase, int numberOfPurchaseItems)
+        public ProductForPurchaseDTO(int id, string name,string typeOfClothes,string gender,decimal priceForPurchase, int quantityForPurchase)
         {
             Id = id;
             Name = name ?? throw new ArgumentNullException(nameof(name));
-            PriceForPurchase = priceForPurchase;
             TypeOfClothes = typeOfClothes ?? throw new ArgumentNullException(nameof(typeOfClothes));
-            QuantityForPurchase= quantityForPurchase;
-            NumberOfPurchaseItems = numberOfPurchaseItems;
+            Gender = gender;
+            PriceForPurchase = priceForPurchase;
+            QuantityForPurchase = quantityForPurchase;
+            
+
 
         }
         
@@ -33,7 +35,9 @@ namespace AppForClothes.Shared.ProductDTOs
 
         public string TypeOfClothes {  get; set; }
 
-        
+        public string Gender { get; set; }
+
+
         [DataType(DataType.Currency)]
         [Range(1, float.MaxValue, ErrorMessage = "Minimum price is 1 ")]
         [Display(Name = "Price For Purchase")]
@@ -46,8 +50,7 @@ namespace AppForClothes.Shared.ProductDTOs
         public int QuantityForPurchase { get; set; }
 
 
-        [Display(Name = "Number of Purchase Items")]
-        public int NumberOfPurchaseItems { get; set; }
+        
 
 
         // Sobrescribir Equals para comparar objetos (opcional)

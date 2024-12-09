@@ -22,7 +22,7 @@ namespace AppForClothes.API.Models
             Quantity = quantity;
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
-            types = types;
+            TypeofClothes = types;
             PromotedProducts = promotedProducts;
             ProductsSupplied = productsSupplied;
             OrderItems = orderItems;
@@ -33,7 +33,7 @@ namespace AppForClothes.API.Models
             Name = name;
             Gender = gender;
             Size = size;
-            Type = type;
+            TypeofClothes = types;
             Quantity = quantity;
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
@@ -59,7 +59,7 @@ namespace AppForClothes.API.Models
 
         [Required(ErrorMessage = "Type is required.")]
         [StringLength(30, ErrorMessage = "Type can not be longer than 30 characters.")]
-        public string Type { get; set; }
+        public TypeofClothes TypeofClothes { get; set; }
 
         public int Quantity { get; set; }
 
@@ -73,7 +73,7 @@ namespace AppForClothes.API.Models
         [Precision(18, 2)]
         public decimal SellPrice { get; set; }
 
-        public TypeofClothes TypeofClothes { get; set; }
+        
 
         public ICollection<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
         public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
