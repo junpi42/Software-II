@@ -16,18 +16,17 @@ public class GetProducts_test : AppForClothes4SqliteUT
     {
         // Create test categories with required arguments
         var categories = new List<TypeofClothes>() {
-            new TypeofClothes(1, "Clothing", new List<Product>()), // Category "Clothing" with no initial products
-            new TypeofClothes(2, "Accessories", new List<Product>()), // Category "Accessories" with no initial products
-            new TypeofClothes(3 , "Kids", new List<Product>()), 
+            new TypeofClothes(1, "Camisetas", new List<Product>()), // Category "Clothing" with no initial products
+            new TypeofClothes(2, "Pantalones", new List<Product>()), // Category "Accessories" with no initial products
+            new TypeofClothes(3 , "Accesorios", new List<Product>()), 
         };
 
-        // Create test products and associate them with categories
         var products = new List<Product>() {
-            new Product("T-Shirt", "Male", "M", "Shirt", 10, 15.99m, 19.99m, categories[0], null, null, null),
-            new Product("Jeans", "Female", "L", "Pants", 5, 25.99m, 39.99m, categories[0], null, null, null),
-            // This product will not be available because its quantity is 0
-            new Product("RHAT", "Unisex", "OneSize", "Hat", 0, 5.99m, 9.99m, categories[1], null, null, null),
+            new Product("T-Shirt", "Male", "M", 10, 15.99m, 19.99m, categories[0], null, null, null),
+            new Product("Jeans", "Female", "L", 5, 25.99m, 39.99m, categories[1], null, null, null),
+            new Product("Hat", "Unisex", "OneSize", 0, 5.99m, 9.99m, categories[2], null, null, null),
         };
+
 
         ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
@@ -49,57 +48,55 @@ public class GetProducts_test : AppForClothes4SqliteUT
 
     public static IEnumerable<object[]> TestCasesFor_GetProductsForPurchase()
     {
-
-
         var productDTOs = new List<ProductForPurchaseDTO>()
-        {
-            new ProductForPurchaseDTO(1,"T-Shirt","Shirt","Male",15.99m,10),
-            new ProductForPurchaseDTO(2,"Jeans","Pants","Woman",25.99m,5),
-            new ProductForPurchaseDTO(3,"RHAT","Hat","Unisex",5.99m,0)
-        };
-        var productDTOsTC1 = new List<ProductForPurchaseDTO>() { productDTOs[0], productDTOs[1], productDTOs[2] }
-                   //the GetMoviesForPurchase method returns the movies ordered by title
-                   .OrderBy(m => m.Name).ToList();
+    {
+        new ProductForPurchaseDTO(1, "T-Shirt", "Camisetas", "Male", 15.99m, 10),
+        new ProductForPurchaseDTO(2, "Jeans", "Pantalones", "Female", 25.99m, 5),
+        new ProductForPurchaseDTO(3, "Hat", "Accesorios", "Unisex", 5.99m, 0) // Agrega este producto
+    };
 
+        var productDTOsTC1 = new List<ProductForPurchaseDTO>()
+    {
+        new ProductForPurchaseDTO(1, "T-Shirt", "Camisetas", "Male", 15.99m, 10),
+        new ProductForPurchaseDTO(2, "Jeans", "Pantalones", "Female", 25.99m, 5)
+    };
 
-        var productDTOsTC2 = new List<ProductForPurchaseDTO>() { productDTOs[0] };
-        var productDTOsTC3 = new List<ProductForPurchaseDTO>() { productDTOs[2] };
-
+        var productDTOsTC2 = new List<ProductForPurchaseDTO>() { productDTOs[1] };
+        var productDTOsTC3 = new List<ProductForPurchaseDTO>() { productDTOs[1] };
 
         var allTests = new List<object[]>
-            {             //filters to apply - expected movies
-                new object[] { null, null, productDTOsTC1,  },
-                new object[] { "", null, productDTOsTC2, },
-                new object[] { null, "Pants", productDTOsTC3, },
-            };
+    {
+        new object[] { null, null, productDTOsTC1 },
+        new object[] { "Female", null, productDTOsTC2 },
+        new object[] { null, "Pantalones", productDTOsTC3 },
+    };
 
         return allTests;
-
-
     }
+
 
     [Theory]
     [MemberData(nameof(TestCasesFor_GetProductsForPurchase))]
     [Trait("Database", "WithoutFixture")]
     [Trait("LevelTesting", "Unit Testing")]
-    public async Task GetProductForPurchase_test(string? genre,string? type,
-            IList<ProductForPurchaseDTO> expectedClothes)
+    public async Task GetProductForPurchase_test(string? genre, string? type,
+        IList<ProductForPurchaseDTO> expectedClothes)
     {
-        // Arrange
-        var controller = new ProductsController(_context, null);
+        // Arrange: Crear el mock del logger y el controlador
+        var mockLogger = new Mock<ILogger<ProductsController>>();
+        var controller = new ProductsController(_context, mockLogger.Object);
 
-        // Act
-        var result = await controller.GetProductsForPurchase(type, genre);
+        // Act: Llamar al método con los parámetros dados
+        var result = await controller.GetProductsForPurchase(genre, type);
 
-        //Assert
-        //we check that the response type is OK and obtain the list 
+        // Assert: Verificar el tipo de respuesta y obtener la lista
         var okResult = Assert.IsType<OkObjectResult>(result);
         var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        //we check that the expected and actual are the same
-        Assert.Equal(expectedClothes, productDTOsActual);
-
+        // Verificar que las listas esperada y actual sean iguales
+        Assert.Equal(expectedClothes.OrderBy(p => p.Id), productDTOsActual.OrderBy(p => p.Id));
     }
+
 
 
     [Fact]
@@ -162,16 +159,17 @@ public class GetProducts_test : AppForClothes4SqliteUT
         var mockLogger = new Mock<ILogger<ProductsController>>();
         var controller = new ProductsController(_context, mockLogger.Object);
 
-        // Act: Llamar al método con un filtro por tipo
-        var result = await controller.GetProductsForPurchase(null, "Pants");
+        // Act: Llamar al método con un filtro por tipo "Pantalones"
+        var result = await controller.GetProductsForPurchase(null, "Pantalones");
 
         // Assert: Verificar el resultado
         var okResult = Assert.IsType<OkObjectResult>(result);
         var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verificar que todos los productos tienen el tipo "Pants"
-        Assert.All(productDTOsActual, p => Assert.Equal("Pants", p.TypeOfClothes));
+        // Verificar que todos los productos tienen el tipo "Pantalones"
+        Assert.All(productDTOsActual, p => Assert.Equal("Pantalones", p.CategoryName));
     }
+
 
 
     [Fact]

@@ -26,16 +26,16 @@ namespace AppForClothes.API.Controllers
             
         {
             IList<ProductForPurchaseDTO> selectProducts = await _context.Products
-            .Include(m => m.TypeofClothes)
+            .Include(m => m.Category)
 
 
             .Include(m => m.OrderItems).ThenInclude(pi => pi.Order)
             .Where(product => product.Quantity > 0
                 && (genre == null || product.Gender.Contains(genre))
-                && (productType == null || product.TypeofClothes.Name.Equals(productType)))
+                && (productType == null || product.Category.Name.Equals(productType)))
             .OrderBy(m => m.Name)
 
-            .Select(m => new ProductForPurchaseDTO(m.Id,m.Name,m.TypeofClothes.Name,m.Gender,m.PurchasePrice,m.Quantity))
+            .Select(m => new ProductForPurchaseDTO(m.Id,m.Name,m.Category.Name,m.Gender,m.PurchasePrice,m.Quantity))
 
             .ToListAsync();
 
