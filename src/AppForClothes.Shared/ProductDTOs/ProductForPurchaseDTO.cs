@@ -60,6 +60,7 @@ namespace AppForClothes.Shared.ProductDTOs
             return obj is ProductForPurchaseDTO dTO &&
                    Id == dTO.Id &&
                    Name == dTO.Name &&
+                   Gender ==dTO.Gender &&
                    PriceForPurchase == dTO.PriceForPurchase &&
                    TypeOfClothes == dTO.TypeOfClothes &&
                    QuantityForPurchase == dTO.QuantityForPurchase;

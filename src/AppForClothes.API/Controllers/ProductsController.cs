@@ -22,7 +22,7 @@ namespace AppForClothes.API.Controllers
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductForPurchaseDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetProductsForPurchase( string? productName,string? productType)
+        public async Task<ActionResult> GetProductsForPurchase( string? genre,string? productType)
             
         {
             IList<ProductForPurchaseDTO> selectProducts = await _context.Products
@@ -31,14 +31,19 @@ namespace AppForClothes.API.Controllers
 
             .Include(m => m.OrderItems).ThenInclude(pi => pi.Order)
             .Where(product => product.Quantity > 0
-                && (productName == null || product.Name.Contains(productName))
+                && (genre == null || product.Gender.Contains(genre))
                 && (productType == null || product.TypeofClothes.Name.Equals(productType)))
             .OrderBy(m => m.Name)
 
-            .Select(m => new ProductForPurchaseDTO(m.Id,m.Name,m.TypeofClothes.Name,m.Gender,m.PriceForPurchase,m.QuantityForPurchase))
+            .Select(m => new ProductForPurchaseDTO(m.Id,m.Name,m.TypeofClothes.Name,m.Gender,m.PurchasePrice,m.Quantity))
 
             .ToListAsync();
 
+
+            if (!selectProducts.Any())
+            {
+                _logger.LogWarning("No products found matching the given filters.");
+            }
 
             return Ok(selectProducts);
 

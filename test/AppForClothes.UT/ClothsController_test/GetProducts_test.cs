@@ -4,6 +4,8 @@ using AppForClothes.Shared.ProductDTOs;
 using AppForClothes.UT;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Moq;
 using System.Drawing;
 using Xunit;
 
@@ -12,10 +14,10 @@ public class GetProducts_test : AppForClothes4SqliteUT
     public GetProducts_test()
     {
         // Create test categories with required arguments
-        var categories = new List<Category>() {
-            new Category(1, "Clothing", new List<Product>()), // Category "Clothing" with no initial products
-            new Category(2, "Accessories", new List<Product>()), // Category "Accessories" with no initial products
-            new Category(3 , "Kids", new List<Product>()), 
+        var categories = new List<TypeofClothes>() {
+            new TypeofClothes(1, "Clothing", new List<Product>()), // Category "Clothing" with no initial products
+            new TypeofClothes(2, "Accessories", new List<Product>()), // Category "Accessories" with no initial products
+            new TypeofClothes(3 , "Kids", new List<Product>()), 
         };
 
         // Create test products and associate them with categories
@@ -23,7 +25,7 @@ public class GetProducts_test : AppForClothes4SqliteUT
             new Product("T-Shirt", "Male", "M", "Shirt", 10, 15.99m, 19.99m, categories[0], null, null, null),
             new Product("Jeans", "Female", "L", "Pants", 5, 25.99m, 39.99m, categories[0], null, null, null),
             // This product will not be available because its quantity is 0
-            new Product("Ring", "Unisex", "OneSize", "Accessories", 0, 5.99m, 9.99m, categories[1], null, null, null),
+            new Product("RHAT", "Unisex", "OneSize", "Hat", 0, 5.99m, 9.99m, categories[1], null, null, null),
         };
 
         ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
@@ -44,130 +46,148 @@ public class GetProducts_test : AppForClothes4SqliteUT
 
     }
 
-    public static IEnumerable<object[]> TestCasesFor_GetProductsForPurchase
+    public static IEnumerable<object[]> TestCasesFor_GetProductsForPurchase()
+    {
 
 
         var productDTOs = new List<ProductForPurchaseDTO>()
         {
-            new ProductForPurchaseDTO(1,"T-Shirt","Shirt","",1)
-            new ProductForPurchaseDTO()
-            new ProductForPurchaseDTO()
-        }
+            new ProductForPurchaseDTO(1,"T-Shirt","Shirt","Male",15.99m,10),
+            new ProductForPurchaseDTO(2,"Jeans","Pants","Woman",25.99m,5),
+            new ProductForPurchaseDTO(3,"RHAT","Hat","Unisex",5.99m,0)
+        };
+        var productDTOsTC1 = new List<ProductForPurchaseDTO>() { productDTOs[0], productDTOs[1], productDTOs[2] }
+                   //the GetMoviesForPurchase method returns the movies ordered by title
+                   .OrderBy(m => m.Name).ToList();
 
 
+        var productDTOsTC2 = new List<ProductForPurchaseDTO>() { productDTOs[0] };
+        var productDTOsTC3 = new List<ProductForPurchaseDTO>() { productDTOs[2] };
 
 
+        var allTests = new List<object[]>
+            {             //filters to apply - expected movies
+                new object[] { null, null, productDTOsTC1,  },
+                new object[] { "", null, productDTOsTC2, },
+                new object[] { null, "Pants", productDTOsTC3, },
+            };
+
+        return allTests;
 
 
-    [Fact]
-    public async Task GetProductsForPurchase_FilsterByGEnder()   //se fltra por genero
-    {
-       
-        // Arrange
-        var controller = new ProductsController(_context, null);
-
-        // Act: Filtrando productos por género "Male"
-        var result = await controller.GetProductsForPurchase(
-            productName: null,
-            productCategory: null,
-            gender: "Male",
-            size: null,
-            typeOfClothing: null);
-
-        // Assert
-        var okResult = Assert.IsType<OkObjectResult>(result);
-        var products = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
-
-        // Verifica que solo devuelve productos con género "Male"
-        Assert.All(products, p => Assert.Equal("Male", p.Gender));
     }
-    [Fact]
-    public async Task GetProductsForPurchase_FilterBySize()     // se filtra por talla
+
+    [Theory]
+    [MemberData(nameof(TestCasesFor_GetProductsForPurchase))]
+    [Trait("Database", "WithoutFixture")]
+    [Trait("LevelTesting", "Unit Testing")]
+    public async Task GetProductForPurchase_test(string? genre,string? type,
+            IList<ProductForPurchaseDTO> expectedClothes)
     {
         // Arrange
         var controller = new ProductsController(_context, null);
 
         // Act
-        var result = await controller.GetProductsForPurchase(
-            productName: null,
-            productCategory: null,
-            gender: null,
-            size: "M",
-            typeOfClothing: null);
+        var result = await controller.GetProductsForPurchase(type, genre);
 
-        // Assert
+        //Assert
+        //we check that the response type is OK and obtain the list 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var products = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
+        var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verifica que todos los productos tengan la talla "M"
-        Assert.All(products, p => Assert.Equal("M", p.Size));
+        //we check that the expected and actual are the same
+        Assert.Equal(expectedClothes, productDTOsActual);
+
     }
 
 
     [Fact]
-    public async Task GetProductsForPurchase_FilterByMultipleCriteria()  //se filtra por talla y genero
+    [Trait("Database", "WithoutFixture")]
+    [Trait("LevelTesting", "Unit Testing")]
+    public async Task GetProductsForPurchase_NoFilters_ReturnsAllAvailableProducts()
     {
         // Arrange
         var controller = new ProductsController(_context, null);
 
         // Act
-        var result = await controller.GetProductsForPurchase(
-            productName: null,
-            productCategory: null,
-            gender: "Male",
-            size: "M",
-            typeOfClothing: null );
+        var result = await controller.GetProductsForPurchase(null, null);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var products = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
+        var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verifica que todos los productos coincidan con los filtros
-        Assert.All(products, p =>
-        {
-            Assert.Equal("Male", p.Gender);
-            Assert.Equal("M", p.Size);
-            
-        });
+        // Verifica que devuelve solo productos con cantidad > 0
+        Assert.All(productDTOsActual, p => Assert.True(p.QuantityForPurchase > 0));
+        Assert.Equal(2, productDTOsActual.Count); // Asegúrate que coincide con los productos esperados
     }
+
     [Fact]
-    public async Task GetProductsForPurchase_NoFilters_ReturnsAllAvailableProducts()    //sin filtros,es decir ,todos los productos con cantidad mayor a 1
+    [Trait("Database", "WithoutFixture")]
+    [Trait("LevelTesting", "Unit Testing")]
+    public async Task GetProductsForPurchase_FilterByGenre()
     {
         // Arrange
         var controller = new ProductsController(_context, null);
 
         // Act
-        var result = await controller.GetProductsForPurchase(
-            productName: null,
-            productCategory: null,
-            gender: null,
-            size: null,
-            typeOfClothing: null);
+        var result = await controller.GetProductsForPurchase("Male", null);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result);
-        var products = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
+        var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verifica que devuelve todos los productos con cantidad > 0
-        Assert.Equal(2, products.Count); // Asegúrate de que coincide con el número esperado
+        // Verifica que todos los productos tienen el género "Male"
+        Assert.All(productDTOsActual, p => Assert.Equal("Male", p.Gender));
     }
 
     [Fact]
-    public async Task GetProductsForPurchase_NoMatches_ReturnsNotFound()   //Por si no hay elementos que coincidan con la busqueda
+    [Trait("Database", "WithoutFixture")]
+    [Trait("LevelTesting", "Unit Testing")]
+    public async Task GetProductsForPurchase_FilterByType()
     {
         // Arrange
         var controller = new ProductsController(_context, null);
 
         // Act
-        var result = await controller.GetProductsForPurchase(
-            productName: "NonexistentProduct",
-            productCategory: null,
-            gender: null,
-            size: null,
-            typeOfClothing: null);
+        var result = await controller.GetProductsForPurchase(null, "Pants");
 
         // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-        Assert.Equal("No products found matching the given filters.", notFoundResult.Value);
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
+
+        // Verifica que todos los productos tienen el tipo "Pants"
+        Assert.All(productDTOsActual, p => Assert.Equal("Pants", p.TypeOfClothes));
     }
+
+    [Fact]
+    [Trait("Database", "WithoutFixture")]
+    [Trait("LevelTesting", "Unit Testing")]
+    public async Task GetProductsForPurchase_NoMatches_ReturnsEmptyList()
+    {
+        // Arrange
+        var mockLogger = new Mock<ILogger<ProductsController>>();
+        var controller = new ProductsController(_context, mockLogger.Object);
+
+        // Act
+        var result = await controller.GetProductsForPurchase("NonexistentGenre", "NonexistentType");
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
+
+        // Verifica que la lista está vacía
+        Assert.Empty(productDTOsActual);
+
+        // Verifica que se registró un mensaje de advertencia
+        mockLogger.Verify(
+            x => x.Log(
+                LogLevel.Warning,
+                It.IsAny<EventId>(),
+                It.Is<It.IsAnyType>((v, t) => v.ToString().Contains("No products found")),
+                null,
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+            Times.Once);
+    }
+
+
 }
