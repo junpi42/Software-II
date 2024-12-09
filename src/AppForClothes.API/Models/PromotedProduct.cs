@@ -29,7 +29,9 @@ namespace AppForClothes.API.Models
         public int ProductId { get; set; }
         public Promotion Promotion { get; set; }
         public int PromotionId { get; set; }
+        [Precision(10, 2)]
         public decimal? DiscountPercentage { get; set; }
+        [Precision(10, 2)]
         public decimal PriceWithDiscount { get; set; }
 
         public override bool Equals(object? obj)

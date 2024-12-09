@@ -1,54 +1,106 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+
+
 namespace AppForClothes.API.Models
 {
     public class Membership
     {
-
-        public Membership(int id, int customerId, float accumulatedSpending, string status, float vipThreshold)
+        public Membership(int membershipId, string membershipName, StatusTypes status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
-            Id = id;
-            CustomerId = customerId;
-            AccumulatedSpending = accumulatedSpending;
-            Status = status;
-            VipThreshold = vipThreshold;
+            MembershipId = membershipId;
+            MembershipName = membershipName;
+            MembershipDescription = membershipDescription;
+            ApplicableDiscounts = applicableDiscounts;
+            StartDate = startDate;
+            EndDate = endDate;
+            Status= status;
+            
+           
+            PromotionId = promotionId;
         }
 
-        public Membership(int customerId, float accumulatedSpending, string status, float vipThreshold)
-        {
-            CustomerId = customerId;
-            AccumulatedSpending = accumulatedSpending;
-            Status = status;
-            VipThreshold = vipThreshold;
-        }
+
 
         public Membership()
         {
         }
 
+        public Membership(string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        {
+            MembershipName = membershipName;
+            MembershipDescription = membershipDescription;
+            ApplicableDiscounts = applicableDiscounts;
+            StartDate = startDate;
+            EndDate = endDate;
+            Status = status;
 
-        public int Id { get; set; }
-        public int CustomerId { get; set; }
-        public float AccumulatedSpending { get; set; }
-        public string Status { get; set; }
-        public float VipThreshold { get; set; }
 
-        public ICollection<MembershipPromotion> MembershipPromotions { get; set; }
-        public Customer Customer { get; set; }
+            PromotionId = promotionId;
+        }
+
+        public int MembershipId { get; set; }
+
+        public string MembershipName { get; set; }
+        public string MembershipDescription { get; set; }
+        [Column(TypeName = "decimal(18, 2)")]
+        public decimal ApplicableDiscounts { get; set; }
+
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+
+        
+
+  
+
+        
+
+
+        public IList<MembershipCustomer> MembershipCustomer { get; set; }
+
+        public int? PromotionId { get; set; }
+        public IList<Promotion> Promotions { get; set; }
+
+        [Display(Name = "Status")]
+        public StatusTypes Status { get; set; }
+
+
 
         public override bool Equals(object? obj)
         {
             return obj is Membership membership &&
-                   Id == membership.Id &&
-                   CustomerId == membership.CustomerId &&
-                   AccumulatedSpending == membership.AccumulatedSpending &&
-                   Status == membership.Status &&
-                   VipThreshold == membership.VipThreshold;
+                   MembershipId == membership.MembershipId &&
+                   MembershipName == membership.MembershipName &&
+                   MembershipDescription == membership.MembershipDescription &&
+                   ApplicableDiscounts == membership.ApplicableDiscounts &&
+                   StartDate == membership.StartDate &&
+                   EndDate == membership.EndDate &&
+                   MembershipCustomer == membership.MembershipCustomer &&
                    
+                   PromotionId == membership.PromotionId;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, CustomerId, AccumulatedSpending, Status, VipThreshold, Customer);
+            HashCode hash = new HashCode();
+            hash.Add(MembershipId);
+            hash.Add(MembershipName);
+            hash.Add(MembershipDescription);
+            hash.Add(ApplicableDiscounts);
+            hash.Add(StartDate);
+            hash.Add(EndDate);
+            
+            hash.Add(PromotionId);
+            return hash.ToHashCode();
         }
     }
+    public enum StatusTypes
+            {
+                Silver,
+                Gold,
+                Platinum
+            }
+
 }
+
+

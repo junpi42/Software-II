@@ -1,51 +1,82 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
-
-namespace AppForClothes.API.Models
+﻿namespace AppForClothes.API.Models
 {
     public class Order
     {
-        [Key]
         public int Id { get; set; }
 
-        [Required]
-        public int CustomerId { get; set; }
+        [Precision(10, 2)]
+        public decimal TotalPrice { get; set; }
 
-        [Required]
-        [StringLength(200)]
-        [Display(Name = "Shipping Address")]
-        public string ShippingAddress { get; set; }
+        public DateTime OrderDate { get; set; }
 
-        [Required]
-        [Display(Name = "Total Price")]
-        public double TotalPrice { get; set; }
+        [DataType(DataType.MultilineText)]
+        [Display(Name = "Delivery Address")]
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your address for delivery")]
+        public string DeliveryAddress { get; set; }
 
-        [Required]
-        [Display(Name = "Order Date")]
-        public DateTime OrderDate { get; set; } = DateTime.Now;
+        public string CustomerUserName { get; set; }
 
-        public ICollection<OrderItem> OrderItem { get; set; }
+        public string CustomerNameSurname { get; set; }
 
-        public Customer Customer { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
 
-        public ApplicationUser ApplicationUser
+        public IList<OrderItem> OrderItems { get; set; }
+
+        [Display(Name = "Payment Method")]
+        public PaymentMethodTypes PaymentMethod { get; set; }
+
+        public Order()
         {
-            get => default;
-            set
-            {
-            }
+            OrderItems = new List<OrderItem>();
         }
 
-        public Order(int customerId, string shippingAddress, double totalPrice, DateTime? orderDate = null)
+        public Order(int orderId, string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,
+            DateTime orderDate, IList<OrderItem> orderItems, PaymentMethodTypes paymentMethod) :
+            this(username, customerNameSurname, applicationUser, deliveryAddress, orderDate, orderItems, paymentMethod)
         {
-            CustomerId = customerId;
-            ShippingAddress = shippingAddress;
-            TotalPrice = totalPrice;
-            OrderDate = orderDate ?? DateTime.Now;  // Usa el valor proporcionado o la fecha actual
-            OrderItem = new List<OrderItem>();  // Inicializando la colección como una lista vacía
+            Id = orderId;
         }
 
+        public Order(string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,
+            DateTime orderDate, IList<OrderItem> orderItems, PaymentMethodTypes paymentMethod)
+        {
+            TotalPrice = decimal.Round(orderItems.Sum(oi => oi.Price * oi.Quantity), 2);
 
+            
+            OrderDate = orderDate;
+            DeliveryAddress = deliveryAddress;
+            OrderItems = orderItems;
+            CustomerNameSurname = customerNameSurname;
+            CustomerUserName = username;
+            ApplicationUser = applicationUser;
+            PaymentMethod = paymentMethod;
+        }
 
+        public override bool Equals(object? obj)
+        {
+            return obj is Order order &&
+                   Id == order.Id &&
+                   TotalPrice == order.TotalPrice &&
+                   // Verificar que no hayan pasado más de 1 minuto entre las fechas
+                   (this.OrderDate.Subtract(order.OrderDate) < new TimeSpan(0, 1, 0)) &&
+                   CustomerUserName == order.CustomerUserName &&
+                   ApplicationUser == order.ApplicationUser &&
+                   CustomerNameSurname == order.CustomerNameSurname &&
+                   DeliveryAddress == order.DeliveryAddress &&
+                   EqualityComparer<IList<OrderItem>>.Default.Equals(OrderItems, order.OrderItems) &&
+                   PaymentMethod == order.PaymentMethod;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Id, OrderDate);
+        }
+    }
+
+    public enum PaymentMethodTypes
+    {
+        CreditCard,
+        PayPal,
+        Cash
     }
 }

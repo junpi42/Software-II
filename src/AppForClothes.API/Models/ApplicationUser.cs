@@ -1,39 +1,81 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Identity.Client;
 namespace AppForClothes.API.Models
 {
     public class ApplicationUser : IdentityUser
     {
+
         public string Name { get; set; }
+        public string Surname { get; set; }
+        public string Address { get; set; }
+
+
         public float TotalSpending { get; set; }
 
-        public Membership Membership { get; set; }
+        public MembershipCustomer MembershipCustomer { get; set; }
+        //public MembershipCustomer Membership { get; set; }
 
-        public ICollection<Order> Orders { get; set; } = new List<Order>();
+        public ApplicationUser(string id, string name, string surname, string userName) 
+        {
+            Id = id;
+            Name = name;
+            Surname = surname;
+            Email = userName;
+        }
+        public ApplicationUser(string id, string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
+        {
+            Id = id;
+            Name = name;
+            Surname = surname;
+            Address = address;
+            Email = userName;
+            PasswordHash = password;
+            TotalSpending = totalSpending;
+            MembershipCustomer = membershipCustomer;
+        }
 
-        public ApplicationUser(string name, string email, float totalSpending, Membership membership)
+        public ApplicationUser(string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
         {
             Name = name;
-            Email = email; 
+            Surname = surname;
+            Address = address;
+            Email = userName;
+            PasswordHash = password;
             TotalSpending = totalSpending;
-            Membership = membership;
+            MembershipCustomer = membershipCustomer;
+        }
+
+        public ApplicationUser(string name, string surname, string userName, float totalSpending, string id)
+        {
+            Name = name;
+            Surname = surname;
+            Email = userName;
+            TotalSpending = totalSpending;
+            Id = id;
         }
 
         public ApplicationUser()
         {
         }
 
+        
+
         public override bool Equals(object? obj)
         {
-            return obj is ApplicationUser user &&
-                   Id == user.Id &&
-                   Name == user.Name &&
-                   Email == user.Email &&
-                   TotalSpending == user.TotalSpending;
+            return obj is ApplicationUser customer &&
+                   Id == Id &&
+                   Name == customer.Name &&
+                   Surname == customer.Surname &&
+                   Email == customer.Email &&
+                   PasswordHash == customer.PasswordHash &&
+                   TotalSpending == customer.TotalSpending;
+
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, Email, TotalSpending, Membership);
+            return HashCode.Combine(Id, Name, Email, PasswordHash, TotalSpending, MembershipCustomer);
         }
     }
+
 }

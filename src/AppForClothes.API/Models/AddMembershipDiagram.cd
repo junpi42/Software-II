@@ -1,48 +1,46 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ClassDiagram MajorVersion="1" MinorVersion="1">
-  <Class Name="AppForClothes.API.Models.Customer">
-    <Position X="2.25" Y="1.75" Width="1.5" />
+  <Class Name="AppForClothes.API.Models.ApplicationUser">
+    <Position X="2" Y="0.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAACAAAAACAAAAAAgAAAAAQAQAAAAIACAAgAAAAAAAA=</HashCode>
-      <FileName>Models\Customer.cs</FileName>
+      <HashCode>AAACAABAACAAAAAAgAAAAAQABAAAAIACAAgAAAAAAAA=</HashCode>
+      <FileName>Models\ApplicationUser.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Membership" />
-    </ShowAsAssociation>
-  </Class>
-  <Class Name="AppForClothes.API.Models.MembershipPromotion">
-    <Position X="7.75" Y="1.75" Width="1.5" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAACABAAAAAAAAAAAAAAQAAAAAAgAAAAAAAAAAA=</HashCode>
-      <FileName>Models\MembershipPromotion.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsAssociation>
-      <Property Name="Promotion" />
-      <Property Name="Membership" />
+      <Property Name="MembershipCustomer" />
     </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Promotion">
-    <Position X="10.75" Y="1.75" Width="1.5" />
+    <Position X="11.5" Y="0.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAACAAACBAAAAAAAgAAAAAQgAAEACIAAAAAAAEACAAA=</HashCode>
+      <HashCode>gAACAAAAAAAAAAAAgAAAAAQgQAAAAIAAAAAAAEACAAA=</HashCode>
       <FileName>Models\Promotion.cs</FileName>
     </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="MembershipPromotions" />
-    </ShowAsCollectionAssociation>
+    <ShowAsAssociation>
+      <Property Name="Membership" />
+    </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.Membership">
-    <Position X="5" Y="1.75" Width="1.5" />
+    <Position X="7.75" Y="0.5" Width="2" />
     <TypeIdentifier>
-      <HashCode>AAESAAAEBAAAAAAAgAAAAAAAAAAAAJAAAAAAAAAIAAA=</HashCode>
+      <HashCode>AAAAAABGEAAAAAAggAAAAAQgAAAAAIAgAAAAAEAAIAA=</HashCode>
       <FileName>Models\Membership.cs</FileName>
     </TypeIdentifier>
-    <ShowAsAssociation>
-      <Property Name="Customer" />
-    </ShowAsAssociation>
     <ShowAsCollectionAssociation>
-      <Property Name="MembershipPromotions" />
+      <Property Name="Promotions" />
+      <Property Name="MembershipCustomer" />
     </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.MembershipCustomer">
+    <Position X="4.5" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAACQoAAAAAAAQAAAAIAAAAAAAAAAAQA=</HashCode>
+      <FileName>Models\MembershipCustomer.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Membership" />
+      <Property Name="ApplicationUser" />
+    </ShowAsAssociation>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>

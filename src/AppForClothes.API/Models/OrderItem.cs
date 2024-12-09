@@ -1,52 +1,56 @@
-﻿public class OrderItem
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace AppForClothes.API.Models
 {
-    [Key]
-    public int Id { get; set; }
+    [PrimaryKey(nameof(ProductId), nameof(OrderId))]
+    public class OrderItem
+	{
+		public OrderItem() { }
 
-    [Required]
-    public int OrderId { get; set; }
+		public OrderItem(Product product,int quantity,Order order) 
+		{
+			Product = product;
+			Quantity= quantity;
+			ProductId = product.Id;
+			Order = order;
+			OrderId= order.Id;
+			Price = product.Id;
+		}
+	    public Product Product { get; set; }
+	    public int ProductId { get; set; }
+		public Order Order { get; set; }
+		public int OrderId { get; set; }
 
-    [Required]
-    public int ProductId { get; set; }
+        [Precision(10, 2)]
+        public decimal Price { get; set; }
 
-    [Required]
-    [Range(1, int.MaxValue, ErrorMessage = "must be greater than 0")]
-    public int Quantity { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "You must provide a quantity higher than 1")]
+        public int Quantity { get; set; }
 
-    [Required]
-    [Display(Name = "Price")]
-    [Column(TypeName = "decimal(18, 2)")]
-    public decimal UnitPrice { get; set; }
-
-    [Required]
-    [Display(Name = "Total Price")]
-    [Column(TypeName = "decimal(18, 2)")]
-    public decimal TotalPrice
-    {
-        get
+        public override bool Equals(object? obj)
         {
-            return UnitPrice * Quantity;
+            return obj is OrderItem item &&
+                   EqualityComparer<Product>.Default.Equals(Product, item.Product) &&
+                   ProductId == item.ProductId &&
+                   OrderId == item.OrderId &&
+
+                   //we don't check Purchase because we could end in an infinite loop
+
+                   Quantity == item.Quantity &&
+                   Price == item.Price;
+
         }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(OrderId, OrderId);
+        }
+
+
+
+
     }
 
-    // Relación con Order
-    public Order Order { get; set; }
-
-    // Relación con Product
-    public Product Product { get; set; }
-
-    // Constructor sin 'id'
-    public OrderItem(int orderId, int productId, int quantity, decimal unitPrice)
-    {
-        OrderId = orderId;
-        ProductId = productId;
-        Quantity = quantity;
-        UnitPrice = unitPrice;
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return obj is OrderItem orderItem &&
-               Id == orderItem.Id;
-    }
 }

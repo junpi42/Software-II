@@ -13,7 +13,7 @@
   <Class Name="AppForClothes.API.Models.Product">
     <Position X="1" Y="4" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AQACAAAAAAAAAAQAgABAAAQAAAAAAIAAAAAAgAAAKAA=</HashCode>
+      <HashCode>AQACAAAAAAAAgAQIgCJAAAQAAAAAAIAAAAAAgIAACAA=</HashCode>
       <FileName>Models\Product.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
