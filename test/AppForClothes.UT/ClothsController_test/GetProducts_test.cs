@@ -9,6 +9,7 @@ using Moq;
 using System.Drawing;
 using Xunit;
 
+
 public class GetProducts_test : AppForClothes4SqliteUT
 {
     public GetProducts_test()
@@ -106,58 +107,72 @@ public class GetProducts_test : AppForClothes4SqliteUT
     [Trait("LevelTesting", "Unit Testing")]
     public async Task GetProductsForPurchase_NoFilters_ReturnsAllAvailableProducts()
     {
-        // Arrange
-        var controller = new ProductsController(_context, null);
+        // Arrange: Crear el mock del logger
+        var mockLogger = new Mock<ILogger<ProductsController>>();
+        var controller = new ProductsController(_context, mockLogger.Object);
 
-        // Act
+        // Act: Llamar al método sin filtros
         var result = await controller.GetProductsForPurchase(null, null);
 
-        // Assert
+        // Assert: Verificar que el resultado es del tipo esperado
         var okResult = Assert.IsType<OkObjectResult>(result);
         var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verifica que devuelve solo productos con cantidad > 0
+        // Verifica que todos los productos tienen cantidad > 0
         Assert.All(productDTOsActual, p => Assert.True(p.QuantityForPurchase > 0));
-        Assert.Equal(2, productDTOsActual.Count); // Asegúrate que coincide con los productos esperados
+
+        // Verifica que el número de productos coincide con lo esperado
+        Assert.Equal(2, productDTOsActual.Count);
+
+        // Verifica que no se registraron advertencias
+        mockLogger.VerifyNoOtherCalls();
     }
+
 
     [Fact]
     [Trait("Database", "WithoutFixture")]
     [Trait("LevelTesting", "Unit Testing")]
     public async Task GetProductsForPurchase_FilterByGenre()
     {
-        // Arrange
-        var controller = new ProductsController(_context, null);
+        
+        var mockLogger = new Mock<ILogger<ProductsController>>();
+        var controller = new ProductsController(_context, mockLogger.Object);
 
-        // Act
+        
         var result = await controller.GetProductsForPurchase("Male", null);
 
-        // Assert
+        
         var okResult = Assert.IsType<OkObjectResult>(result);
         var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verifica que todos los productos tienen el género "Male"
+        
         Assert.All(productDTOsActual, p => Assert.Equal("Male", p.Gender));
+
+        
+        mockLogger.VerifyNoOtherCalls();
     }
+
 
     [Fact]
     [Trait("Database", "WithoutFixture")]
     [Trait("LevelTesting", "Unit Testing")]
     public async Task GetProductsForPurchase_FilterByType()
     {
-        // Arrange
-        var controller = new ProductsController(_context, null);
+        // Arrange: Crear el mock del logger
+        var mockLogger = new Mock<ILogger<ProductsController>>();
+        var controller = new ProductsController(_context, mockLogger.Object);
 
-        // Act
+        // Act: Llamar al método con un filtro por tipo
         var result = await controller.GetProductsForPurchase(null, "Pants");
 
-        // Assert
+        // Assert: Verificar el resultado
         var okResult = Assert.IsType<OkObjectResult>(result);
         var productDTOsActual = Assert.IsType<List<ProductForPurchaseDTO>>(okResult.Value);
 
-        // Verifica que todos los productos tienen el tipo "Pants"
+        // Verificar que todos los productos tienen el tipo "Pants"
         Assert.All(productDTOsActual, p => Assert.Equal("Pants", p.TypeOfClothes));
     }
+
 
     [Fact]
     [Trait("Database", "WithoutFixture")]
