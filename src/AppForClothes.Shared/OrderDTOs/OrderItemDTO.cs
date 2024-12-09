@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace AppForMovies.Shared.OrderDTOs
+namespace AppForClothes.Shared.OrderDTOs
 {
     public class OrderItemDTO
     {
@@ -41,7 +41,7 @@ namespace AppForMovies.Shared.OrderDTOs
 
         public override bool Equals(object obj)
         {
-            return obj is PurchaseItemDTO model &&
+            return obj is OrderItemDTO model &&
                 ProductID == model.ProductID &&
                 PriceForPurchase == model.PriceForPurchase &&
                 Quantity == model.Quantity &&

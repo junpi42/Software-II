@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 
+
 namespace AppForClothes.Shared.OrderDTOs
 {
     public class OrderDetailDTO : OrderForCreateDTO

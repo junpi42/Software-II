@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AppForClothes.API.Models;
+using AppForClothes.Shared.OrderDTOs;
+using AppForMovies.Shared.OrderDTOs;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AppForClothes.API.Controllers
@@ -26,34 +29,45 @@ namespace AppForClothes.API.Controllers
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetPurchase(int id)
         {
-            if (_context.Purchases == null)
+            if (_context.Orders == null)
             {
-                _logger.LogError("Error: Purchases table does not exist");
+                _logger.LogError("Error: Orders table does not exist");
                 return NotFound();
             }
 
-            var purchasedto = await _context.Purchases
-             .Where(purchase => purchase.Id == id)
-                 .Include(purchase => purchase.PurchaseItems) //join table PurchaseItems
-                    .ThenInclude(purchaseItem => purchaseItem.Movie) //then join table Movies
-                        .ThenInclude(movie => movie.Genre) //then join table Genre
-             .Select(purchase => new PurchaseDetailDTO(purchase.Id, purchase.DeliveryAddress,
-                    purchase.PurchaseItems
-                        .Select(pi => new PurchaseItemDTO(pi.Movie.Id,
-                                pi.Movie.Title, pi.Movie.PriceForPurchase,
-                                pi.Movie.Genre.Name, pi.Quantity)).ToList<PurchaseItemDTO>(),
-                    purchase.CustomerUserName, purchase.CustomerNameSurname,
-                    (Shared.PaymentMethodTypes)purchase.PaymentMethod, purchase.PurchaseDate))
-             .FirstOrDefaultAsync();
+            var orderdto = await _context.Orders
+            .Where(order => order.Id == id)
+            .Include(order => order.OrderItems)
+               .ThenInclude(orderItem => orderItem.Product)
+            .ThenInclude(product => product.Category)
+                .Select(order => new OrderDetailDTO(
+                 order.Id,
+                 order.DeliveryAddress,
+                 order.OrderItems
+                .Select(pi => new OrderItemDTO(
+                pi.Product.Id,
+                pi.Product.Name,
+                pi.Product.PurchasePrice, // Ajusta el nombre del campo acorde a tu modelo
+                pi.Product.Category.Name,     // Ajusta si la propiedad se llama Type/Genre/Category
+                pi.Quantity
+            ))
+            .ToList(),
+        order.CustomerUserName,
+        order.CustomerNameSurname,
+        (Shared.PaymentMethodTypes)order.PaymentMethod,
+        order.OrderDate
+    ))
+    .FirstOrDefaultAsync();
 
 
-            if (purchasedto == null)
+
+            if (orderdto == null)
             {
                 _logger.LogError($"Error: Purchase with id {id} does not exist");
                 return NotFound();
             }
 
-            return Ok(purchasedto);
+            return Ok(orderdto);
         }
     }
 }
