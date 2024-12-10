@@ -21,9 +21,7 @@ namespace AppForClothes.API.Models
             
         }
 
-        public MembershipCustomer()
-        {
-        }
+        public MembershipCustomer(){}
 
 
         public int MembershipCustomerId { get; set; }
