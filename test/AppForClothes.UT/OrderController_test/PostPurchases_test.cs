@@ -3,6 +3,7 @@ using AppForClothes.API.Controllers;
 using AppForClothes.API.Models;
 using AppForClothes.Shared.OrderDTOs;
 using AppForClothes.Shared.ProductDTOs;
+using AppForClothes.API.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -150,150 +151,169 @@ namespace AppForClothes.UT.OrderController_test
             Assert.Equal(errorExpected, problemDetails.Errors.First().Value[0]);
         }
 
+
         [Fact]
-        public async Task CreateOrder_NoProducts_ReturnsBadRequest()
+        public async Task CreateOrder_NoProductsInOrder_ReturnsBadRequest()
         {
-            // Arrange
+            // Arrange: Crea una instancia del controlador con el contexto y logger necesarios
             var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-            var order = new OrderForCreateDTO
+
+            // Crea un pedido sin productos
+            var orderWithoutProducts = new OrderForCreateDTO
             {
                 DeliveryAddress = "Test Address",
-                OrderItems = new List<OrderItemDTO>(),
+                OrderItems = new List<OrderItemDTO>(), // Sin productos
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
 
-            // Act
-            var result = await controller.CreateOrder(order);
+            // Act: Llama al método CreateOrder
+            var result = await controller.CreateOrder(orderWithoutProducts);
 
-            // Assert
+            // Assert: Verifica que el resultado sea un BadRequest con el mensaje esperado
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
             var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            Assert.Contains("You must include at least one product", problemDetails.Errors.First().Value[0]);
+            Assert.Contains("Error! You must include at least one product in the order.", problemDetails.Errors["OrderItems"]);
+        }
+
+        [Fact]
+        public async Task CreateOrder_InvalidProductQuantities_ReturnsBadRequest()
+        {
+            // Arrange: Crea el controlador
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+
+            // Crea un pedido con varios productos, algunos con cantidades no válidas
+            var orderWithInvalidQuantities = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0),  // Cantidad 0 (inválido)
+            new OrderItemDTO(2, "Jeans", 25.99m, "Pantalones", -3), // Cantidad negativa (inválido)
+            new OrderItemDTO(3, "Hat", 5.99m, "Accesorios", 1)      // Cantidad válida
+        },
+                UserName = "junpi42",
+                CustomerFullName = "Juan Picazo"
+            };
+
+            // Act: Llama al método CreateOrder
+            var result = await controller.CreateOrder(orderWithInvalidQuantities);
+
+            // Assert: Verifica que se devuelva un BadRequest
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+
+            // Verifica los errores específicos en el ModelState
+            Assert.Contains("Error! Product T-Shirt must have a quantity greater than 0.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! Product Jeans must have a quantity greater than 0.", problemDetails.Errors["OrderItems"]);
+        }
+
+
+
+        [Fact]
+        public async Task CreateOrder_ProductValidation_ReturnsBadRequest()
+        {
+            // Arrange: Crea el controlador
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+
+            // Crea un pedido con un producto inexistente y otro con cantidad mayor al stock disponible
+            var orderWithInvalidProducts = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5),  // Producto inexistente
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)           // Cantidad mayor al stock
+        },
+                UserName = "junpi42", // Usuario definido en el constructor
+                CustomerFullName = "Juan Picazo"
+            };
+
+            // Act: Llama al método CreateOrder
+            var result = await controller.CreateOrder(orderWithInvalidProducts);
+
+            // Assert: Verifica que se devuelva un BadRequest
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+
+            // Depuración: Imprime los errores reales del ModelState
+            foreach (var error in problemDetails.Errors)
+            {
+                Console.WriteLine($"Key: {error.Key}, Errors: {string.Join(", ", error.Value)}");
+            }
+
+            // Verifica los errores específicos en el ModelState
+            Assert.Contains("Error!  Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
         }
 
 
         [Fact]
         public async Task CreateOrder_UserDoesNotExist_ReturnsBadRequest()
         {
-            // Arrange
+            // Arrange: Crea el controlador
             var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-            var order = new OrderForCreateDTO
+
+            // Crea un pedido con un usuario que no existe
+            var orderWithNonexistentUser = new OrderForCreateDTO
             {
                 DeliveryAddress = "Test Address",
                 OrderItems = new List<OrderItemDTO>
         {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1)
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1) // Producto válido
         },
-                UserName = "nonexistentuser",
+                UserName = "nonexistent_user", // Usuario que no existe
                 CustomerFullName = "Nonexistent User"
             };
 
-            // Act
-            var result = await controller.CreateOrder(order);
+            // Act: Llama al método CreateOrder
+            var result = await controller.CreateOrder(orderWithNonexistentUser);
 
-            // Assert
+            // Assert: Verifica que se devuelva un BadRequest
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
             var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            Assert.Contains("User does not exist", problemDetails.Errors.First().Value[0]);
+
+            // Verifica que el mensaje de error esperado esté en el ModelState
+            Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
         }
 
         [Fact]
-        public async Task CreateOrder_ProductDoesNotExist_ReturnsBadRequest()
+        public async Task CreateOrder_ModelStateHasErrors_ReturnsBadRequest()
         {
-            // Arrange
+            // Arrange: Crea el controlador
             var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-            var order = new OrderForCreateDTO
+
+            // Crea un pedido con múltiples errores intencionales
+            var orderWithErrors = new OrderForCreateDTO
             {
                 DeliveryAddress = "Test Address",
                 OrderItems = new List<OrderItemDTO>
         {
-            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 1)
+            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5), // Producto inexistente
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)          // Cantidad mayor al stock
         },
-                UserName = "junpi42",
-                CustomerFullName = "Juan Picazo"
+                UserName = "nonexistent_user", // Usuario inexistente
+                CustomerFullName = "Nonexistent User"
             };
 
-            // Act
-            var result = await controller.CreateOrder(order);
+            // Act: Llama al método CreateOrder
+            var result = await controller.CreateOrder(orderWithErrors);
 
-            // Assert
+            // Assert: Verifica que se devuelva un BadRequest
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
             var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            Assert.Contains("does not exist in the database", problemDetails.Errors.First().Value[0]);
-        }
 
-
-
-
-
-
-
-        [Fact]
-        public async Task CreateOrder_InvalidQuantity_ReturnsBadRequest()
-        {
-            // Arrange
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-            var order = new OrderForCreateDTO
+            // Debug: Imprime los errores reales en el ModelState para compararlos
+            foreach (var error in problemDetails.Errors)
             {
-                DeliveryAddress = "Test Address",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0)
-        },
-                UserName = "junpi42",
-                CustomerFullName = "Juan Picazo"
-            };
+                Console.WriteLine($"Key: {error.Key}, Error: {string.Join(", ", error.Value)}");
+            }
 
-            // Act
-            var result = await controller.CreateOrder(order);
-
-            // Assert
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            Assert.Contains("must have a quantity greater than 0", problemDetails.Errors.First().Value[0]);
+            // Verifica que existan múltiples errores en el ModelState
+            Assert.Contains("Error!  Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-        [Fact]
-        public async Task CreateOrder_QuantityTooHigh_ReturnsBadRequest()
-        {
-            // Arrange
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-            var order = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1000)
-        },
-                UserName = "junpi42",
-                CustomerFullName = "Juan Picazo"
-            };
-
-            // Act
-            var result = await controller.CreateOrder(order);
-
-            // Assert
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            Assert.Contains("only has", problemDetails.Errors.First().Value[0]);
-        }
-
-
-
-
 
 
 
@@ -304,13 +324,4 @@ namespace AppForClothes.UT.OrderController_test
 
     }
 
-
-
-
-
-
-
-
-
 }
-
