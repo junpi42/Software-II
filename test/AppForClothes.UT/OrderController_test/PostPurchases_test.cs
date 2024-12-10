@@ -76,7 +76,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseQuantityTooHigh.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000)); // Más de lo disponible
+            purchaseQuantityTooHigh.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000)); // mas del stock disponible
 
             // Caso 4: Usuario no existente
             var purchaseUserDoesNotExist = new OrderForCreateDTO
@@ -133,21 +133,20 @@ namespace AppForClothes.UT.OrderController_test
         [MemberData(nameof(TestCasesFor_CreateOrder))]
         public async Task CreateOrder_Error_Test(OrderForCreateDTO orderForCreate, string errorExpected)
         {
-            // Arrange
+            
             var mockLogger = new Mock<ILogger<OrdersController>>();
             ILogger<OrdersController> logger = mockLogger.Object;
 
             var controller = new OrdersController(_context, logger);
 
-            // Act
+            
             var result = await controller.CreateOrder(orderForCreate);
 
-            // Assert
-            // Verificamos que el tipo de respuesta sea BadRequest y obtenemos el error devuelto
+             //El tipo de respuesta sea BadRequest y obtenemos el error devuelto
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
             var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
 
-            // Comparamos el mensaje de error esperado con el real
+            // Aqui se compara lo que esperamos que salga conm lo que nos da
             Assert.Equal(errorExpected, problemDetails.Errors.First().Value[0]);
         }
 
