@@ -9,7 +9,7 @@ using Moq;
 
 namespace AppForClothes.UT.OrderController_test
 {
-    public class PostPurchases_test: AppForClothes4SqliteUT
+    public class PostPurchases_test : AppForClothes4SqliteUT
     {
 
         public PostPurchases_test()
@@ -76,7 +76,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseQuantityTooHigh.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000)); // Más de lo disponible
+            purchaseQuantityTooHigh.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000)); // mas del stock disponible
 
             // Caso 4: Usuario no existente
             var purchaseUserDoesNotExist = new OrderForCreateDTO
@@ -133,21 +133,20 @@ namespace AppForClothes.UT.OrderController_test
         [MemberData(nameof(TestCasesFor_CreateOrder))]
         public async Task CreateOrder_Error_Test(OrderForCreateDTO orderForCreate, string errorExpected)
         {
-            // Arrange
+
             var mockLogger = new Mock<ILogger<OrdersController>>();
             ILogger<OrdersController> logger = mockLogger.Object;
 
             var controller = new OrdersController(_context, logger);
 
-            // Act
+
             var result = await controller.CreateOrder(orderForCreate);
 
-            // Assert
-            // Verificamos que el tipo de respuesta sea BadRequest y obtenemos el error devuelto
+            //El tipo de respuesta sea BadRequest y obtenemos el error devuelto
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
             var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
 
-            // Comparamos el mensaje de error esperado con el real
+            // Aqui se compara lo que esperamos que salga conm lo que nos da
             Assert.Equal(errorExpected, problemDetails.Errors.First().Value[0]);
         }
 
@@ -174,6 +173,130 @@ namespace AppForClothes.UT.OrderController_test
         }
 
 
+        [Fact]
+        public async Task CreateOrder_UserDoesNotExist_ReturnsBadRequest()
+        {
+            // Arrange
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+            var order = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1)
+        },
+                UserName = "nonexistentuser",
+                CustomerFullName = "Nonexistent User"
+            };
+
+            // Act
+            var result = await controller.CreateOrder(order);
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            Assert.Contains("User does not exist", problemDetails.Errors.First().Value[0]);
+        }
+
+        [Fact]
+        public async Task CreateOrder_ProductDoesNotExist_ReturnsBadRequest()
+        {
+            // Arrange
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+            var order = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 1)
+        },
+                UserName = "junpi42",
+                CustomerFullName = "Juan Picazo"
+            };
+
+            // Act
+            var result = await controller.CreateOrder(order);
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            Assert.Contains("does not exist in the database", problemDetails.Errors.First().Value[0]);
+        }
+
+
+
+
+
+
+
+        [Fact]
+        public async Task CreateOrder_InvalidQuantity_ReturnsBadRequest()
+        {
+            // Arrange
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+            var order = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0)
+        },
+                UserName = "junpi42",
+                CustomerFullName = "Juan Picazo"
+            };
+
+            // Act
+            var result = await controller.CreateOrder(order);
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            Assert.Contains("must have a quantity greater than 0", problemDetails.Errors.First().Value[0]);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [Fact]
+        public async Task CreateOrder_QuantityTooHigh_ReturnsBadRequest()
+        {
+            // Arrange
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+            var order = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1000)
+        },
+                UserName = "junpi42",
+                CustomerFullName = "Juan Picazo"
+            };
+
+            // Act
+            var result = await controller.CreateOrder(order);
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            Assert.Contains("only has", problemDetails.Errors.First().Value[0]);
+        }
+
+
+
+
+
+
+
 
 
 
@@ -190,7 +313,4 @@ namespace AppForClothes.UT.OrderController_test
 
 
 }
-
-
-        
 

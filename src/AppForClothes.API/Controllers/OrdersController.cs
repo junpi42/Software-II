@@ -125,6 +125,7 @@ namespace AppForClothes.API.Controllers
                 orderForCreate.DeliveryAddress,
                 DateTime.Now,
                 new List<OrderItem>()
+                 
             );
 
             // Agregar los productos al pedido
