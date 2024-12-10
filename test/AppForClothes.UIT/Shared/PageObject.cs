@@ -11,7 +11,7 @@ using Xunit.Abstractions;
 
 namespace AppForClothes.UIT.Shared
 {
-    internal class PageObject
+    public abstract class PageObject
     {
         protected IWebDriver _driver;
         //this may be used whenever some result should be printed in Explorador de Pruebas
