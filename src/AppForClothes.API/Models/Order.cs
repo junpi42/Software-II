@@ -52,12 +52,14 @@
             PaymentMethod = paymentMethod;
         }
 
+        // Propiedades del pedido
 
         public Order(string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,
             DateTime orderDate, IList<OrderItem> orderItems)
         {
             TotalPrice = decimal.Round(orderItems.Sum(oi => oi.Price * oi.Quantity), 2);
 
+        public int CustomerId { get; set; }
 
             OrderDate = orderDate;
             DeliveryAddress = deliveryAddress;
@@ -65,7 +67,7 @@
             CustomerNameSurname = customerNameSurname;
             CustomerUserName = username;
             ApplicationUser = applicationUser;
-            
+
         }
         public override bool Equals(object? obj)
         {
