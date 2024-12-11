@@ -7,7 +7,6 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
-
 namespace AppForClothes.API.ProductDTOs
 {
     public class ApplicationUserForMembershipDTO
@@ -16,59 +15,58 @@ namespace AppForClothes.API.ProductDTOs
         {
         }
 
-        public ApplicationUserForMembershipDTO(string id, string name, string surname, string email, decimal totalSpending,
-            string membershipName, decimal applicableDiscounts, DateTime startDate, DateTime endDate,
-            string status, string personalizedMessage)
+        public ApplicationUserForMembershipDTO(string id, string name, string surname, string email, float totalSpending, string personalizedMessage)
         {
             Id = id;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             Surname = surname ?? throw new ArgumentNullException(nameof(surname));
             Email = email ?? throw new ArgumentNullException(nameof(email));
             TotalSpending = totalSpending;
-            MembershipName = membershipName ?? throw new ArgumentNullException(nameof(membershipName));
-            ApplicableDiscounts = applicableDiscounts;
-            StartDate = startDate;
-            EndDate = endDate;
-            Status = status ?? throw new ArgumentNullException(nameof(status));
-            PersonalizedMessage = personalizedMessage ?? throw new ArgumentNullException(nameof(personalizedMessage));
+            PersonalizedMessage = personalizedMessage ?? string.Empty;
+
+            // Provide defaults or leave them out if they are not needed
+            MembershipName = string.Empty;
+            ApplicableDiscounts = 0;
+            StartDate = DateTime.MinValue;
+            EndDate = DateTime.MinValue;
+            Status = string.Empty;
         }
 
         public string Id { get; set; }
 
-        [StringLength(50, ErrorMessage = "El nombre no puede tener más de 50 caracteres.")]
+        [StringLength(50, ErrorMessage = "Name cannot be longer than 50 characters.")]
         public string Name { get; set; } = string.Empty;
 
-        [StringLength(50, ErrorMessage = "El apellido no puede tener más de 50 caracteres.")]
+        [StringLength(50, ErrorMessage = "Surname cannot be longer than 50 characters.")]
         public string Surname { get; set; } = string.Empty;
 
         [EmailAddress]
         public string Email { get; set; } = string.Empty;
 
         [DataType(DataType.Currency)]
-        [Display(Name = "Gasto Total")]
-        [Range(0, double.MaxValue, ErrorMessage = "El gasto total no puede ser negativo.")]
-        public decimal TotalSpending { get; set; }
+        [Display(Name = "Total Spending")]
+        [Range(0, double.MaxValue, ErrorMessage = "Total spending cannot be negative.")]
+        public float TotalSpending { get; set; }
 
-        [Display(Name = "Nombre de Membresía")]
+        [Display(Name = "Membership Name")]
         public string MembershipName { get; set; }
 
         [DataType(DataType.Currency)]
-        [Precision(10, 2)]
-        [Display(Name = "Descuentos Aplicables")]
+        [Display(Name = "Applicable Discounts")]
         public decimal ApplicableDiscounts { get; set; }
 
         [DataType(DataType.Date)]
-        [Display(Name = "Fecha de Inicio")]
+        [Display(Name = "Start Date")]
         public DateTime StartDate { get; set; }
 
         [DataType(DataType.Date)]
-        [Display(Name = "Fecha de Finalización")]
+        [Display(Name = "End Date")]
         public DateTime EndDate { get; set; }
 
-        [Display(Name = "Estado")]
+        [Display(Name = "Status")]
         public string Status { get; set; }
 
-        [Display(Name = "Mensaje Personalizado")]
+        [Display(Name = "Personalized Message")]
         public string PersonalizedMessage { get; set; }
 
         public override bool Equals(object? obj)
