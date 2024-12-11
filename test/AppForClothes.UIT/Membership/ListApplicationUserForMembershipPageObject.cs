@@ -7,9 +7,27 @@ using AppForClothes.UIT.Shared;
 
 namespace AppForClothes.UIT.Membership
 {
+    
     public class ListApplicationUserForMembershipPageObject: PageObject
     {
-        private By inputNmae = By.Id("Name");
-        private By inputEmail = By.Id("Email");
+        private By inputName = By.Id("inputName");
+        private By inputType = By.Id("inputType");
+        private By searchMembership = By.Id("searchMembership");
+
+        public ListApplicationUserForMembershipPageObject(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
+        {
+        }
+        public void SelectMembership(string membership)
+        {
+            WaitForBeingVisible(inputType);
+            _driver.FindElement(inputName).SendKeys(filterName);
+            _driver.FindElement(inputType).SendKeys(filterType);
+            _driver.FindElement(SelectMembership).Click;
+
+        }
+        public bool CheckListOfMemberships(List<string[]> expectedMemberships)
+        {
+            return CheckBodyTable(expectedMemberships, By.Id("TableOfMemberships"));
+        }
     }
 }
