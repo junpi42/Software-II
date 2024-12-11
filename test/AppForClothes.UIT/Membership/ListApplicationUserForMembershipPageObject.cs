@@ -41,7 +41,7 @@ namespace AppForClothes.UIT.Membership
             _driver.FindElement(By.Id("removeMembership_{nameOfMembership}")).Click();
         }
 
-        public bool CheckMembershipIsNotVisible(string nameOfApplicationUser)
+        public bool CheckMembershipIsNotInMbership(string nameOfApplicationUser)
         {
             var webelements = _driver.FindElements(By.Id("removeApplicationUser_{nameOfApplicationUser}"));
             if (webelements.Count == 0)
