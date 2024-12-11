@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppForClothes.API.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241211190959_InitializeDatabase")]
+    [Migration("20241211223618_InitializeDatabase")]
     partial class InitializeDatabase
     {
         /// <inheritdoc />
@@ -117,6 +117,14 @@ namespace AppForClothes.API.Migrations
 
                     b.Property<decimal>("ApplicableDiscounts")
                         .HasColumnType("decimal(18, 2)");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerUsername")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");

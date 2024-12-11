@@ -30,8 +30,24 @@ namespace AppForClothes.API.Models
             MembershipName = membershipName;
         }
 
-        public Membership(string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        public Membership(string customerName, string customerUsername, string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
+            CustomerName = customerName;
+            CustomerUsername = customerUsername;
+            MembershipName = membershipName;
+            MembershipDescription = membershipDescription;
+            ApplicableDiscounts = applicableDiscounts;
+            StartDate = startDate;
+            EndDate = endDate;
+            Status = status;
+
+
+            PromotionId = promotionId;
+        }
+
+        public Membership( string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        {
+            
             MembershipName = membershipName;
             MembershipDescription = membershipDescription;
             ApplicableDiscounts = applicableDiscounts;

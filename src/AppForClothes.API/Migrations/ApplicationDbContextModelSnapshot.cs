@@ -115,6 +115,14 @@ namespace AppForClothes.API.Migrations
                     b.Property<decimal>("ApplicableDiscounts")
                         .HasColumnType("decimal(18, 2)");
 
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerUsername")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 

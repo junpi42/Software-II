@@ -107,6 +107,8 @@ namespace AppForClothes.API.Migrations
                     ApplicableDiscounts = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CustomerName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CustomerUsername = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PromotionId = table.Column<int>(type: "int", nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false)
                 },

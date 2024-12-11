@@ -24,7 +24,7 @@ namespace AppForClothes.API.Data
 
             SeedMemberships(dbContext);
             SeedPromotions(dbContext, user);
-            SeedMembershipToApplicationUser(dbContext, user);
+            SeedMembershipToApplicationUser(dbContext);
 
 
 
@@ -136,21 +136,21 @@ namespace AppForClothes.API.Data
         {
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Silver"))
             {
-                var silver = new Membership("Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
+                var silver = new Membership("Juanito", "juanito@gmail.com", "Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
                 dbContext.Memberships.Add(silver);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Gold"))
             {
-                var gold = new Membership("Gold", "Gold Membership", StatusTypes.Gold, 0.15m, DateTime.Now, DateTime.Now.AddDays(30), 2);
+                var gold = new Membership("Maria", "maria@gmail.com", "Gold", "Gold Membership", StatusTypes.Gold, 0.15m, DateTime.Now, DateTime.Now.AddDays(30), 2);
                 dbContext.Memberships.Add(gold);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Platinum"))
             {
-                var platinum = new Membership("Platinum", "Platinum Membership", StatusTypes.Platinum, 0.35m, DateTime.Now, DateTime.Now.AddDays(30), 3);
+                var platinum = new Membership("Pepe", "pepe@gmail.com", "Platinum", "Platinum Membership", StatusTypes.Platinum, 0.35m, DateTime.Now, DateTime.Now.AddDays(30), 3);
                 dbContext.Memberships.Add(platinum);
             }
             dbContext.SaveChanges();
@@ -178,31 +178,29 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
-       
-    
 
 
-    public static void SeedMembershipToApplicationUser(ApplicationDbContext dbContext, ApplicationUser user)
+
+
+        public static void SeedMembershipToApplicationUser(ApplicationDbContext dbContext)
         {
-            string[] membershipNames = ["Silver", "Golden", "Platinum"];
-            List<Membership> memberships = [];
-            ApplicationUser applicationUser;
-            foreach(string membershipName in membershipNames)
+            if (dbContext.Memberships.FirstOrDefault(p => p.MembershipId == 1) == null)
             {
-                var membership = dbContext.Memberships.FirstOrDefault(g => g.CustomerName == membershipName);
-                if (membership == null)
-                    memberships.Add(new Membership(membershipName));
-                else
-                    memberships.Add(membership);
-
+                var applicationUser = dbContext.ApplicationUsers.First();
+                var membership = new Membership("Juanito", "juanito@gmail.com", "Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
+                membership.MembershipCustomer.Add(new MembershipCustomer(membership, applicationUser, "Welcome to the silver membership"));
+                dbContext.Memberships.Add(membership);
             }
-
-            if (dbcontext.ApplicationUser.FirstOrDefault(m => m.Name == "Juanito") == null)
-            {
-                applicationUser = new ApplicationUser();
-                dbcontext.ApplicationUser.Add(applicationUser);
-
-            }
+            dbContext.SaveChanges();
         }
+       
+        
     }
 }
+
+
+
+
+
+
+

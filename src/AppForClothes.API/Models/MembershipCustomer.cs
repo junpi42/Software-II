@@ -24,7 +24,12 @@ namespace AppForClothes.API.Models
         public MembershipCustomer()
         {
         }
-
+        public MembershipCustomer(Membership membership, ApplicationUser applicationUser, string personalizedMessage)
+        {
+            Membership = membership;
+            ApplicationUser = applicationUser;
+            PersonalizedMessage = personalizedMessage;
+        }
 
         public int MembershipCustomerId { get; set; }
         public string ApplicationUserId { get; set; }
