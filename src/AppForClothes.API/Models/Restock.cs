@@ -5,21 +5,21 @@ namespace AppForClothes.API.Models
     {
 
         public Restock() { }
-        public Restock(int restockId, string deliveryAddress, PaymentMethodTypes paymentMethod, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
+        public Restock(int restockId, string deliveryAddress, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
         {
             RestockId = restockId;
             DeliveryAddress = deliveryAddress;
-            PaymentMethod = paymentMethod;
+            
             TotalPrice = totalPrice;
             RestockDate = restockDate;
             Manager = manager;
             RestockProducts = restockProducts;
         }
 
-        public Restock(string deliveryAddress, PaymentMethodTypes paymentMethod, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
+        public Restock(string deliveryAddress, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
         {
             DeliveryAddress = deliveryAddress;
-            PaymentMethod = paymentMethod;
+            
             TotalPrice = totalPrice;
             RestockDate = restockDate;
             Manager = manager;
@@ -48,7 +48,7 @@ namespace AppForClothes.API.Models
             return obj is Restock restock &&
                    RestockId == restock.RestockId &&
                    DeliveryAddress == restock.DeliveryAddress &&
-                   PaymentMethod == restock.PaymentMethod &&
+                   
                    TotalPrice == restock.TotalPrice &&
                    RestockDate == restock.RestockDate &&
                    EqualityComparer<Manager>.Default.Equals(Manager, restock.Manager) &&
@@ -61,10 +61,5 @@ namespace AppForClothes.API.Models
         }
     }
 
-    public enum PaymentMethodTypes
-    {
-        CreditCard,
-        PayPal,
-        Cash
-    }
+   
 }
