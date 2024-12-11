@@ -29,8 +29,9 @@ namespace AppForClothes.API.Controllers
         {
             IList<ApplicationUserForMembershipDTO> selectUsers = await _context.ApplicationUsers
                 .Include(u => u.MembershipCustomer)
-                .Where(u => (name == null || u.Name.Contains(name))
-                            && (email == null || u.Email.Contains(email)))
+                    .ThenInclude(mc => mc.Membership) // Include Membership details
+                .Where(u => (string.IsNullOrEmpty(name) || u.Name.Contains(name))
+                            && (string.IsNullOrEmpty(email) || u.Email.Contains(email)))
                 .OrderBy(u => u.Name)
                 .Select(u => new ApplicationUserForMembershipDTO(
                     u.Id,
@@ -38,7 +39,12 @@ namespace AppForClothes.API.Controllers
                     u.Surname,
                     u.Email,
                     u.TotalSpending,
-                    u.MembershipCustomer.PersonalizedMessage
+                    u.MembershipCustomer.PersonalizedMessage,
+                    u.MembershipCustomer.Membership.MembershipName, // Populate MembershipName
+                    u.MembershipCustomer.Membership.ApplicableDiscounts, // Populate ApplicableDiscounts
+                    u.MembershipCustomer.Membership.StartDate, // Populate StartDate
+                    u.MembershipCustomer.Membership.EndDate, // Populate EndDate
+                    u.MembershipCustomer.Membership.Status.ToString() // Populate Status
                 ))
                 .ToListAsync();
 

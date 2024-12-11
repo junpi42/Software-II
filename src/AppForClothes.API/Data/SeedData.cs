@@ -184,14 +184,23 @@ namespace AppForClothes.API.Data
 
         public static void SeedMembershipToApplicationUser(ApplicationDbContext dbContext)
         {
-            if (dbContext.Memberships.FirstOrDefault(p => p.MembershipId == 1) == null)
+            var user = dbContext.ApplicationUsers.FirstOrDefault(u => u.UserName == "juanito@gmail.com");
+            if (user != null && !dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == user.Id))
             {
-                var applicationUser = dbContext.ApplicationUsers.First();
-                var membership = new Membership("Juanito", "juanito@gmail.com", "Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
-                membership.MembershipCustomer.Add(new MembershipCustomer(membership, applicationUser, "Welcome to the silver membership"));
-                dbContext.Memberships.Add(membership);
+                var membership = dbContext.Memberships.FirstOrDefault(m => m.MembershipName == "Silver");
+                if (membership != null)
+                {
+                    var membershipCustomer = new MembershipCustomer
+                    {
+                        MembershipId = membership.MembershipId,
+                        ApplicationUserId = user.Id,
+                        PersonalizedMessage = "Welcome to the silver membership"
+                    };
+
+                    dbContext.MembershipCustomers.Add(membershipCustomer);
+                    dbContext.SaveChanges();
+                }
             }
-            dbContext.SaveChanges();
         }
        
         

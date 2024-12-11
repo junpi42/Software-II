@@ -4,14 +4,7 @@ namespace AppForClothes.API.Models
     public class MembershipCustomer
     {
 
-        public MembershipCustomer(int membershipCustomerId, string applicationUserId, string personalizedMessage)
-        {
-            MembershipCustomerId = membershipCustomerId;
-            ApplicationUserId = applicationUserId;
-            PersonalizedMessage= personalizedMessage;
-            
-            
-        }
+        
 
         public MembershipCustomer(string applicationUserId, string personalizedMessage)
         {
@@ -24,10 +17,10 @@ namespace AppForClothes.API.Models
         public MembershipCustomer()
         {
         }
-        public MembershipCustomer(Membership membership, ApplicationUser applicationUser, string personalizedMessage)
+        public MembershipCustomer(int membershipId, string applicationUserId, string personalizedMessage)
         {
-            Membership = membership;
-            ApplicationUser = applicationUser;
+            MembershipId = membershipId;
+            ApplicationUserId = applicationUserId;
             PersonalizedMessage = personalizedMessage;
         }
 
@@ -42,14 +35,15 @@ namespace AppForClothes.API.Models
         public Membership Membership { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
 
-       
-       
+        public int MembershipId { get; set; }
+
 
         public override bool Equals(object? obj)
         {
             return obj is MembershipCustomer membership &&
                    MembershipCustomerId == membership.MembershipCustomerId &&
                    ApplicationUserId == membership.ApplicationUserId &&
+                   MembershipId == membership.MembershipId &&
                    PersonalizedMessage == membership.PersonalizedMessage;
                    
         }
