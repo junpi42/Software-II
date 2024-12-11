@@ -7,8 +7,8 @@ using AppForClothes.UIT.Shared;
 
 namespace AppForClothes.UIT.Membership
 {
-    
-    public class ListApplicationUserForMembershipPageObject: PageObject
+
+    public class ListApplicationUserForMembershipPageObject : PageObject
     {
         private By inputName = By.Id("inputName");
         private By inputType = By.Id("inputType");
@@ -29,5 +29,28 @@ namespace AppForClothes.UIT.Membership
         {
             return CheckBodyTable(expectedMemberships, By.Id("TableOfMemberships"));
         }
+
+        public void AddApplicationUserToMembership(string applicationUser, string membership)
+        {
+
+            _driver.FindElement(By.Id("addapplicationUser_{nameOfApplicationUser")).Click();
+
+        }
+        public void RemoveMembership(string nameOfMembership)
+        {
+            _driver.FindElement(By.Id("removeMembership_{nameOfMembership}")).Click();
+        }
+
+        public bool CheckMembershipIsNotVisible(string nameOfApplicationUser)
+        {
+            var webelements = _driver.FindElements(By.Id("removeApplicationUser_{nameOfApplicationUser}"));
+            if (webelements.Count == 0)
+                return true;
+            else return false;
+
+        }
+
+
+
     }
 }
