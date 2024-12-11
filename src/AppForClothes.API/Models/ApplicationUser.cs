@@ -37,13 +37,14 @@ namespace AppForClothes.API.Models
             MembershipCustomer = membershipCustomer;
         }
 
-        public ApplicationUser(string name, string surname, string userName, float totalSpending, string id)
+        public ApplicationUser(string id,string name, string surname, string userName, float totalSpending)
         {
+            Id=id;
             Name = name;
             Surname = surname;
             Email = userName;
             TotalSpending = totalSpending;
-            Id = id;
+            
         }
 
         public ApplicationUser()

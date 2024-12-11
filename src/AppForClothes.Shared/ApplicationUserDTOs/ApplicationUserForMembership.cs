@@ -24,12 +24,7 @@ namespace AppForClothes.API.ProductDTOs
             TotalSpending = totalSpending;
             PersonalizedMessage = personalizedMessage ?? string.Empty;
 
-            // Provide defaults or leave them out if they are not needed
-            MembershipName = string.Empty;
-            ApplicableDiscounts = 0;
-            StartDate = DateTime.MinValue;
-            EndDate = DateTime.MinValue;
-            Status = string.Empty;
+            
         }
 
         public string Id { get; set; }

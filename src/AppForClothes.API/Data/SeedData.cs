@@ -47,50 +47,40 @@ namespace AppForClothes.API.Data
             if (userManager.FindByNameAsync("juanito@uclm.es").Result == null)
             {
                 ApplicationUser user = new ApplicationUser
-                ("Juanito", "Perez", "juanito@uclm.es", 0.0f, "1");
+                ("1", "Juanito", "Perez", "juanito@uclm.es", 0.0f);
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
                 result.Wait();
 
-                if (result.IsCompletedSuccessfully)
-                {
-                    userManager.AddToRoleAsync(user, roles[0]).Wait(); // Administrator
-                }
+               
             }
 
             if (userManager.FindByNameAsync("maria@uclm.es").Result == null)
             {
-                ApplicationUser user = new ApplicationUser ("Maria", "Gomez", "maria@uclm.es", 0.0f, "2");
+                ApplicationUser user = new ApplicationUser ("2", "Maria", "Gomez", "maria@uclm.es", 0.0f);
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
                 result.Wait();
 
-                if (result.IsCompletedSuccessfully)
-                {
-                    userManager.AddToRoleAsync(user, roles[1]).Wait(); // Employee
-                }
+                
             }
 
             if (userManager.FindByNameAsync("pepe@uclm.es").Result == null)
             {
-                ApplicationUser user = new ApplicationUser("Pepe", "Lopez", "pepe@uclm.es", 0.0f, "3");
+                ApplicationUser user = new ApplicationUser("3", "Pepe", "Lopez", "pepe@uclm.es", 0.0f);
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
                 result.Wait();
 
-                if (result.IsCompletedSuccessfully)
-                {
-                    userManager.AddToRoleAsync(user, roles[2]).Wait(); // Customer
-                }
             }
 
             if (userManager.FindByNameAsync("lucia@uclm.es").Result == null)
             {
                 ApplicationUser user = new ApplicationUser
-                ("Lucia", "Martinez", "lucia@uclm.es", 0.0f, "4");
+                ("4", "Lucia", "Martinez", "lucia@uclm.es", 0.0f);
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
