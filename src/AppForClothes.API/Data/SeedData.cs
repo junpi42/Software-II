@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Humanizer.Localisation;
 
 namespace AppForClothes.API.Data
 {
@@ -23,7 +24,8 @@ namespace AppForClothes.API.Data
 
             SeedMemberships(dbContext);
             SeedPromotions(dbContext, user);
-            
+            SeedMembershipToApplicationUser(dbContext, user);
+
 
 
         }
@@ -141,14 +143,14 @@ namespace AppForClothes.API.Data
 
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Gold"))
             {
-                var gold = new Membership( "Gold", "Gold Membership", StatusTypes.Gold,  0.15m,  DateTime.Now,  DateTime.Now.AddDays(30), 2);
+                var gold = new Membership("Gold", "Gold Membership", StatusTypes.Gold, 0.15m, DateTime.Now, DateTime.Now.AddDays(30), 2);
                 dbContext.Memberships.Add(gold);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Memberships.Any(m => m.MembershipName == "Platinum"))
             {
-                var platinum = new Membership( "Platinum",  "Platinum Membership", StatusTypes.Platinum,  0.35m,  DateTime.Now,  DateTime.Now.AddDays(30), 3);
+                var platinum = new Membership("Platinum", "Platinum Membership", StatusTypes.Platinum, 0.35m, DateTime.Now, DateTime.Now.AddDays(30), 3);
                 dbContext.Memberships.Add(platinum);
             }
             dbContext.SaveChanges();
@@ -158,7 +160,7 @@ namespace AppForClothes.API.Data
         {
             if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
             {
-                var summerOffers = new Promotion( "Summer Offers",  0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
+                var summerOffers = new Promotion("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
                 dbContext.Promotions.Add(summerOffers);
             }
             dbContext.SaveChanges();
@@ -177,9 +179,30 @@ namespace AppForClothes.API.Data
         }
 
        
-    }
     
 
 
+    public static void SeedMembershipToApplicationUser(ApplicationDbContext dbContext, ApplicationUser user)
+        {
+            string[] membershipNames = ["Silver", "Golden", "Platinum"];
+            List<Membership> memberships = [];
+            ApplicationUser applicationUser;
+            foreach(string membershipName in membershipNames)
+            {
+                var membership = dbContext.Memberships.FirstOrDefault(g => g.CustomerName == membershipName);
+                if (membership == null)
+                    memberships.Add(new Membership(membershipName));
+                else
+                    memberships.Add(membership);
 
+            }
+
+            if (dbcontext.ApplicationUser.FirstOrDefault(m => m.Name == "Juanito") == null)
+            {
+                applicationUser = new ApplicationUser();
+                dbcontext.ApplicationUser.Add(applicationUser);
+
+            }
+        }
+    }
 }

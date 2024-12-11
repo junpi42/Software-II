@@ -6,7 +6,7 @@ namespace AppForClothes.API.Models
 {
     public class Membership
     {
-        public Membership(int membershipId, string membershipName, StatusTypes status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
+        public Membership(string customerName, string CustomerUsername ,int membershipId, string membershipName, StatusTypes status, string membershipDescription, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
         {
             MembershipId = membershipId;
             MembershipName = membershipName;
@@ -24,6 +24,10 @@ namespace AppForClothes.API.Models
 
         public Membership()
         {
+        }
+        public Membership(string membershipName)
+        {
+            MembershipName = membershipName;
         }
 
         public Membership(string membershipName, string membershipDescription, StatusTypes status, decimal applicableDiscounts, DateTime startDate, DateTime endDate, int promotionId)
@@ -48,6 +52,9 @@ namespace AppForClothes.API.Models
 
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
+        public string CustomerName { get; set; }
+        public string CustomerUsername { get; set; }
+
 
         
 
