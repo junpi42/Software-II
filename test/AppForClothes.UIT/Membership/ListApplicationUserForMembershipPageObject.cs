@@ -17,12 +17,12 @@ namespace AppForClothes.UIT.Membership
         public ListApplicationUserForMembershipPageObject(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
         }
-        public void SelectMembership(string membership)
+        public void SearchMembership(string filterName, string filterType)
         {
             WaitForBeingVisible(inputType);
             _driver.FindElement(inputName).SendKeys(filterName);
             _driver.FindElement(inputType).SendKeys(filterType);
-            _driver.FindElement(SelectMembership).Click;
+            _driver.FindElement(searchMembership).Click();
 
         }
         public bool CheckListOfMemberships(List<string[]> expectedMemberships)
