@@ -27,27 +27,22 @@ namespace AppForClothes.API.Controllers
         [ProducesResponseType(typeof(IList<ApplicationUserForMembershipDTO>), (int)HttpStatusCode.OK)]
         public async Task<ActionResult> GetCustomersForMembership(string? name, string? email)
         {
-            try
-            {
-                IList<ApplicationUserForMembershipDTO> selectCustomers = await _context.ApplicationUsers
+            IList<ApplicationUserForMembershipDTO> selectUsers = await _context.ApplicationUsers
+                .Include(u => u.MembershipCustomer)
+                .Where(u => (name == null || u.Name.Contains(name))
+                            && (email == null || u.Email.Contains(email)))
+                .OrderBy(u => u.Name)
+                .Select(u => new ApplicationUserForMembershipDTO(
+                    u.Id,
+                    u.Name,
+                    u.Surname,
+                    u.Email,
+                    u.TotalSpending,
+                    u.MembershipCustomer.PersonalizedMessage
+                ))
+                .ToListAsync();
 
-                    .Include(m => m.MembershipCustomer)
-                        .ThenInclude(mc => mc.Membership)
-
-                    .Where(m => (string.IsNullOrEmpty(name) || m.Name.Contains(name))
-                                && (string.IsNullOrEmpty(email) || m.Email.Contains(email)))
-                    .OrderBy(m => m.Name)
-                    .Select(m => new ApplicationUserForMembershipDTO(m.Id, m.Name, m.Surname, m.Email, m.MembershipCustomer.Membership.MembershipName ?? "No Membership")
-                    )
-                    .ToListAsync();
-
-                return Ok(selectCustomers);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error in GetCustomersForMembership: {ex.Message}");
-                return StatusCode((int)HttpStatusCode.InternalServerError, "An error occurred while retrieving customers.");
-            }
+            return Ok(selectUsers);
         }
     }
 }
