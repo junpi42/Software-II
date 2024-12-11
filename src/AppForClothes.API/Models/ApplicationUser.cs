@@ -37,9 +37,9 @@ namespace AppForClothes.API.Models
             MembershipCustomer = membershipCustomer;
         }
 
-        public ApplicationUser(string id,string name, string surname, string userName, float totalSpending)
+        public ApplicationUser(string id, string name, string surname, string userName, float totalSpending)
         {
-            Id=id;
+            Id = id;
             Name = name;
             Surname = surname;
             Email = userName;
@@ -53,13 +53,13 @@ namespace AppForClothes.API.Models
 
         public override bool Equals(object? obj)
         {
-            return obj is ApplicationUser customer &&
-                   Id == customer.Id &&
-                   Name == customer.Name &&
-                   Surname == customer.Surname &&
-                   Email == customer.Email &&
-                   PasswordHash == customer.PasswordHash &&
-                   TotalSpending == customer.TotalSpending;
+            return obj is ApplicationUser user &&
+                   
+                   Name == user.Name &&
+                   Surname == user.Surname &&
+                   Email == user.Email &&
+  
+                   TotalSpending == user.TotalSpending;
 
         }
 
