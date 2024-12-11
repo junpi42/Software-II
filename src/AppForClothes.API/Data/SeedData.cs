@@ -20,10 +20,17 @@ namespace AppForClothes.API.Data
             SeedUsers(userManager, roleNames);
 
             var user = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "juanito@uclm.es");
+            var user2 = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "Juan");
+
 
             SeedMemberships(dbContext);
             SeedPromotions(dbContext, user);
             SeedMembershipCustomers(dbContext, user);
+
+            SeedTypesandProducts(dbContext);
+
+            SeedOrder(dbContext,user);
+
 
 
         }
@@ -189,6 +196,118 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
 
         }
+
+
+        public static void SeedTypesandProducts(ApplicationDbContext dbContext)
+        {
+            // Lista de nombres de categorías
+            string[] categoryNames = { "Camisetas", "Pantalones", "Accesorios" };
+            List<TypeofClothes> categories = new List<TypeofClothes>();
+
+            // Crear o obtener categorías existentes
+            foreach (string categoryName in categoryNames)
+            {
+                var category = dbContext.TypeofClothes.FirstOrDefault(c => c.Name == categoryName);
+                if (category == null)
+                {
+                    category = new TypeofClothes { Name = categoryName };
+                    dbContext.TypeofClothes.Add(category);
+                }
+                categories.Add(category);
+            }
+
+            // Añadir productos bajo las categorías
+            if (dbContext.Products.FirstOrDefault(p => p.Name == "T-Shirt") == null)
+            {
+                var product = new Product(
+                    name: "T-Shirt",
+                    gender: "Male",
+                    size: "M",
+                    quantity: 10,
+                    purchasePrice: 15.99m,
+                    sellPrice: 19.99m,
+                    category: categories[0],
+                    promotedProducts: null,
+                    productsSupplied: null,
+                    orderItems: null
+                );
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(p => p.Name == "Jeans") == null)
+            {
+                var product = new Product(
+                    name: "Jeans",
+                    gender: "Female",
+                    size: "L",
+                    quantity: 5,
+                    purchasePrice: 25.99m,
+                    sellPrice: 39.99m,
+                    category: categories[1],
+                    promotedProducts: null,
+                    productsSupplied: null,
+                    orderItems: null
+                );
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(p => p.Name == "Hat") == null)
+            {
+                var product = new Product(
+                    name: "Hat",
+                    gender: "Unisex",
+                    size: "OneSize",
+                    quantity: 0,
+                    purchasePrice: 5.99m,
+                    sellPrice: 9.99m,
+                    category: categories[2],
+                    promotedProducts: null,
+                    productsSupplied: null,
+                    orderItems: null
+                );
+                dbContext.Products.Add(product);
+            }
+
+            // Guardar cambios en la base de datos
+            dbContext.SaveChanges();
+        }
+
+        public static void SeedOrder(ApplicationDbContext dbContext, ApplicationUser user)
+        {
+            // Verificar si ya existe un pedido con ID 1
+            if (dbContext.Orders.FirstOrDefault(o => o.Id == 1) == null)
+            {
+                // Obtener el primer producto de la base de datos
+                var product = dbContext.Products.First();
+
+                // Crear un pedido con un producto
+                var order = new Order(
+                    
+                    username : "Junpi42",
+                    customerNameSurname: "Juan Picazo",
+                    applicationUser: user,
+                    deliveryAddress: "Avda. España s/n, Albacete",
+                    orderDate: DateTime.Today,
+                    orderItems: new List<OrderItem>(),
+                    paymentMethod: PaymentMethodTypes.CreditCard
+                );
+
+                // Agregar el producto al pedido
+                order.OrderItems.Add(new OrderItem(
+                    product: product,
+                    quantity: 1, // Cantidad de productos en el pedido
+                    order: order
+                ));
+
+                // Agregar el pedido al contexto
+                dbContext.Orders.Add(order);
+            }
+
+            // Guardar los cambios en la base de datos
+            dbContext.SaveChanges();
+        }
+
+
     }
 
 
