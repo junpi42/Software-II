@@ -74,14 +74,14 @@ namespace AppForClothes.UIT.Shared
                 return false;
             }
 
-            for (i = 1; i < expectedRows.Count; i++)
+            for (i = 0; i < expectedRows.Count; i++)
             {
                 expectedRow = expectedRows[i][0];
                 for (j = 1; j < expectedRows[i].Count(); j++)
                     expectedRow = expectedRow + " " + expectedRows[i][j];
                 actualRow = actualrows
                     .Select(m => m.Text) //we return the text of the row
-                    .ToList()[i];
+                    .ToList()[i+1];
 
                 if (!actualRow.StartsWith(expectedRow))
                 {
