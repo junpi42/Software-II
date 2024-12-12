@@ -25,10 +25,11 @@
         [Display(Name = "Payment Method")]
         public PaymentMethodTypes PaymentMethod { get; set; }
 
-        public Order()
-        {
-            OrderItems = new List<OrderItem>();
-        }
+
+
+        public Order() { }
+
+
 
         public Order(int orderId, string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,
             DateTime orderDate, IList<OrderItem> orderItems, PaymentMethodTypes paymentMethod) :
@@ -38,17 +39,12 @@
         }
 
         public Order(string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,
-            DateTime orderDate, IList<OrderItem> orderItems, PaymentMethodTypes paymentMethod)
+            DateTime orderDate, IList<OrderItem> orderItems, PaymentMethodTypes paymentMethod):this(username,customerNameSurname,applicationUser,deliveryAddress,orderDate,orderItems)
         {
             TotalPrice = decimal.Round(orderItems.Sum(oi => oi.Price * oi.Quantity), 2);
 
 
-            OrderDate = orderDate;
-            DeliveryAddress = deliveryAddress;
-            OrderItems = orderItems;
-            CustomerNameSurname = customerNameSurname;
-            CustomerUserName = username;
-            ApplicationUser = applicationUser;
+            
             PaymentMethod = paymentMethod;
         }
 

@@ -156,19 +156,31 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
             if(dbContext.Products.FirstOrDefault(m => m.Name == "Jomashirt") == null)
             {
-                product = new Product(1, "Jomashirt", "Male", "M", 20, 9.99m, 9.99m, categories[0],null,null,null);
+                product = new Product(0, "Jomashirt", "Male", "M", 20, 9.99m, 9.99m, categories[0],null,null,null);
                 dbContext.Products.Add(product);
             }
 
             if (dbContext.Products.FirstOrDefault(m => m.Name == "WideJeans") == null)
             {
-                product = new Product(1, "WideJeans", "Female", "S", 5, 10.99m, 10.99m, categories[1], null, null, null);
+                product = new Product(0, "WideJeans", "Female", "S", 5, 10.99m, 10.99m, categories[1], null, null, null);
                 dbContext.Products.Add(product);
             }
             dbContext.SaveChanges();
 
         }
 
+        public static void SeedOrder(ApplicationDbContext dbContext, ApplicationUser user)
+        {
+            if (dbContext.Orders.FirstOrDefault(p => p.Id == 1) == null)
+            {
+                var product = dbContext.Products.First();
+                var order = new Order("junpi42", "Juan Picazo", user, "Afueras MedioDia", DateTime.Today, new List<OrderItem>());
+                order.OrderItems.Add(new OrderItem(product, 10, order));
+                dbContext.Orders.Add(order);
+            }
+            dbContext.SaveChanges();
+        
+        }
 
 
     }
