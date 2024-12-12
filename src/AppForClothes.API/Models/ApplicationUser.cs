@@ -35,22 +35,29 @@ namespace AppForClothes.API.Models
         }
 
         public ApplicationUser(string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
+            : this(name, surname, userName, totalSpending)
         {
-            Name = name;
-            Surname = surname;
+
             Address = address;
-            Email = userName;
+       
             PasswordHash = password;
-            TotalSpending = totalSpending;
+      
             MembershipCustomer = membershipCustomer;
         }
 
-        public ApplicationUser(string name, string surname, string userName, float totalSpending, string id)
+        public ApplicationUser(string name, string surname, string userName, float totalSpending)
         {
             Name = name;
             Surname = surname;
             Email = userName;
+            UserName = userName;
             TotalSpending = totalSpending;
+   
+        }
+
+        public ApplicationUser(string name, string surname, string userName, float totalSpending, string id)
+            :this(name,surname, userName, totalSpending)
+        {
             Id = id;
         }
 
