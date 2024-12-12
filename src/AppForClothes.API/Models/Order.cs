@@ -48,8 +48,7 @@
             PaymentMethod = paymentMethod;
         }
 
-        public Order(string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,
-           DateTime orderDate, IList<OrderItem> orderItems)
+        public Order(string username, string customerNameSurname, ApplicationUser applicationUser, string deliveryAddress,DateTime orderDate, IList<OrderItem> orderItems)
         {
             TotalPrice = decimal.Round(orderItems.Sum(oi => oi.Price * oi.Quantity), 2);
 
@@ -62,6 +61,8 @@
             ApplicationUser = applicationUser;
           
         }
+
+        
 
         public override bool Equals(object? obj)
         {
@@ -84,10 +85,5 @@
         }
     }
 
-    public enum PaymentMethodTypes
-    {
-        CreditCard,
-        PayPal,
-        Cash
-    }
+    
 }

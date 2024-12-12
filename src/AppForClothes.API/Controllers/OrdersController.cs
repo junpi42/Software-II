@@ -19,15 +19,11 @@ namespace AppForClothes.API.Controllers
             _logger = logger;
         }
 
-
-
-
-
         [HttpGet]
         [Route("[action]")]
-        [ProducesResponseType(typeof(OrderDetailDTO), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(IEnumerable<OrderDetailDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
-        public async Task<ActionResult> GetPurchase(int id)
+        public async Task<ActionResult> GetPurchase(int? id) // Hacemos que el parámetro sea opcional
         {
             if (_context.Orders == null)
             {
@@ -35,39 +31,77 @@ namespace AppForClothes.API.Controllers
                 return NotFound();
             }
 
-            var orderdto = await _context.Orders
-            .Where(order => order.Id == id)
-            .Include(order => order.OrderItems)
-               .ThenInclude(orderItem => orderItem.Product)
-            .ThenInclude(product => product.Category)
-                .Select(order => new OrderDetailDTO(
-                 order.Id,
-                 order.DeliveryAddress,
-                 order.OrderItems
-                .Select(pi => new OrderItemDTO(
-                pi.Product.Id,
-                pi.Product.Name,
-                pi.Product.PurchasePrice, // Ajusta el nombre del campo acorde a tu modelo
-                pi.Product.Category.Name,     // Ajusta si la propiedad se llama Type/Genre/Category
-                pi.Quantity
-            ))
-            .ToList(),
-        order.CustomerUserName,
-        order.CustomerNameSurname,
-        order.OrderDate
-    ))
-    .FirstOrDefaultAsync();
-
-
-
-            if (orderdto == null)
+            if (id.HasValue) // Si se proporciona un id, devolvemos un pedido específico
             {
-                _logger.LogError($"Error: Purchase with id {id} does not exist");
-                return NotFound();
-            }
+                var orderdto = await _context.Orders
+                    .Where(order => order.Id == id)
+                    .Include(order => order.OrderItems)
+                        .ThenInclude(orderItem => orderItem.Product)
+                        .ThenInclude(product => product.Category)
+                    .Select(order => new OrderDetailDTO(
+                        order.Id,
+                        order.DeliveryAddress,
+                        order.OrderItems
+                            .Select(pi => new OrderItemDTO(
+                                pi.Product.Id,
+                                pi.Product.Name,
+                                pi.Product.PurchasePrice,
+                                pi.Product.Category.Name,
+                                pi.Quantity
+                            ))
+                            .ToList(),
+                        order.CustomerUserName,
+                        order.CustomerNameSurname,
+                        order.OrderDate
+                    ))
+                    .FirstOrDefaultAsync();
 
-            return Ok(orderdto);
+                if (orderdto == null)
+                {
+                    _logger.LogError($"Error: Purchase with id {id} does not exist");
+                    return NotFound();
+                }
+
+                return Ok(orderdto);
+            }
+            else // Si no se proporciona un id, devolvemos todos los pedidos
+            {
+                var orders = await _context.Orders
+                    .Include(order => order.OrderItems)
+                        .ThenInclude(orderItem => orderItem.Product)
+                        .ThenInclude(product => product.Category)
+                    .Select(order => new OrderDetailDTO(
+                        order.Id,
+                        order.DeliveryAddress,
+                        order.OrderItems
+                            .Select(pi => new OrderItemDTO(
+                                pi.Product.Id,
+                                pi.Product.Name,
+                                pi.Product.PurchasePrice,
+                                pi.Product.Category.Name,
+                                pi.Quantity
+                            ))
+                            .ToList(),
+                        order.CustomerUserName,
+                        order.CustomerNameSurname,
+                        order.OrderDate
+                    ))
+                    .ToListAsync();
+
+                if (!orders.Any())
+                {
+                    _logger.LogError("Error: No orders found");
+                    return NotFound();
+                }
+
+                return Ok(orders);
+            }
         }
+
+
+
+
+
 
 
         [HttpPost]
@@ -84,7 +118,7 @@ namespace AppForClothes.API.Controllers
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
-            // Validar productos primero
+            // Validar productos y verificar cantidades disponibles
             foreach (var item in orderForCreate.OrderItems)
             {
                 if (item.Quantity <= 0)
@@ -93,19 +127,25 @@ namespace AppForClothes.API.Controllers
                     continue;
                 }
 
-                var product = await _context.Products.FindAsync(item.ProductID);
+                // Incluir la categoría al buscar el producto
+                var product = await _context.Products
+                    .Include(p => p.Category)
+                    .FirstOrDefaultAsync(p => p.Id == item.ProductID);
+
                 if (product == null)
                 {
-                    ModelState.AddModelError("OrderItems", $"Error!  {item.Name} with ID {item.ProductID} does not exist in the database.");
+                    ModelState.AddModelError("OrderItems", $"Error! {item.Name} with ID {item.ProductID} does not exist in the database.");
+                    continue;
                 }
-                else if (product.Quantity < item.Quantity)
+
+                if (product.Quantity < item.Quantity)
                 {
                     ModelState.AddModelError("OrderItems", $"Error! Product {product.Name} only has {product.Quantity} units available, but {item.Quantity} were selected.");
                 }
             }
 
-            // Verificar usuario después
-            var user = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == orderForCreate.UserName);
+            // Verificar usuario
+            var user = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == orderForCreate.Email);
             if (user == null)
             {
                 ModelState.AddModelError("CustomerUserName", "Error! User does not exist.");
@@ -119,21 +159,26 @@ namespace AppForClothes.API.Controllers
 
             // Crear el pedido
             var order = new Order(
-                orderForCreate.UserName,
+                orderForCreate.Email,
                 orderForCreate.CustomerFullName,
                 user,
                 orderForCreate.DeliveryAddress,
                 DateTime.Now,
                 new List<OrderItem>()
-                 
             );
 
-            // Agregar los productos al pedido
+            // Agregar los productos al pedido y ajustar el stock
             foreach (var item in orderForCreate.OrderItems)
             {
-                var product = await _context.Products.FindAsync(item.ProductID);
-                product.Quantity -= item.Quantity;
-                order.OrderItems.Add(new OrderItem(product, item.Quantity, order));
+                var product = await _context.Products
+                    .Include(p => p.Category)
+                    .FirstOrDefaultAsync(p => p.Id == item.ProductID);
+
+                if (product != null && product.Quantity >= item.Quantity)
+                {
+                    product.Quantity -= item.Quantity;
+                    order.OrderItems.Add(new OrderItem(product, item.Quantity, order));
+                }
             }
 
             // Calcular el precio total del pedido
@@ -152,32 +197,37 @@ namespace AppForClothes.API.Controllers
                 return Conflict(new ValidationProblemDetails(ModelState));
             }
 
-            // Crear y retornar el DTO del pedido creado
-            var orderDetail = new OrderDetailDTO(
-                order.Id,
-                order.DeliveryAddress,
-                order.OrderItems.Select(oi => new OrderItemDTO(
-                    oi.Product.Id,
-                    oi.Product.Name,
-                    oi.Product.PurchasePrice,
-                    oi.Product.Category.Name,
-                    oi.Quantity
-                )).ToList(),
-                order.CustomerUserName,
-                order.CustomerNameSurname,
-                order.OrderDate
-            );
+            // Crear y devolver el DTO del pedido
+            try
+            {
+                var orderDetail = new OrderDetailDTO(
+                    order.Id,
+                    order.DeliveryAddress,
+                    order.OrderItems.Select(oi => new OrderItemDTO(
+                        oi.Product?.Id ?? 0, // Validar si el producto es null
+                        oi.Product?.Name ?? "Unknown", // Validar si el nombre es null
+                        oi.Product?.PurchasePrice ?? 0m, // Validar si el precio es null
+                        oi.Product?.Category?.Name ?? "No Category", // Validar si la categoría es null
+                        oi.Quantity
+                    )).ToList(),
+                    order.CustomerUserName,
+                    order.CustomerNameSurname,
+                    order.OrderDate
+                );
 
-            return CreatedAtAction("GetPurchase", new { id = order.Id }, orderDetail);
+                return CreatedAtAction("GetPurchase", new { id = order.Id }, orderDetail);
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(ex, "Null reference encountered while creating OrderDetailDTO");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while processing the request.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
         }
-
-
-
-
-
-
-
-
 
     }
 }

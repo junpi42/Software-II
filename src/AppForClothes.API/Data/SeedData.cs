@@ -20,13 +20,16 @@ namespace AppForClothes.API.Data
             SeedUsers(userManager, roleNames);
 
             var user = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "juanito@uclm.es");
+            
 
 
 
-            SeedMemberships(dbContext);
+            
 
 
             SeedTypesandProducts(dbContext);
+
+            SeedOrder(dbContext);
 
 
 
@@ -54,6 +57,7 @@ namespace AppForClothes.API.Data
             {
                 ApplicationUser user = new ApplicationUser
                 ("Juanito", "Perez", "juanito@uclm.es", 0.0f, "1");
+                
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -109,29 +113,7 @@ namespace AppForClothes.API.Data
             }
         }
 
-        public static void SeedMemberships(ApplicationDbContext dbContext)
-        {
-            if (!dbContext.Memberships.Any(m => m.MembershipName == "Silver"))
-            {
-                var silver = new Membership("Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
-                dbContext.Memberships.Add(silver);
-            }
-            dbContext.SaveChanges();
-
-            if (!dbContext.Memberships.Any(m => m.MembershipName == "Gold"))
-            {
-                var gold = new Membership("Gold", "Gold Membership", StatusTypes.Gold, 0.15m, DateTime.Now, DateTime.Now.AddDays(30), 2);
-                dbContext.Memberships.Add(gold);
-            }
-            dbContext.SaveChanges();
-
-            if (!dbContext.Memberships.Any(m => m.MembershipName == "Platinum"))
-            {
-                var platinum = new Membership("Platinum", "Platinum Membership", StatusTypes.Platinum, 0.35m, DateTime.Now, DateTime.Now.AddDays(30), 3);
-                dbContext.Memberships.Add(platinum);
-            }
-            dbContext.SaveChanges();
-        }
+      
 
 
 
@@ -169,13 +151,14 @@ namespace AppForClothes.API.Data
 
         }
 
-        public static void SeedOrder(ApplicationDbContext dbContext, ApplicationUser user)
+        public static void SeedOrder(ApplicationDbContext dbContext)
         {
             if (dbContext.Orders.FirstOrDefault(p => p.Id == 1) == null)
             {
+                var user5 = new ApplicationUser("Pedro", "Picazo", "pedropi","Villanueva 25");
                 var product = dbContext.Products.First();
-                var order = new Order("junpi42", "Juan Picazo", user, "Afueras MedioDia", DateTime.Today, new List<OrderItem>());
-                order.OrderItems.Add(new OrderItem(product, 10, order));
+                var order = new Order(0,user5.UserName,user5.Name+user5.Surname,user5,user5.Address, DateTime.Today, new List<OrderItem>(),AppForClothes.Shared.PaymentMethodTypes.PayPal);
+                order.OrderItems.Add(new OrderItem(product, 3, order));
                 dbContext.Orders.Add(order);
             }
             dbContext.SaveChanges();
