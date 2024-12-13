@@ -4,12 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using AppForClothes.Web.Components;
 using AppForClothes.Web.Components.Account;
 using AppForClothes.Web.Data;
+using AppForClothes.Web.API;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+//builder.Services.AddScoped<MembershipStateContainer>();
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
@@ -23,9 +25,44 @@ builder.Services.AddAuthentication(options =>
     })
     .AddIdentityCookies();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+string? connection2Database = Environment.GetEnvironmentVariable("DBConnection2Use");
+
+// If we are using the Production Environment, then the AZURE DB should be used,
+// otherwise the localdb or SQLite should be used
+//https://learn.microsoft.com/en-us/aspnet/core/fundamentals/environments?source=recommendations&view=aspnetcore-7.0
+switch (connection2Database)
+{
+
+    case "AzureSQL":
+        ////ALTERNATIVE WITHOUT USERSECRET: you must include:
+        ////Password:"ThePasswordYouHaveSetinAZURE";
+        ////in the environmentvariable AZURESQL
+        builder.Services.AddDbContext<ApplicationDbContext>(opt =>
+               opt.UseSqlServer(Environment.GetEnvironmentVariable("AzureSQL")));
+
+
+        //ALTERNATIVE WITH USERSECRET
+        //read the connectionstring to the AzureSQL db from launchsetting
+        //var conStrBuilder = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("AzureSQL"));
+        ////use the usersecret for not publishing the password using the CLI for storing the DbPasswod:
+        ////dotnet user-secrets init
+        ////dotnet user-secrets set "DbPassword" "ThePasswordYouHaveSetinAZURE"
+        ////use the secret:
+        //conStrBuilder.Password = builder.Configuration["DbPassword"];
+        //var dbConnection = new SqlConnection(conStrBuilder.ConnectionString);
+        //builder.Services.AddDbContext<ApplicationDbContext>(opt =>
+        //               opt.UseSqlServer(dbConnection));
+
+
+
+        break;
+    default:
+        //the localdb is used
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer(connectionString));
+        break;
+}
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
@@ -34,6 +71,11 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.Requ
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+
+//the environment variable is defined in Properties\launchsettings.json
+builder.Services.AddScoped<AppForClochesAPIclient>(sp =>
+        new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForMovies_API"), new HttpClient())
+    );
 
 var app = builder.Build();
 

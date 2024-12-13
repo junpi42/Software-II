@@ -1,0 +1,71 @@
+﻿@page "/memberships/listapplicationuserformembership"
+@using AppForClothes.Web.API
+@using AppForClothes.Shared
+
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+
+@attribute [Authorize]
+
+
+<h3>Component</h3>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-8">
+            <div class="row">
+                <div class="alert alert-danger" role="alert">
+                    @error
+                </div>
+                <div class="row">
+                    <div class="row">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text" id="basic-addon1">Title</span>
+                            <InputText class="form-control" @bind="applicationUserUsername" id="filterByUsername" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text" id="basic-addon1">Title</span>
+                            <InputText class="form-control" @bind="applicationUserTotalSpending" id="filterByTotalSpending" placeholder="Total Spending" aria-label="Total Spending" aria-describedby="basic-addon1" />
+                        </div>
+                        @* <button type="button" @onclick="@SearchApplicationUsers" class="btn btn-primary">Search application users</button> *@
+                        <button type="button"  class="btn btn-primary">Search application users</button>
+
+                    </div>
+                    <h3>Filter Customers</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ICollection<ApplicationUserForMembershipDTO> applicationUsers;
+    private string? applicationUserUsername;
+    private decimal applicationUserTotalSpending;
+    //private bool HideErrorMessage {get{return=applicationUsers!=null }}
+
+    private string error = "";
+
+
+    //private void SearchApplicationUsers()
+    // try{
+    //     //applicationUsers = await _applicationUserService.GetApplicationUsersForMembershipAsync(applicationUserUsername, applicationUserTotalSpending);
+    // }
+    // catch (ApiException ex)
+    //     {
+    //     error = "Error: We could not connect the system, please, try it later on!";
+    //     logger.LogError($"{DateTime.Now} Error: errror connect to the API");
+    //     }
+    //StateHasChanged();
+    //}
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+    }
+
+
+
+}
