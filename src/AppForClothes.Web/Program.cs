@@ -5,13 +5,14 @@ using AppForClothes.Web.Components;
 using AppForClothes.Web.Components.Account;
 using AppForClothes.Web.Data;
 using AppForClothes.Web.API;
+using AppForClothes.Web.Components.Pages.Memberships;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-//builder.Services.AddScoped<MembershipStateContainer>();
+
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
@@ -76,6 +77,8 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 builder.Services.AddScoped<AppForClochesAPIclient>(sp =>
         new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForMovies_API"), new HttpClient())
     );
+
+builder.Services.AddSingleton<MembershippStateContainer>();
 
 var app = builder.Build();
 
