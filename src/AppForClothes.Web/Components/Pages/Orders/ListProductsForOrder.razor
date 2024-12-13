@@ -1,0 +1,126 @@
+﻿@page "/products/selectproductsfororder"
+@using AppForClothes.Web.API
+@using AppForClothes.Shared.ProductDTOs
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForOrder> logger
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<h1>Select Products for Order</h1>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-8">
+            <!-- Error Message -->
+            <div class="row">
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger" role="alert" hidden="@hideErrorMessage">
+                        @error
+                    </div>
+                }
+            </div>
+
+            <!-- Filter Section -->
+            <div class="row">
+                <h3>Filter Products</h3>
+                <div class="row">
+                    <!-- Filter by Genre -->
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="basic-addon1">Genre</span>
+                        <InputText class="form-control" @bind-Value="@productGenre" id="filterbyGenre" placeholder="Genre" aria-label="Genre" aria-describedby="basic-addon1" />
+                    </div>
+
+                    <!-- Filter by Product Type -->
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="basic-addon1">Product Type</span>
+                        <InputText class="form-control" @bind-Value="@productType" id="filterbyProductType" placeholder="Product Type" aria-label="Product Type" aria-describedby="basic-addon1" />
+                    </div>
+
+                    <button type="button" @onclick="@SearchProducts" class="btn btn-primary" id="searchButton">Search products</button>
+                </div>
+            </div>
+
+            <!-- Products Available for Order -->
+            <div class="row">
+                <h3>Products Available For Order</h3>
+                @if (products == null || products.Count == 0)
+                {
+                    <p>No products available. Please try applying filters.</p>
+                }
+                else
+                {
+                    <table class="table" id="TableProducts">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Genre</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Select</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in products)
+                            {
+                                <tr>
+                                    <td>@product.Name</td>
+                                    <td>@product.CategoryName</td>
+                                    <td>@product.Gender</td>
+                                    <td>@product.PriceForPurchase</td>
+                                    <td>@product.QuantityForPurchase</td>
+                                    <td><button type="button" id="buttonAddProduct_@product.Id" class="btn btn-outline-primary">Select Product for Order</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ICollection<ProductForPurchaseDTO> products;
+    private string? productGenre;
+    private string? productType;
+    private string error = "";
+
+    private bool hideErrorMessage => !string.IsNullOrEmpty(error) && products?.Count > 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInitialProducts();
+    }
+
+    private async Task LoadInitialProducts()
+    {
+        try
+        {
+            products = await apiclient.GetProductsForPurchaseAsync(null, null);
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to load products, please try again later.";
+            logger.LogError($"{DateTime.Now} Error loading products: {ex.Message}");
+            products = new List<ProductForPurchaseDTO>();
+        }
+    }
+
+    public async Task SearchProducts()
+    {
+        try
+        {
+            products = await apiclient.GetProductsForPurchaseAsync(productGenre, productType);
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to search products, please try again later.";
+            logger.LogError($"{DateTime.Now} Error searching products: {ex.Message}");
+            products = new List<ProductForPurchaseDTO>();
+        }
+        StateHasChanged();
+    }
+}

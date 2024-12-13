@@ -4,9 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using AppForClothes.Web.Components;
 using AppForClothes.Web.Components.Account;
 using AppForClothes.Web.Data;
+using Microsoft.Data.Sqlite;
 using AppForClothes.Web.API;
+using AppForClothes.Web.Components.Pages;
+
 
 var builder = WebApplication.CreateBuilder(args);
+
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -74,7 +78,7 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 
 //the environment variable is defined in Properties\launchsettings.json
 builder.Services.AddScoped<AppForClochesAPIclient>(sp =>
-        new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForMovies_API"), new HttpClient())
+        new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForClothes_API"), new HttpClient())
     );
 
 var app = builder.Build();
