@@ -3,7 +3,7 @@ using AppForClothes.API.Controllers;
 using AppForClothes.API.Models;
 using AppForClothes.Shared.OrderDTOs;
 using AppForClothes.Shared.ProductDTOs;
-using AppForClothes.API.Data;
+using AppForClothes.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -114,7 +114,7 @@ namespace AppForClothes.UT.OrderController_test
             {
                 // Cada caso incluye el objeto de entrada y el error esperado
                 new object[] { purchaseNoOrderItem, "Error! You must include at least one product in the order." },
-                new object[] { purchaseProductNoExist, $"Error!  {purchaseProductNoExist.OrderItems[0].Name} with ID {purchaseProductNoExist.OrderItems[0].ProductID} does not exist in the database." },
+                new object[] { purchaseProductNoExist, $"Error! {purchaseProductNoExist.OrderItems[0].Name} with ID {purchaseProductNoExist.OrderItems[0].ProductID} does not exist in the database." },
                 new object[] { purchaseQuantityTooHigh, $"Error! Product T-Shirt only has 10 units available, but {purchaseQuantityTooHigh.OrderItems[0].Quantity} were selected." },
                 new object[] { purchaseUserDoesNotExist, "Error! User does not exist." }, // Ajustado a la lógica actual
                 new object[] { purchaseQuantityZero, "Error! Product T-Shirt must have a quantity greater than 0." },
@@ -243,7 +243,7 @@ namespace AppForClothes.UT.OrderController_test
             }
 
             // Verifica los errores específicos en el ModelState
-            Assert.Contains("Error!  Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
             Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
         }
 
@@ -310,7 +310,7 @@ namespace AppForClothes.UT.OrderController_test
             }
 
             // Verifica que existan múltiples errores en el ModelState
-            Assert.Contains("Error!  Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
             Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
             Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
         }

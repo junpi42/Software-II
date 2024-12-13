@@ -10,7 +10,12 @@
             Name = name;
             Products = products ?? new List<Product>();
         }
-
+        public TypeofClothes( string name)
+        {
+            
+            Name = name;
+            
+        }
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Type name is required.")]

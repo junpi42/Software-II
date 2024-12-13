@@ -15,17 +15,20 @@ namespace AppForClothes.Shared.OrderDTOs
             OrderItems = new List<OrderItemDTO>();
         }
 
+      
+
         // Constructor con inicialización completa
-        public OrderForCreateDTO(string deliveryAddress, IList<OrderItemDTO> orderItems, string userName, string customerFullName)
+        public OrderForCreateDTO(string deliveryAddress, IList<OrderItemDTO> orderItems, string email, string customerFullName)
         {
             DeliveryAddress = deliveryAddress ?? throw new ArgumentNullException(nameof(deliveryAddress));
             OrderItems = orderItems ?? throw new ArgumentNullException(nameof(orderItems));
-            UserName = userName ?? throw new ArgumentNullException(nameof(userName));
+            Email = email ?? throw new ArgumentNullException(nameof(email));
+            UserName = customerFullName ?? throw new ArgumentNullException(nameof(email));
             CustomerFullName = customerFullName ?? throw new ArgumentNullException(nameof(customerFullName));
-            
         }
 
-        
+
+
 
         // Dirección de entrega
         [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your address for delivery.")]
@@ -33,11 +36,14 @@ namespace AppForClothes.Shared.OrderDTOs
         [Display(Name = "Delivery Address")]
         public string DeliveryAddress { get; set; }
 
-        // Lista de ítems del pedido
+
+
+        [Required(ErrorMessage = "Please add at least one item to the order.")]
+        [MinLength(1, ErrorMessage = "Order must have at least one item.")]
         public IList<OrderItemDTO> OrderItems { get; set; }
 
         // Precio total calculado
-        
+
         [Display(Name = "Total Price")]
         public decimal TotalPrice
         {
@@ -47,17 +53,17 @@ namespace AppForClothes.Shared.OrderDTOs
             }
         }
 
-        // Nombre de usuario
+        //Email
         [Required]
         [EmailAddress]
-        public string UserName { get; set; }
+        public string Email { get; set; }
 
         // Nombre completo del cliente
-        [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your Name and Surname.")]
-        [StringLength(50, MinimumLength = 10, ErrorMessage = "Name and Surname must have at least 10 characters.")]
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Please, set your UserName.")]
+        [StringLength(50, MinimumLength = 5, ErrorMessage = "Name and Surname must have at least 10 characters.")]
         public string CustomerFullName { get; set; }
         
-        
+        public string UserName { get; set; }
 
 
 
@@ -68,7 +74,7 @@ namespace AppForClothes.Shared.OrderDTOs
                    DeliveryAddress == dto.DeliveryAddress &&
                    OrderItems.SequenceEqual(dto.OrderItems) &&
                    TotalPrice == dto.TotalPrice &&
-                   UserName == dto.UserName &&
+                   Email == dto.Email &&
                    CustomerFullName == dto.CustomerFullName;
                    
         }

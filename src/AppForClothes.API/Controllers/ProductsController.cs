@@ -31,7 +31,7 @@ namespace AppForClothes.API.Controllers
 
             .Include(m => m.OrderItems).ThenInclude(pi => pi.Order)
             .Where(product => product.Quantity > 0
-                && (genre == null || product.Gender.Contains(genre))
+                && (genre == null || product.Gender.Equals(genre))
                 && (productType == null || product.Category.Name.Equals(productType)))
             .OrderBy(m => m.Name)
 

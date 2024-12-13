@@ -14,20 +14,39 @@ namespace AppForClothes.API.Models
 
         public MembershipCustomer MembershipCustomer { get; set; }
         //public MembershipCustomer Membership { get; set; }
-
-        public ApplicationUser(string id, string name, string surname, string userName) 
+       
+        
+        public ApplicationUser()
         {
-            Id = id;
-            Name = name;
-            Surname = surname;
-            Email = userName;
         }
-        public ApplicationUser(string id, string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
+
+        public ApplicationUser(string name, string surname, string userName,string address) 
         {
-            Id = id;
+            
             Name = name;
             Surname = surname;
             Address = address;
+            UserName = userName;
+            
+        }
+        public ApplicationUser(string name, string surname, string userName, string address,string email)
+        {
+
+           Email = email;
+
+        }
+
+        public ApplicationUser(string name, string surname,string address, string userName, float totalSpending):this(name,surname,userName,address)
+        {
+            
+            Email = userName;
+            TotalSpending = totalSpending;
+
+        }
+        public ApplicationUser(string id, string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
+            : this(name,surname,userName,address)
+        {
+            Id = id; 
             Email = userName;
             PasswordHash = password;
             TotalSpending = totalSpending;
@@ -35,29 +54,29 @@ namespace AppForClothes.API.Models
         }
 
         public ApplicationUser(string name, string surname, string address, string userName, string password, float totalSpending, MembershipCustomer membershipCustomer)
+            : this(name, surname, address,userName, totalSpending)
         {
-            Name = name;
-            Surname = surname;
-            Address = address;
-            Email = userName;
+
+            
+       
             PasswordHash = password;
-            TotalSpending = totalSpending;
+      
             MembershipCustomer = membershipCustomer;
         }
 
+       
+        //Solo lo usa ella para crear usuarios nuevos en SeedData.        Deberiamos cambiarlos y eliminar este constructor
         public ApplicationUser(string name, string surname, string userName, float totalSpending, string id)
+            
         {
             Name = name;
             Surname = surname;
-            Email = userName;
-            TotalSpending = totalSpending;
+            UserName = userName;
+            TotalSpending=totalSpending;
             Id = id;
         }
 
-        public ApplicationUser()
-        {
-        }
-
+       
         
 
         public override bool Equals(object? obj)

@@ -11,7 +11,7 @@ namespace AppForClothes.API.Models
     {
         public Product() { }
 
-        public Product(int id, string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
+        public Product(int id, string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems)
         {
             Id = id;
             Name = name;
@@ -26,7 +26,7 @@ namespace AppForClothes.API.Models
             OrderItems = orderItems;
         }
 
-        public Product(string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, ICollection<PromotedProduct> promotedProducts, ICollection<ProductSupplied> productsSupplied, ICollection<OrderItem> orderItems)
+        public Product(string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems)
         {
             Name = name;
             Gender = gender;
@@ -68,9 +68,9 @@ namespace AppForClothes.API.Models
         [Precision(18, 2)]
         public decimal SellPrice { get; set; }
 
-        public ICollection<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
-        public ICollection<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
-        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+        public IList<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
+        public IList<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
+        public IList<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
         public override bool Equals(object? obj)
         {

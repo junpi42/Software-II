@@ -1,10 +1,12 @@
 ﻿using AppForClothes.API.Controllers;
 using AppForClothes.API.Models;
+using AppForClothes.API.Data;
 using AppForClothes.Shared.OrderDTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
+
 
 namespace AppForClothes.UT.OrderController_test
 {
@@ -36,7 +38,7 @@ namespace AppForClothes.UT.OrderController_test
 
             // Crear usuario y pedido
             var user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
-            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.CreditCard);
+            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.CreditCard);
             var orderItem = new OrderItem(products.Last(), 10, order);
             order.OrderItems.Add(orderItem);
 
@@ -75,13 +77,32 @@ namespace AppForClothes.UT.OrderController_test
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
+        public async Task GetPurchase_NoIdProvided_ReturnsAllOrders_Test()
+        {
+            // Arrange
+            var controller = CreateController();
+
+            // Act
+            var result = await controller.GetPurchase(null);
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var orders = Assert.IsAssignableFrom<IEnumerable<OrderDetailDTO>>(okResult.Value);
+
+            // Puedes añadir más asertos, por ejemplo validar que se devuelven pedidos
+            Assert.NotEmpty(orders);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
         public async Task GetPurchase_OrderWithoutOrderItems_ReturnsValidDTO()
         {
             // Arrange
             var controller = CreateController();
 
             // Crear un pedido vacío (sin OrderItems)
-            var emptyOrder = new Order("EmptyUser", "Empty Name", null, "Empty Address", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.Cash);
+            var emptyOrder = new Order("EmptyUser", "Empty Name", null, "Empty Address", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.Cash);
             _context.Add(emptyOrder);
             _context.SaveChanges();
 
@@ -105,7 +126,7 @@ namespace AppForClothes.UT.OrderController_test
             var controller = CreateController();
 
             // Crear un pedido con múltiples OrderItems
-            var order = new Order("MultiUser", "Multi Name", null, "Multi Address", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.Cash);
+            var order = new Order("MultiUser", "Multi Name", null, "Multi Address", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.Cash);
             var orderItem1 = new OrderItem(_context.Products.First(), 2, order);
             var orderItem2 = new OrderItem(_context.Products.Skip(1).First(), 3, order);
             order.OrderItems.Add(orderItem1);
@@ -124,6 +145,8 @@ namespace AppForClothes.UT.OrderController_test
             // Verifica que la lista de OrderItems tenga dos elementos
             Assert.Equal(2, purchaseDTO.OrderItems.Count);
         }
+
+       
 
         // Método auxiliar para crear el controlador
         private OrdersController CreateController()
