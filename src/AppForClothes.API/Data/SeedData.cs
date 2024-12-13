@@ -112,8 +112,94 @@ namespace AppForClothes.API.Data
                 }
             }
         }
+        public static void SeedMemberships(ApplicationDbContext dbContext)
+        {
+            if (!dbContext.Memberships.Any(m => m.MembershipName == "Silver"))
+            {
+                var silver = new Membership("Silver", "Silver Membership", StatusTypes.Silver, 0.05m, DateTime.Now, DateTime.Now.AddDays(30), 1);
+                dbContext.Memberships.Add(silver);
+            }
+            dbContext.SaveChanges();
 
-      
+            if (!dbContext.Memberships.Any(m => m.MembershipName == "Gold"))
+            {
+                var gold = new Membership("Gold", "Gold Membership", StatusTypes.Gold, 0.15m, DateTime.Now, DateTime.Now.AddDays(30), 2);
+                dbContext.Memberships.Add(gold);
+            }
+            dbContext.SaveChanges();
+
+            if (!dbContext.Memberships.Any(m => m.MembershipName == "Platinum"))
+            {
+                var platinum = new Membership("Platinum", "Platinum Membership", StatusTypes.Platinum, 0.35m, DateTime.Now, DateTime.Now.AddDays(30), 3);
+                dbContext.Memberships.Add(platinum);
+            }
+            dbContext.SaveChanges();
+        }
+
+        public static void SeedPromotions(ApplicationDbContext dbContext, ApplicationUser user)
+        {
+            if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
+            {
+                var summerOffers = new Promotion("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
+                dbContext.Promotions.Add(summerOffers);
+            }
+            dbContext.SaveChanges();
+
+            if (!dbContext.Promotions.Any(p => p.Name == "Black Friday"))
+            {
+                var blackFriday = new Promotion(
+                   name: "Black Friday",
+                    discountPercentage: 0.30m,
+                    startDate: new DateTime(DateTime.Now.Year, 11, 25),
+                    endDate: new DateTime(DateTime.Now.Year, 11, 27)
+                  );
+                dbContext.Promotions.Add(blackFriday);
+            }
+            dbContext.SaveChanges();
+        }
+
+        public static void SeedMembershipCustomers(ApplicationDbContext dbContext, ApplicationUser user)
+        {
+            var userJuanito = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.Email == "juanito@uclm.es");
+            var userMaria = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.Email == "maria@uclm.es");
+
+            var silverMembership = dbContext.Memberships.FirstOrDefault(m => m.MembershipName == "Silver");
+            var goldMembership = dbContext.Memberships.FirstOrDefault(m => m.MembershipName == "Gold");
+
+            if (userJuanito != null && silverMembership != null)
+            {
+                if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userJuanito.Id && mc.MembershipCustomerId == silverMembership.MembershipId))
+                {
+
+                    if (userMaria != null && goldMembership != null)
+                    {
+                        if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
+                        {
+                            var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, 0.0f, "Welcome to the Gold membership!");
+                            dbContext.MembershipCustomers.Add(membershipCustomer);
+                        }
+
+                    }
+                    dbContext.SaveChanges();
+
+
+                }
+            }
+            dbContext.SaveChanges();
+
+            if (userMaria != null && goldMembership != null)
+            {
+                if (!dbContext.MembershipCustomers.Any(mc => mc.ApplicationUserId == userMaria.Id && mc.MembershipCustomerId == goldMembership.MembershipId))
+                {
+                    var membershipCustomer = new MembershipCustomer(goldMembership.MembershipId, userMaria.Id, 0.0f, "Welcome to the Gold membership!");
+                    dbContext.MembershipCustomers.Add(membershipCustomer);
+                }
+            }
+            dbContext.SaveChanges();
+
+        }
+
+
 
 
 

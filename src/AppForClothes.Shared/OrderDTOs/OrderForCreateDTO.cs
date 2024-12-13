@@ -15,12 +15,15 @@ namespace AppForClothes.Shared.OrderDTOs
             OrderItems = new List<OrderItemDTO>();
         }
 
+      
+
         // Constructor con inicialización completa
         public OrderForCreateDTO(string deliveryAddress, IList<OrderItemDTO> orderItems, string email, string customerFullName)
         {
             DeliveryAddress = deliveryAddress ?? throw new ArgumentNullException(nameof(deliveryAddress));
             OrderItems = orderItems ?? throw new ArgumentNullException(nameof(orderItems));
             Email = email ?? throw new ArgumentNullException(nameof(email));
+            UserName = customerFullName ?? throw new ArgumentNullException(nameof(email));
             CustomerFullName = customerFullName ?? throw new ArgumentNullException(nameof(customerFullName));
         }
 
@@ -50,7 +53,7 @@ namespace AppForClothes.Shared.OrderDTOs
             }
         }
 
-        // Nombre de usuario
+        //Email
         [Required]
         [EmailAddress]
         public string Email { get; set; }
@@ -60,7 +63,7 @@ namespace AppForClothes.Shared.OrderDTOs
         [StringLength(50, MinimumLength = 5, ErrorMessage = "Name and Surname must have at least 10 characters.")]
         public string CustomerFullName { get; set; }
         
-        
+        public string UserName { get; set; }
 
 
 

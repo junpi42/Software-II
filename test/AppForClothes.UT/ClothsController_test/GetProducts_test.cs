@@ -32,7 +32,7 @@ namespace AppForClothes.UT.ClothsController_test
             ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
 
-            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.CreditCard);
+            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.CreditCard);
 
             var orderItem = new OrderItem(products[products.Count - 1], 10, order);
             order.OrderItems.Add(orderItem);
