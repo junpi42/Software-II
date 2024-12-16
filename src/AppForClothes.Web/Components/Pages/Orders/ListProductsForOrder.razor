@@ -1,16 +1,20 @@
 ﻿@page "/products/selectproductsfororder"
 @using AppForClothes.Web.API
 @using AppForClothes.Shared.ProductDTOs
+@using AppForClothes.Shared.OrderDTOs
 @using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
 @rendermode InteractiveServer
 @inject AppForClochesAPIclient apiclient
 @inject ILogger<ListProductsForOrder> logger
+@inject OrderState orderState
 @attribute [Authorize]
 @attribute [StreamRendering]
 
 <h1>Select Products for Order</h1>
 <div class="container-fluid">
     <div class="row">
+
         <div class="col-8">
             <!-- Error Message -->
             <div class="row">
@@ -71,7 +75,7 @@
                                     <td>@product.Gender</td>
                                     <td>@product.PriceForPurchase</td>
                                     <td>@product.QuantityForPurchase</td>
-                                    <td><button type="button" id="buttonAddProduct_@product.Id" class="btn btn-outline-primary">Select Product for Order</button></td>
+                                    <td><button type="button" class="btn btn-outline-primary" @onclick="() => AddProduct(product)">Select</button></td>
                                 </tr>
                             }
                         </tbody>
@@ -79,10 +83,73 @@
                 }
             </div>
         </div>
+
+        <!-- Order Cart Section -->
+        <div class="col-4">
+            <button class="btn btn-secondary" @onclick="ToggleOrderCart">
+                @if (hiddenOrderCart)
+                {
+                    <span>Show Order Cart</span>
+                }
+                else
+                {
+                    <span>Hide Order Cart</span>
+                }
+            </button>
+
+            <div class="row mt-3" hidden="@hiddenOrderCart">
+                <h3>Your Order Cart</h3>
+                @if (!order.OrderItems.Any())
+                {
+                    <p>No items in the cart.</p>
+                }
+                else
+                {
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@item.Type</td>
+                                    <td>@item.PriceForPurchase</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.TotalPrice</td>
+
+                                    <td><button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)">Remove</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <h4>Total: @order.TotalPrice</h4>
+                    <button class="btn btn-primary" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">Proceed to Checkout</button>
+
+
+                }
+            </div>
+        </div>
     </div>
 </div>
 
 @code {
+
+    private bool hiddenOrderCart = true;
+
+    private void ToggleOrderCart()
+    {
+        hiddenOrderCart = !hiddenOrderCart;
+    }
+
     private ICollection<ProductForPurchaseDTO> products;
     private string? productGenre;
     private string? productType;
@@ -123,4 +190,26 @@
         }
         StateHasChanged();
     }
+
+    private OrderForCreateDTO order => orderState.Order;
+
+    private void AddProduct(ProductForPurchaseDTO product)
+    {
+        orderState.AddItemToOrder(product);
+        Console.WriteLine($"Added Product: {product.Name}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
+    }
+
+
+    private void RemoveItemFromOrder(OrderItemDTO item)
+    {
+        orderState.RemoveItemFromOrder(item);
+    }
+
+    private void GoToCreateOrderPage()
+{
+    Navigation.NavigateTo("/orders/checkout");
 }
+
+
+}
+

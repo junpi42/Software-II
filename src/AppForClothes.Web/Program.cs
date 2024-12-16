@@ -6,10 +6,12 @@ using AppForClothes.Web.Components.Account;
 using AppForClothes.Web.Data;
 using Microsoft.Data.Sqlite;
 using AppForClothes.Web.API;
-using AppForClothes.Web.Components.Pages;
+using AppForClothes.Web.Components.Pages.Orders;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddScoped<OrderState>();
 
 
 // Add services to the container.

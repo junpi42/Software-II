@@ -1,4 +1,5 @@
 ﻿using AppForClothes.Shared.OrderDTOs;
+using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -10,9 +11,11 @@ namespace AppForClothes.Shared.OrderDTOs
     public class OrderForCreateDTO
     {
         // Constructor vacío
-        public OrderForCreateDTO()
+        public OrderForCreateDTO() { }
+
+        public OrderForCreateDTO(IList<OrderItemDTO> orderItems)
         {
-            OrderItems = new List<OrderItemDTO>();
+            OrderItems = orderItems;
         }
 
       
@@ -27,6 +30,10 @@ namespace AppForClothes.Shared.OrderDTOs
             CustomerFullName = customerFullName ?? throw new ArgumentNullException(nameof(customerFullName));
         }
 
+        public OrderForCreateDTO(string deliveryAddress, IList<OrderItemDTO> orderItems, string email, string customerFullName, PaymentMethodTypes payment): this(deliveryAddress, orderItems, email, customerFullName)
+        {
+            PaymentMethod = payment;
+        }
 
 
 
@@ -36,6 +43,8 @@ namespace AppForClothes.Shared.OrderDTOs
         [Display(Name = "Delivery Address")]
         public string DeliveryAddress { get; set; }
 
+
+        public PaymentMethodTypes PaymentMethod { get; set; }
 
 
         [Required(ErrorMessage = "Please add at least one item to the order.")]

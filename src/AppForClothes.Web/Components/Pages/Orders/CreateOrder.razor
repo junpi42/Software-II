@@ -1,0 +1,62 @@
+﻿@page "/orders/createorder"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<h3>Create Order</h3>
+<EditForm Model="@orderFormModel" OnValidSubmit="HandleFormSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="row g-2">
+        <!-- Nombre -->
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="orderFormModel.FirstName" class="form-control" id="FirstName" />
+                <label for="FirstName">First Name</label>
+            </div>
+        </div>
+
+        <!-- Apellidos -->
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="orderFormModel.LastName" class="form-control" id="LastName" />
+                <label for="LastName">Last Name</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección -->
+    <div class="form-floating mb-3">
+        <InputText @bind-Value="orderFormModel.Address" class="form-control" id="Address" />
+        <label for="Address">Delivery Address</label>
+    </div>
+
+    <!-- Botón de Envío -->
+    <button class="btn btn-primary" type="submit">Submit</button>
+</EditForm>
+
+<h4>Summary</h4>
+<p><b>First Name:</b> @orderFormModel.FirstName</p>
+<p><b>Last Name:</b> @orderFormModel.LastName</p>
+<p><b>Address:</b> @orderFormModel.Address</p>
+
+@code {
+    // Modelo para el formulario
+    private OrderFormModel orderFormModel = new OrderFormModel();
+
+    private void HandleFormSubmit()
+    {
+        // Procesar los datos del formulario
+        Console.WriteLine($"Name: {orderFormModel.FirstName} {orderFormModel.LastName}");
+        Console.WriteLine($"Address: {orderFormModel.Address}");
+    }
+
+    // Clase modelo para el formulario
+    public class OrderFormModel
+    {
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+    }
+}
+

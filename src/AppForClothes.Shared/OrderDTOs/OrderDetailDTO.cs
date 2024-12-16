@@ -7,8 +7,7 @@ namespace AppForClothes.Shared.OrderDTOs
 {
     public class OrderDetailDTO : OrderForCreateDTO
     {
-        public OrderDetailDTO() { }
-
+        
         public OrderDetailDTO(int id, string deliveryAddress, IList<OrderItemDTO> orderItems, string userName, string customerFullName, DateTime orderDate)
             : base(deliveryAddress, orderItems, userName, customerFullName)
         {
