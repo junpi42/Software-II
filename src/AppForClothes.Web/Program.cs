@@ -7,11 +7,15 @@ using AppForClothes.Web.Data;
 using Microsoft.Data.Sqlite;
 using AppForClothes.Web.API;
 using AppForClothes.Web.Components.Pages.Orders;
+using Microsoft.AspNetCore.Diagnostics;
+
+
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddScoped<OrderState>();
+
+builder.Services.AddSingleton<OrderState>();
 
 
 // Add services to the container.
@@ -107,5 +111,24 @@ app.MapRazorComponents<App>()
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "text/plain";
+
+        var exceptionHandlerPathFeature = context.Features.Get<IExceptionHandlerPathFeature>();
+        if (exceptionHandlerPathFeature?.Error != null)
+        {
+            var ex = exceptionHandlerPathFeature.Error;
+            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"StackTrace: {ex.StackTrace}");
+            await context.Response.WriteAsync("An unhandled error occurred on the server.");
+        }
+    });
+});
+
 
 app.Run();

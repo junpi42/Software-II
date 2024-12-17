@@ -1,77 +1,90 @@
 ﻿using AppForClothes.Shared.OrderDTOs;
 using AppForClothes.Shared.ProductDTOs;
 
-namespace AppForClothes.Web.Components.Pages.Orders
+public class OrderState
 {
-    public class OrderState
+    public OrderForCreateDTO Order { get; private set; } = new OrderForCreateDTO()
     {
-        // Estado de la orden actual
-        public OrderForCreateDTO Order { get; private set; } = new OrderForCreateDTO()
+        OrderItems = new List<OrderItemDTO>()
+    };
+    private void NotifyStateChanged()
+    {
+        try
         {
-            OrderItems = new List<OrderItemDTO>()
-        };
+            OnChange?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al notificar el cambio de estado: {ex.Message}");
+        }
+    }
 
+    public event Action? OnChange;
+
+    
+
+    public decimal ComputeTotalPrice()
+    {
+        return Order.TotalPrice; 
+    }
+
+    private void RecalculateTotalPrice()
+    {
+        decimal total = Order.OrderItems.Sum(item => item.PriceForPurchase * item.Quantity);
+        Order.TotalPrice = total;
+    }
+
+
+    public void AddItemToOrder(ProductForPurchaseDTO product)
+    {
+        var existingItem = Order.OrderItems.FirstOrDefault(oi => oi.ProductID == product.Id);
+
+        if (existingItem != null)
+        {
+            existingItem.Quantity=1;
+        }
+        else
+        {
+            Order.OrderItems.Add(new OrderItemDTO(
+                productID: product.Id,
+                name: product.Name,
+                priceForPurchase: product.PriceForPurchase,
+                type: product.CategoryName,
+                quantity: 1
+            ));
+        }
+
+        RecalculateTotalPrice();
+        NotifyStateChanged();
+    }
+    public void UpdateQuantity(OrderItemDTO product)
+    {
         
-        public event Action? OnChange;
 
-        // Método para calcular el precio total
-        public decimal ComputeTotalPrice()
+        if (product != null)
         {
-            return Order.TotalPrice;
+            product.Quantity++;
         }
 
+        RecalculateTotalPrice();
+        NotifyStateChanged();
+    }
 
-        private void NotifyStateChanged() => OnChange?.Invoke();
 
-        // Añadir un producto al pedido
-        public void AddItemToOrder(ProductForPurchaseDTO product)
+    public void RemoveItemFromOrder(OrderItemDTO item)
+    {
+        if (item != null)
         {
-            // Verificar si el producto ya esta
-            if (!Order.OrderItems.Any(oi => oi.ProductID == product.Id))
-            {
-                // Agregar un nuevo OrderItemDTO
-                Order.OrderItems.Add(new OrderItemDTO(
-                    productID: product.Id,
-                    name: product.Name,
-                    priceForPurchase: product.PriceForPurchase,
-                    type: product.CategoryName,
-                    quantity: 1 
-                ));
-
-                ComputeTotalPrice();
-            }
+            Order.OrderItems.Remove(item);
+            RecalculateTotalPrice();
+            NotifyStateChanged();
         }
+    }
 
-        // Método para eliminar un producto del pedido
-        public void RemoveItemFromOrder(OrderItemDTO item)
-        {
-            
-            if (item != null)
-            {
-                Order.OrderItems.Remove(item);
-                ComputeTotalPrice();
-                
-            }
-        }
-
-
-        
-
-        public void ClearOrderCart()
-        {
-            Order.OrderItems.Clear();
-            ComputeTotalPrice() ;
-            
-        }
-
-        public void OrderProcessed()
-        {
-            //we have finished the rental process so we create a new object without data
-            Order = new OrderForCreateDTO()
-            {
-                OrderItems = new List<OrderItemDTO>()
-            };
-        }
-
+    public void ClearOrderCart()
+    {
+        Order.OrderItems.Clear();
+        RecalculateTotalPrice();
+        NotifyStateChanged();
     }
 }

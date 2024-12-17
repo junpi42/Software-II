@@ -24,7 +24,13 @@ namespace AppForClothes.Shared.ProductDTOs
 
 
         }
-        
+        public ProductForPurchaseDTO(int id, string name, string categoryName, string gender, decimal priceForPurchase, int quantityForPurchase,string Size): this(id,name,categoryName,gender,priceForPurchase,quantityForPurchase) 
+        {
+            
+
+
+
+        }
 
         // Propiedades del DTO
 
@@ -50,7 +56,8 @@ namespace AppForClothes.Shared.ProductDTOs
         public int QuantityForPurchase { get; set; }
 
 
-
+        
+        public string Size { get; set; }
 
 
         // Sobrescribir Equals para comparar objetos (opcional)

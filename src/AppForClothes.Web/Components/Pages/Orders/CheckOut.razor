@@ -1,66 +1,103 @@
-﻿@page "/orders/checkout"
+﻿@page "/cart-summary"
+@using AppForClothes.Web.API
+@using AppForClothes.Shared.ProductDTOs
 @using AppForClothes.Shared.OrderDTOs
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForOrder> logger
 @inject OrderState orderState
+@attribute [Authorize]
+@attribute [StreamRendering]
 
-<h1>Checkout</h1>
+<h1>Your Order Cart</h1>
+<div class="container-fluid">
+    <div class="row">
 
-@if (!orderState.Order.OrderItems.Any())
-{
-    <p>No items in the cart. <a href="/products/selectproductsfororder">Go back to add products.</a></p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Total</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in orderState.Order.OrderItems)
+        <!-- Order Cart Section -->
+        <div class="col-12">
+            @if (!order.OrderItems.Any())
             {
-                <tr>
-                    <td>@item.Name</td>
-                    <td>@item.Type</td>
-                    <td>@item.PriceForPurchase</td>
-                    <td>
-                        <input type="number" class="form-control" value="@item.Quantity" @onchange="(e) => UpdateQuantity(item, e)" />
-                    </td>
-                    <td>@(item.PriceForPurchase * item.Quantity)</td>
-                    <td>
-                        <button class="btn btn-danger" @onclick="() => RemoveItem(item)">Remove</button>
-                    </td>
-                </tr>
+                <p>No items in the cart.</p>
             }
-        </tbody>
-    </table>
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Type</td>
+                                <td>@item.PriceForPurchase</td>
+                                <td>
+                                    <input type="number" min="1" style="width:60px;"
+                                    @bind="item.Quantity" />
 
-    <h4>Total: @orderState.Order.TotalPrice</h4>
-    <button class="btn btn-success" @onclick="PlaceOrder">Place Order</button>
-}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-outline-primary"
+                                    @onclick="() => UpdateQuantity(item)">
+                                        Select
+                                    </button>
+                                </td>
+
+                                <td>@item.TotalPrice</td>
+
+                                <td><button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)">Remove</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <h4>Total: @order.TotalPrice</h4>
+                <button class="btn btn-primary" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">Proceed to Checkout</button>
+            }
+        </div>
+    </div>
+</div>
 
 @code {
-    private void UpdateQuantity(OrderItemDTO item, ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value.ToString(), out int quantity) && quantity > 0)
-        {
-            item.Quantity = quantity;
-        }
-    }
+    private OrderForCreateDTO order => orderState.Order;
 
-    private void RemoveItem(OrderItemDTO item)
+    private void RemoveItemFromOrder(OrderItemDTO item)
     {
         orderState.RemoveItemFromOrder(item);
     }
 
-    private void PlaceOrder()
+    private void UpdateQuantity(OrderItemDTO product)
     {
-        Console.WriteLine("Order placed successfully!");
-        orderState.ClearOrderCart();
+        if (product.Quantity > 0)
+        {
+            int restoreQuantity = product.Quantity;
+            product.Quantity = 0;
+
+            for (int i = 0; i < restoreQuantity; i++)
+            {
+                orderState.UpdateQuantity(product);
+            }
+            Console.WriteLine($"Added Product: {product.Name}, Quantity: {product.Quantity}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
+        }
+        else
+        {
+            Console.WriteLine("Error: Quantity must be greater than 0.");
+        }
+        
+    }
+
+    private void GoToCreateOrderPage()
+    {
+        Navigation.NavigateTo("/cart-summary");
     }
 }
+

@@ -54,13 +54,7 @@ namespace AppForClothes.Shared.OrderDTOs
         // Precio total calculado
 
         [Display(Name = "Total Price")]
-        public decimal TotalPrice
-        {
-            get
-            {
-                return OrderItems.Sum(oi => oi.TotalPrice); // Solo sumar los TotalPrice de los ítems
-            }
-        }
+        public decimal TotalPrice { get; set; }
 
         //Email
         [Required]

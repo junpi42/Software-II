@@ -62,23 +62,30 @@
                                 <th scope="col">Category</th>
                                 <th scope="col">Genre</th>
                                 <th scope="col">Price</th>
-                                <th scope="col">Quantity</th>
+                                <th scope="col">Size</th>
                                 <th scope="col">Select</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var product in products)
-                            {
-                                <tr>
-                                    <td>@product.Name</td>
-                                    <td>@product.CategoryName</td>
-                                    <td>@product.Gender</td>
-                                    <td>@product.PriceForPurchase</td>
-                                    <td>@product.QuantityForPurchase</td>
-                                    <td><button type="button" class="btn btn-outline-primary" @onclick="() => AddProduct(product)">Select</button></td>
-                                </tr>
-                            }
-                        </tbody>
+                @foreach (var product in products)
+                {
+                    <tr>
+                        <td>@product.Name</td>
+                        <td>@product.CategoryName</td>
+                        <td>@product.Gender</td>
+                        <td>@product.PriceForPurchase.ToString("C")</td>
+                        <td>@product.Size</td>
+            
+                        <td>
+                            <button type="button" class="btn btn-outline-primary" 
+                                    @onclick="() => AddProduct(product)">
+                                Select
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
                     </table>
                 }
             </div>
@@ -195,9 +202,15 @@
 
     private void AddProduct(ProductForPurchaseDTO product)
     {
-        orderState.AddItemToOrder(product);
-        Console.WriteLine($"Added Product: {product.Name}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
+        
+            
+            orderState.AddItemToOrder(product);
+            
+            Console.WriteLine($"Added Product: {product.Name}, Quantity: {product.QuantityForPurchase}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
+        
+        
     }
+
 
 
     private void RemoveItemFromOrder(OrderItemDTO item)
@@ -207,9 +220,10 @@
 
     private void GoToCreateOrderPage()
 {
-    Navigation.NavigateTo("/orders/checkout");
+        Navigation.NavigateTo("/cart-summary");
 }
 
 
 }
 
+            
