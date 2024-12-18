@@ -28,6 +28,7 @@
                         <tr>
                             <th>Name</th>
                             <th>Type</th>
+                            <th>Size</th>
                             <th>Price</th>
                             <th>Quantity</th>
                             <th>Total</th>
@@ -40,28 +41,27 @@
                             <tr>
                                 <td>@item.Name</td>
                                 <td>@item.Type</td>
+                                <th>@item.Size</th>
                                 <td>@item.PriceForPurchase</td>
                                 <td>
                                     <input type="number" min="1" style="width:60px;"
-                                    @bind="item.Quantity" />
-
+                                           value="@item.Quantity"
+                                           @onchange="@(e => OnQuantityChanged(e, item))" />
                                 </td>
+                                <td>@item.TotalPrice</td>
                                 <td>
-                                    <button type="button" class="btn btn-outline-primary"
-                                    @onclick="() => UpdateQuantity(item)">
-                                        Select
+                                    <button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)">
+                                        Remove
                                     </button>
                                 </td>
-
-                                <td>@item.TotalPrice</td>
-
-                                <td><button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)">Remove</button></td>
                             </tr>
                         }
                     </tbody>
                 </table>
                 <h4>Total: @order.TotalPrice</h4>
-                <button class="btn btn-primary" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">Proceed to Checkout</button>
+                <button class="btn btn-primary" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">
+                    Proceed to Checkout
+                </button>
             }
         </div>
     </div>
@@ -75,29 +75,24 @@
         orderState.RemoveItemFromOrder(item);
     }
 
-    private void UpdateQuantity(OrderItemDTO product)
+    private void OnQuantityChanged(ChangeEventArgs e, OrderItemDTO item)
     {
-        if (product.Quantity > 0)
+        if (int.TryParse(e.Value.ToString(), out int newQuantity) && newQuantity > 0)
         {
-            int restoreQuantity = product.Quantity;
-            product.Quantity = 0;
-
-            for (int i = 0; i < restoreQuantity; i++)
-            {
-                orderState.UpdateQuantity(product);
-            }
-            Console.WriteLine($"Added Product: {product.Name}, Quantity: {product.Quantity}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
+            
+            orderState.UpdateQuantity(item,newQuantity);
+            logger.LogInformation($"Updated Product: {item.Name}, Quantity: {item.Quantity}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
         }
         else
         {
-            Console.WriteLine("Error: Quantity must be greater than 0.");
+            logger.LogError("Error: Quantity must be a valid number greater than 0.");
+            // Opcional: Restaurar la cantidad anterior o mostrar un mensaje de error al usuario
         }
-        
     }
 
     private void GoToCreateOrderPage()
     {
-        Navigation.NavigateTo("/cart-summary");
+        Navigation.NavigateTo("/checkout");
     }
 }
 

@@ -20,7 +20,7 @@ namespace AppForClothes.UIT.Shared
             //locate the link to login
 
             _driver.FindElement(By.PartialLinkText("Login")).Click();
-
+            WaitForBeingVisible(By.XPath("/html/body/div[1]/main/article/div/div[1]/section/form/div[1]/input"));
             var usernameField = _driver.FindElement(By.XPath("/html/body/div[1]/main/article/div/div[1]/section/form/div[1]/input"));
             usernameField.SendKeys(username);
 

@@ -24,6 +24,7 @@ namespace AppForClothes.Shared.OrderDTOs
         public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity,string size) :this(productID,name,priceForPurchase,type,quantity)
         {
             Size = size;
+            
         }
 
         public decimal TotalPrice

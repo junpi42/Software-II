@@ -1,6 +1,7 @@
 ﻿using AppForClothes.Shared.OrderDTOs;
 using AppForClothes.Shared.ProductDTOs;
 
+
 public class OrderState
 {
     public OrderForCreateDTO Order { get; private set; } = new OrderForCreateDTO()
@@ -50,6 +51,7 @@ public class OrderState
                 name: product.Name,
                 priceForPurchase: product.PriceForPurchase,
                 type: product.CategoryName,
+                size: product.Size,
                 quantity: 1
             ));
         }
@@ -57,14 +59,11 @@ public class OrderState
         RecalculateTotalPrice();
         NotifyStateChanged();
     }
-    public void UpdateQuantity(OrderItemDTO product)
+    public void UpdateQuantity(OrderItemDTO product,int newQuantity)
     {
         
-
-        if (product != null)
-        {
-            product.Quantity++;
-        }
+        
+        product.Quantity = newQuantity;
 
         RecalculateTotalPrice();
         NotifyStateChanged();

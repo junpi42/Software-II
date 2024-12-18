@@ -47,7 +47,8 @@ namespace AppForClothes.API.Controllers
                                 pi.Product.Name,
                                 pi.Product.PurchasePrice,
                                 pi.Product.Category.Name,
-                                pi.Quantity
+                                pi.Quantity,
+                                pi.Product.Size
                             ))
                             .ToList(),
                         order.CustomerUserName,
@@ -79,7 +80,8 @@ namespace AppForClothes.API.Controllers
                                 pi.Product.Name,
                                 pi.Product.PurchasePrice,
                                 pi.Product.Category.Name,
-                                pi.Quantity
+                                pi.Quantity,
+                                pi.Product.Size
                             ))
                             .ToList(),
                         order.CustomerUserName,

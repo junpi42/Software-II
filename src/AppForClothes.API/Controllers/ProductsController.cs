@@ -32,7 +32,7 @@ namespace AppForClothes.API.Controllers
                     && (string.IsNullOrEmpty(genre) || product.Gender.Equals(genre)) // Aplica filtro de género si está presente
                     && (string.IsNullOrEmpty(productType) || product.Category.Name.Equals(productType))) // Aplica filtro de tipo de producto si está presente
                 .OrderBy(m => m.Name)
-                .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.Category.Name, m.Gender, m.PurchasePrice, m.Quantity,m.Size))
+                .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.Category.Name, m.Gender, m.PurchasePrice, m.Quantity,m.Size,m.Quantity))
                 .ToListAsync();
 
             // Si no hay productos, registrar advertencia

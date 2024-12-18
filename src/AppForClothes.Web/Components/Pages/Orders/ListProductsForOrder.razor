@@ -61,8 +61,9 @@
                                 <th scope="col">Name</th>
                                 <th scope="col">Category</th>
                                 <th scope="col">Genre</th>
-                                <th scope="col">Price</th>
                                 <th scope="col">Size</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Stock</th>
                                 <th scope="col">Select</th>
                             </tr>
                         </thead>
@@ -73,8 +74,10 @@
                         <td>@product.Name</td>
                         <td>@product.CategoryName</td>
                         <td>@product.Gender</td>
-                        <td>@product.PriceForPurchase.ToString("C")</td>
                         <td>@product.Size</td>
+                        <td>@product.PriceForPurchase.ToString("") $</td>
+                                    <td>@product.Stock</td>
+                        
             
                         <td>
                             <button type="button" class="btn btn-outline-primary" 
@@ -93,7 +96,7 @@
 
         <!-- Order Cart Section -->
         <div class="col-4">
-            <button class="btn btn-secondary" @onclick="ToggleOrderCart">
+            <button class="btn btn-secondary" @onclick="ToggleOrderCart" id="cart">
                 @if (hiddenOrderCart)
                 {
                     <span>Show Order Cart</span>
@@ -118,8 +121,7 @@
                                 <th>Name</th>
                                 <th>Type</th>
                                 <th>Price</th>
-                                <th>Quantity</th>
-                                <th>Total</th>
+                                <th>Size</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -130,8 +132,7 @@
                                     <td>@item.Name</td>
                                     <td>@item.Type</td>
                                     <td>@item.PriceForPurchase</td>
-                                    <td>@item.Quantity</td>
-                                    <td>@item.TotalPrice</td>
+                                    <td>@item.Size</td>
 
                                     <td><button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)">Remove</button></td>
                                 </tr>
@@ -150,7 +151,7 @@
 
 @code {
 
-    private bool hiddenOrderCart = true;
+    private bool hiddenOrderCart = false;
 
     private void ToggleOrderCart()
     {
