@@ -1,0 +1,144 @@
+﻿@page "/order/createorder"
+
+@using Microsoft.AspNetCore.Authorization
+@using AppForClothes.Shared
+@using AppForClothes.Web.API
+@using AppForClothes.Shared.ProductDTOs
+@using AppForClothes.Shared.OrderDTOs
+@using System.Security.Claims
+@using System.ComponentModel.DataAnnotations
+
+@inject NavigationManager Navigation
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<CreateOrder> logger
+@inject OrderState orderState
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize]
+
+<h3>Confirm Your Order</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product Name</th>
+            <th>Size</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in orderState.Order.OrderItems)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Size</td>
+                <td>@item.PriceForPurchase.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<EditForm EditContext="editContext"
+          OnValidSubmit="HandleSubmit"
+          FormName="CreateOrderForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label for="firstName">First Name</label>
+        <InputText id="firstName" class="form-control" @bind-Value="orderForm.FirstName" />
+    </div>
+
+    <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <InputText id="lastName" class="form-control" @bind-Value="orderForm.LastName" />
+    </div>
+
+    <div class="form-group">
+        <label for="address">Delivery Address</label>
+        <InputText id="address" class="form-control" @bind-Value="orderForm.DeliveryAddress" />
+    </div>
+
+    <div class="form-group">
+        <label for="paymentMethod">Payment Method</label>
+        <InputSelect id="paymentMethod" class="form-control" @bind-Value="orderForm.PaymentMethod">
+            @foreach (var method in Enum.GetValues(typeof(PaymentMethodTypes)).Cast<PaymentMethodTypes>())
+            {
+                <option value="@method">@method</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Place Order</button>
+</EditForm>
+
+@code {
+    private OrderForCreateDTO newOrder = new OrderForCreateDTO();
+    private OrderFormModel orderForm;
+    private EditContext editContext;
+
+    protected override void OnInitialized()
+    {
+        orderForm = new OrderFormModel();
+        editContext = new EditContext(orderForm);
+    }
+
+    private async Task HandleSubmit()
+    {
+        logger.LogInformation("First Name: {FirstName}", orderForm.FirstName);
+        logger.LogInformation("Last Name: {LastName}", orderForm.LastName);
+        logger.LogInformation("Delivery Address: {DeliveryAddress}", orderForm.DeliveryAddress);
+        logger.LogInformation("Payment Method: {PaymentMethod}", orderForm.PaymentMethod);
+
+        logger.LogInformation("HandleSubmit called. Preparing order...");
+
+        newOrder.OrderItems = orderState.Order.OrderItems;
+        newOrder.TotalPrice = orderState.ComputeTotalPrice();
+        newOrder.CustomerFullName = $"{orderForm.FirstName} {orderForm.LastName}";
+        newOrder.DeliveryAddress = orderForm.DeliveryAddress;
+        newOrder.PaymentMethod = orderForm.PaymentMethod;
+        
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user?.Identity?.IsAuthenticated == true)
+        {
+            newOrder.UserName = user.Identity.Name;
+            newOrder.Email = user.FindFirst(ClaimTypes.Email)?.Value ?? user.Identity.Name;
+        }
+
+        try
+        {
+            logger.LogInformation("Sending order to API...");
+            var response = await apiclient.CreateOrderAsync(newOrder);
+
+            if (response != null)
+            {
+                logger.LogInformation("Order successfully processed. Redirecting to success page.");
+                Navigation.NavigateTo("/success");
+            }
+            else
+            {
+                logger.LogError("API response is null. Order could not be processed.");
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while processing the order.");
+        }
+    }
+
+    public class OrderFormModel
+    {
+        [Required]
+        public string FirstName { get; set; }
+
+        [Required]
+        public string LastName { get; set; }
+
+        [Required, MinLength(10)]
+        public string DeliveryAddress { get; set; }
+
+        public PaymentMethodTypes PaymentMethod { get; set; } = PaymentMethodTypes.CreditCard;
+    }
+}

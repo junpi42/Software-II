@@ -57,7 +57,7 @@ namespace AppForClothes.Shared.OrderDTOs
         public decimal TotalPrice { get; set; }
 
         //Email
-        [Required]
+        
         [EmailAddress]
         public string Email { get; set; }
 

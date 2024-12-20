@@ -1,62 +1,66 @@
-﻿@page "/orders/createorder"
+﻿@page "/orders/crr"
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
 
 <h3>Create Order</h3>
-<EditForm Model="@orderFormModel" OnValidSubmit="HandleFormSubmit">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
 
-    <div class="row g-2">
-        <!-- Nombre -->
-        <div class="col-md">
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="orderFormModel.FirstName" class="form-control" id="FirstName" />
-                <label for="FirstName">First Name</label>
+<!-- Contenedor principal -->
+<div class="container-fluid">
+    <div class="row">
+        <!-- Formulario de edición -->
+        <EditForm Model="@this" OnValidSubmit="HandleSubmit">
+            <div class="col-md-6">
+                <!-- Campo Nombre -->
+                <div class="input-group mb-3">
+                    <span class="input-group-text" id="name">Name</span>
+                    <InputText class="form-control"
+                               @bind-Value="name"
+                               id="addName"
+                               placeholder="Enter your name"
+                               aria-label="Name"
+                               aria-describedby="name" />
+                </div>
+
+                <!-- Campo Apellidos -->
+                <div class="input-group mb-3">
+                    <span class="input-group-text" id="surname">Surname</span>
+                    <InputText class="form-control"
+                               @bind-Value="surname"
+                               id="addSurname"
+                               placeholder="Enter your surname"
+                               aria-label="Surname"
+                               aria-describedby="surname" />
+                </div>
+
+                <!-- Campo Dirección -->
+                <div class="input-group mb-3">
+                    <span class="input-group-text" id="address">Address</span>
+                    <InputText class="form-control"
+                               @bind-Value="address"
+                               id="addAddress"
+                               placeholder="Enter your address"
+                               aria-label="Address"
+                               aria-describedby="address" />
+                </div>
+
+                <!-- Botón de Envío -->
+                <button class="btn btn-primary"id="buyButton" type="submit">Submit</button>
             </div>
-        </div>
-
-        <!-- Apellidos -->
-        <div class="col-md">
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="orderFormModel.LastName" class="form-control" id="LastName" />
-                <label for="LastName">Last Name</label>
-            </div>
-        </div>
+        </EditForm>
     </div>
-
-    <!-- Dirección -->
-    <div class="form-floating mb-3">
-        <InputText @bind-Value="orderFormModel.Address" class="form-control" id="Address" />
-        <label for="Address">Delivery Address</label>
-    </div>
-
-    <!-- Botón de Envío -->
-    <button class="btn btn-primary" type="submit">Submit</button>
-</EditForm>
-
-<h4>Summary</h4>
-<p><b>First Name:</b> @orderFormModel.FirstName</p>
-<p><b>Last Name:</b> @orderFormModel.LastName</p>
-<p><b>Address:</b> @orderFormModel.Address</p>
+</div>
 
 @code {
-    // Modelo para el formulario
-    private OrderFormModel orderFormModel = new OrderFormModel();
+    // Variables vinculadas a los campos del formulario
+    private string name;
+    private string surname;
+    private string address;
 
-    private void HandleFormSubmit()
+    // Método para manejar el envío del formulario
+    private void HandleSubmit()
     {
-        // Procesar los datos del formulario
-        Console.WriteLine($"Name: {orderFormModel.FirstName} {orderFormModel.LastName}");
-        Console.WriteLine($"Address: {orderFormModel.Address}");
-    }
-
-    // Clase modelo para el formulario
-    public class OrderFormModel
-    {
-        public string FirstName { get; set; } = string.Empty;
-        public string LastName { get; set; } = string.Empty;
-        public string Address { get; set; } = string.Empty;
+        // Lógica para procesar el formulario, por ejemplo, guardar en la base de datos
+        // Puedes añadir validaciones o redireccionamientos aquí
+        Console.WriteLine($"Order Created: {name} {surname}, {address}");
     }
 }
-

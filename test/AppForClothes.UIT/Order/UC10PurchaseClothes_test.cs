@@ -37,6 +37,7 @@ namespace AppForClothes.UIT.Order
             loginPagePO = new LoginPage(_driver, _output);
             listClothesForPurchasePO = new ListClothesForPurchasePageObject(_driver, _output);
         }
+        
 
         public void Precondition()
         {
@@ -46,6 +47,8 @@ namespace AppForClothes.UIT.Order
             loginPagePO.WaitForBeingVisible(By.Id("TableProducts"));
 
         }
+
+       
 
 
         [Theory]
@@ -60,6 +63,46 @@ namespace AppForClothes.UIT.Order
             expectedDevices.Add(new string[] { name, category, genre, size, price, stock});
             Assert.True(listClothesForPurchasePO.CheckListOfProducts(expectedDevices));
         }
+
+
+        [Fact]
+        [Trait("TypeofTesting", "FunctionalTesting")]
+        public void Add_RemoveFromCart()
+        {
+            // Precondición: Iniciar sesión y acceder a la página correspondiente
+            Precondition();
+
+            // Datos para la prueba
+            var testCases = new List<(string nombre, string categoria, string talla, string precio, string stock)>
+            {
+        (Name1, Category1, Size1, Price1, stock1),
+        
+            };
+
+            foreach (var (nombre, categoria, talla, precio, stock) in testCases)
+            {
+                // Paso 1: Agregar producto al carrito
+                listClothesForPurchasePO.AddItemToOrderCart(nombre, categoria, precio, talla);
+
+                // Vemos si esta en carrito
+                Assert.True(listClothesForPurchasePO.CheckOrderCart(new List<string[]>
+        {
+            new string[] { nombre, categoria, talla, precio }
+        }), $"El producto '{nombre}' no se encuentra en el carrito después de añadirlo.");
+
+                // Paso 2: Eliminar producto del carrito
+                listClothesForPurchasePO.RemoveItemFromOrderCart(nombre);
+
+                // Verificación: El carrito debe estar vacío
+                Assert.True(listClothesForPurchasePO.CheckOrderCart(new List<string[]>()),
+                    $"El carrito no está vacío después de eliminar el producto '{nombre}'.");
+            }
+        }
+
+
+
+
+
 
 
     }

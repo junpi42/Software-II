@@ -81,7 +81,7 @@
             
                         <td>
                             <button type="button" class="btn btn-outline-primary" 
-                                    @onclick="() => AddProduct(product)">
+                                    @onclick="() => AddProduct(product)" id="addButton">
                                 Select
                             </button>
                         </td>
@@ -115,7 +115,7 @@
                 }
                 else
                 {
-                    <table class="table">
+                    <table class="table" id="CartTable">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -134,7 +134,7 @@
                                     <td>@item.PriceForPurchase</td>
                                     <td>@item.Size</td>
 
-                                    <td><button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)">Remove</button></td>
+                                    <td><button class="btn btn-danger" @onclick="() => RemoveItemFromOrder(item)"id=" removeButton">Remove</button></td>
                                 </tr>
                             }
                         </tbody>
