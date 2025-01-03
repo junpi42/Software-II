@@ -1,66 +1,175 @@
-﻿@page "/orders/crr"
+﻿@page "/orders/createorder"
+@using AppForClothes.Web.API
+@using AppForClothes.Web.Components
+@using AppForClothes.Shared
+@using AppForClothes.Shared.OrderDTOs
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Mvc
+@using AppForClothes.Web.Shared
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<CreateOrder> logger
+@inject OrderStateContainer orderState
+@inject NavigationManager navigationManager
+
 @attribute [Authorize]
+@attribute [StreamRendering]
 
-<h3>Create Order</h3>
+<h1>Crear Pedido</h1>
 
-<!-- Contenedor principal -->
-<div class="container-fluid">
-    <div class="row">
-        <!-- Formulario de edición -->
-        <EditForm Model="@this" OnValidSubmit="HandleSubmit">
-            <div class="col-md-6">
-                <!-- Campo Nombre -->
-                <div class="input-group mb-3">
-                    <span class="input-group-text" id="name">Name</span>
-                    <InputText class="form-control"
-                               @bind-Value="name"
-                               id="addName"
-                               placeholder="Enter your name"
-                               aria-label="Name"
-                               aria-describedby="name" />
-                </div>
+<EditForm Model="order" OnValidSubmit="AbrirDialogo">
+    <!-- Validación -->
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <ul class="validation-errors" hidden="@hideErrors">
+        @foreach (string error in errors)
+        {
+            <li class="validation-message">@error</li>
+        }
+    </ul>
 
-                <!-- Campo Apellidos -->
-                <div class="input-group mb-3">
-                    <span class="input-group-text" id="surname">Surname</span>
-                    <InputText class="form-control"
-                               @bind-Value="surname"
-                               id="addSurname"
-                               placeholder="Enter your surname"
-                               aria-label="Surname"
-                               aria-describedby="surname" />
-                </div>
-
-                <!-- Campo Dirección -->
-                <div class="input-group mb-3">
-                    <span class="input-group-text" id="address">Address</span>
-                    <InputText class="form-control"
-                               @bind-Value="address"
-                               id="addAddress"
-                               placeholder="Enter your address"
-                               aria-label="Address"
-                               aria-describedby="address" />
-                </div>
-
-                <!-- Botón de Envío -->
-                <button class="btn btn-primary"id="buyButton" type="submit">Submit</button>
+    <!-- Información del Pedido -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <strong>Información del Pedido</strong>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="customerFullName" class="form-label">Nombre y Apellido:</label>
+                <InputText id="customerFullName" class="form-control" @bind-Value="order.CustomerFullName" placeholder="Introduce tu nombre y apellido" />
             </div>
-        </EditForm>
+            <div class="mb-3">
+                <label for="deliveryAddress" class="form-label">Dirección de Entrega:</label>
+                <InputText id="deliveryAddress" class="form-control" @bind-Value="order.DeliveryAddress" placeholder="Introduce la dirección de entrega" />
+            </div>
+            <div class="mb-3">
+                <label for="paymentMethod" class="form-label">Método de Pago:</label>
+                <InputSelect id="paymentMethod" class="form-select" @bind-Value="order.PaymentMethod">
+                    <option value="@PaymentMethodTypes.CreditCard">Tarjeta de Crédito</option>
+                    <option value="@PaymentMethodTypes.PayPal">PayPal</option>
+                    <option value="@PaymentMethodTypes.Cash">Efectivo</option>
+                </InputSelect>
+            </div>
+            <div class="mb-3">
+                <label for="totalPrice" class="form-label">Precio Total:</label>
+                <label class="form-control">@TotalPrice €</label>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="submit">
+                    Realizar Pedido
+                </button>
+                <button class="btn btn-outline-primary" type="button" @onclick="ModificarProductosDelPedido">
+                    Modificar Productos
+                </button>
+            </div>
+        </div>
     </div>
-</div>
+
+    <!-- Tabla de Ítems del Pedido -->
+    <div class="card">
+        <div class="card-header">
+            <strong>Productos en el Pedido</strong>
+        </div>
+        <div class="card-body p-0">
+            @if (order.OrderItems == null || !order.OrderItems.Any())
+            {
+                <div class="p-3">
+                    <p class="text-muted">No hay productos en el pedido.</p>
+                </div>
+            }
+            else
+            {
+                <table class="table table-striped table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Talla</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.Name</td>
+                                <td>@item.Size</td>
+                                <td>@item.PriceForPurchase</td>
+                                <td>
+                                    <InputNumber class="form-control form-control-sm" @bind-Value="item.Quantity" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</EditForm>
+
+@if (DialogoAbierto)
+{
+    <Dialog Caption="Confirmar Pedido"
+            Message="¿Deseas confirmar este pedido?"
+            OnClose="@CerrarDialogo"
+            Type="Dialog.Category.SaveNot">
+    </Dialog>
+}
 
 @code {
-    // Variables vinculadas a los campos del formulario
-    private string name;
-    private string surname;
-    private string address;
+    private OrderForCreateDTO order => orderState.Rental;
 
-    // Método para manejar el envío del formulario
-    private void HandleSubmit()
+    private decimal TotalPrice => order.OrderItems.Sum(item => item.Quantity * item.PriceForPurchase);
+
+    private bool DialogoAbierto = false;
+    private List<string> errors = new List<string>();
+    private bool hideErrors => errors.Count == 0;
+
+    protected override void OnInitialized()
     {
-        // Lógica para procesar el formulario, por ejemplo, guardar en la base de datos
-        // Puedes añadir validaciones o redireccionamientos aquí
-        Console.WriteLine($"Order Created: {name} {surname}, {address}");
+        // Verificación de que el modelo no sea nulo
+        Console.WriteLine(order != null ? "El modelo está inicializado." : "El modelo es nulo.");
+    }
+    private void ModificarProductosDelPedido()
+    {
+        navigationManager.NavigateTo("/products/selectproductsfororder");
+    }
+
+    private void AbrirDialogo()
+    {
+        Console.WriteLine("OnValidSubmit se ejecutó correctamente.");
+        DialogoAbierto = true;
+    }
+
+    private async Task CerrarDialogo(bool confirmado)
+    {
+        DialogoAbierto = false;
+
+        if (confirmado)
+        {
+            errors.Clear();
+            order.TotalPrice = TotalPrice;
+
+            try
+            {
+                var resultado = await apiclient.CreateOrderAsync(order);
+                orderState.RentalProcessed();
+                navigationManager.NavigateTo($"/orders/detail/{resultado.Id}");
+            }
+            catch (ApiException<ValidationProblemDetails> ex)
+            {
+                if (ex.Result.Errors != null)
+                {
+                    foreach (var errorList in ex.Result.Errors.Values)
+                    {
+                        errors.AddRange(errorList);
+                    }
+                }
+            }
+            catch
+            {
+                errors.Add("Error al procesar tu pedido. Intenta de nuevo más tarde.");
+            }
+        }
     }
 }

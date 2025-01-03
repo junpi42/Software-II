@@ -8,6 +8,8 @@ using Microsoft.Data.Sqlite;
 using AppForClothes.Web.API;
 using AppForClothes.Web.Components.Pages.Orders;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Components.Server;
+using AppForClothes.Web;
 
 
 
@@ -15,7 +17,7 @@ using Microsoft.AspNetCore.Diagnostics;
 var builder = WebApplication.CreateBuilder(args);
 
 
-builder.Services.AddSingleton<OrderState>();
+builder.Services.AddSingleton<OrderStateContainer>();
 
 
 // Add services to the container.
@@ -86,6 +88,10 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 builder.Services.AddScoped<AppForClochesAPIclient>(sp =>
         new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForClothes_API"), new HttpClient())
     );
+builder.Services.Configure<CircuitOptions>(options =>
+{
+    options.DetailedErrors = true;
+});
 
 var app = builder.Build();
 

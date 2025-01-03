@@ -11,20 +11,27 @@ namespace AppForClothes.Shared.OrderDTOs
 {
     public class OrderItemDTO
     {
-
-        public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity)
+        public OrderItemDTO() 
         {
-            ProductID = productID;
+            
+
+        }
+
+
+
+        public OrderItemDTO(string name, decimal priceForPurchase, string type, int quantity)
+        {
+            
             Name = name ?? throw new ArgumentNullException(nameof(name));
             PriceForPurchase = priceForPurchase;
             Type = type ?? throw new ArgumentNullException(nameof(type));
             Quantity = quantity;
         }
 
-        public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity,string size) :this(productID,name,priceForPurchase,type,quantity)
+        public OrderItemDTO(int ProductID, string name, decimal priceForPurchase, string type, int quantity,string size) :this(name,priceForPurchase,type,quantity)
         {
-            Size = size;
-            
+            Size = size ?? "Unknown";
+
         }
 
         public decimal TotalPrice
@@ -43,6 +50,8 @@ namespace AppForClothes.Shared.OrderDTOs
         public string Name { get; set; }
 
         public string Size { get; set; }
+
+       
 
 
         [Display(Name = "Price For Purchase")]

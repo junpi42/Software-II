@@ -7,7 +7,7 @@
 @rendermode InteractiveServer
 @inject AppForClochesAPIclient apiclient
 @inject ILogger<ListProductsForOrder> logger
-@inject OrderState orderState
+@inject OrderStateContainer orderState
 @attribute [Authorize]
 @attribute [StreamRendering]
 
@@ -199,15 +199,15 @@
         StateHasChanged();
     }
 
-    private OrderForCreateDTO order => orderState.Order;
+    private OrderForCreateDTO order => orderState.Rental;
 
     private void AddProduct(ProductForPurchaseDTO product)
     {
         
             
-            orderState.AddItemToOrder(product);
+            orderState.AddMovieToRental(product);
             
-            Console.WriteLine($"Added Product: {product.Name}, Quantity: {product.QuantityForPurchase}, Total Items in Cart: {orderState.Order.OrderItems.Count}");
+            Console.WriteLine($"Added Product: {product.Name}, Quantity: {product.QuantityForPurchase}, Total Items in Cart: {orderState.Rental.OrderItems.Count}");
         
         
     }
@@ -216,12 +216,12 @@
 
     private void RemoveItemFromOrder(OrderItemDTO item)
     {
-        orderState.RemoveItemFromOrder(item);
+        orderState.RemoveRentalItemToRent(item);
     }
 
     private void GoToCreateOrderPage()
 {
-        Navigation.NavigateTo("/cart-summary");
+        Navigation.NavigateTo("/orders/createorder");
 }
 
 

@@ -67,7 +67,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseProductNoExist.OrderItems.Add(new OrderItemDTO(0, "Nonexistent Product", 10m, "Drama", 10));
+            purchaseProductNoExist.OrderItems.Add(new OrderItemDTO(0, "Nonexistent Product", 10m, "Drama", 10,""));
 
             // Caso 3: Cantidad demasiado alta
             var purchaseQuantityTooHigh = new OrderForCreateDTO
@@ -77,7 +77,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseQuantityTooHigh.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000)); // mas del stock disponible
+            purchaseQuantityTooHigh.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000, "")); // mas del stock disponible
 
             // Caso 4: Usuario no existente
             var purchaseUserDoesNotExist = new OrderForCreateDTO
@@ -87,7 +87,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "hola111", // Usuario inexistente
                 CustomerFullName = "Eugenio"
             };
-            purchaseUserDoesNotExist.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1));
+            purchaseUserDoesNotExist.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, ""));
 
 
             var purchaseQuantityZero = new OrderForCreateDTO
@@ -97,7 +97,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseQuantityZero.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0)); // Cantidad igual a 0
+            purchaseQuantityZero.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0, "")); // Cantidad igual a 0
 
             // Caso: Cantidad menor a 0
             var purchaseQuantityNegative = new OrderForCreateDTO
@@ -107,7 +107,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseQuantityNegative.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", -5)); // Cantidad negativa
+            purchaseQuantityNegative.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", -5, "")); // Cantidad negativa
 
 
             var allTests = new List<object[]>
@@ -188,9 +188,9 @@ namespace AppForClothes.UT.OrderController_test
                 DeliveryAddress = "Test Address",
                 OrderItems = new List<OrderItemDTO>
         {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0),  // Cantidad 0 (inválido)
-            new OrderItemDTO(2, "Jeans", 25.99m, "Pantalones", -3), // Cantidad negativa (inválido)
-            new OrderItemDTO(3, "Hat", 5.99m, "Accesorios", 1)      // Cantidad válida
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0, ""),  // Cantidad 0 (inválido)
+            new OrderItemDTO(2, "Jeans", 25.99m, "Pantalones", -3,""), // Cantidad negativa (inválido)
+            new OrderItemDTO(3, "Hat", 5.99m, "Accesorios", 1,"")      // Cantidad válida
         },
                 UserName = "junpi42",
                 CustomerFullName = "Juan Picazo"
@@ -222,8 +222,8 @@ namespace AppForClothes.UT.OrderController_test
                 DeliveryAddress = "Test Address",
                 OrderItems = new List<OrderItemDTO>
         {
-            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5),  // Producto inexistente
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)           // Cantidad mayor al stock
+            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5,""),  // Producto inexistente
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20,"")           // Cantidad mayor al stock
         },
                 UserName = "junpi42", // Usuario definido en el constructor
                 CustomerFullName = "Juan Picazo"
@@ -260,7 +260,7 @@ namespace AppForClothes.UT.OrderController_test
                 DeliveryAddress = "Test Address",
                 OrderItems = new List<OrderItemDTO>
         {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1) // Producto válido
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1,"") // Producto válido
         },
                 UserName = "nonexistent_user", // Usuario que no existe
                 CustomerFullName = "Nonexistent User"
@@ -289,8 +289,8 @@ namespace AppForClothes.UT.OrderController_test
                 DeliveryAddress = "Test Address",
                 OrderItems = new List<OrderItemDTO>
         {
-            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5), // Producto inexistente
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)          // Cantidad mayor al stock
+            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5,""), // Producto inexistente
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20,"")          // Cantidad mayor al stock
         },
                 UserName = "nonexistent_user", // Usuario inexistente
                 CustomerFullName = "Nonexistent User"

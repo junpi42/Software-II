@@ -210,7 +210,9 @@ namespace AppForClothes.API.Controllers
                         oi.Product?.Name ?? "Unknown", // Validar si el nombre es null
                         oi.Product?.PurchasePrice ?? 0m, // Validar si el precio es null
                         oi.Product?.Category?.Name ?? "No Category", // Validar si la categoría es null
-                        oi.Quantity
+                        oi.Quantity,
+                        oi.Product?.Size ?? "Unknown"
+
                     )).ToList(),
                     order.CustomerUserName,
                     order.CustomerNameSurname,
