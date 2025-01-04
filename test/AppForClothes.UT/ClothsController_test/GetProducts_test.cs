@@ -1,4 +1,4 @@
-﻿using AppForClothes.API.Controllers;
+﻿using AppForClothes.API.Controllers.Products;
 using AppForClothes.API.Models;
 using AppForClothes.Shared.ProductDTOs;
 using AppForClothes.UT;

@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 
-namespace AppForClothes.API.Controllers
+namespace AppForClothes.API.Controllers.Products
 {
     [Route("api/[controller]")]
     [ApiController]
     public class ProductsController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly ILogger <ProductsController> _logger;
+        private readonly ILogger<ProductsController> _logger;
 
         public ProductsController(ApplicationDbContext context, ILogger<ProductsController> logger)
         {
@@ -32,7 +32,7 @@ namespace AppForClothes.API.Controllers
                     && (string.IsNullOrEmpty(genre) || product.Gender.Equals(genre)) // Aplica filtro de género si está presente
                     && (string.IsNullOrEmpty(productType) || product.Category.Name.Equals(productType))) // Aplica filtro de tipo de producto si está presente
                 .OrderBy(m => m.Name)
-                .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.Category.Name, m.Gender, m.PurchasePrice, m.Quantity,m.Size,m.Quantity))
+                .Select(m => new ProductForPurchaseDTO(m.Id, m.Name, m.Category.Name, m.Gender, m.PurchasePrice, m.Quantity, m.Size, m.Quantity))
                 .ToListAsync();
 
             // Si no hay productos, registrar advertencia

@@ -4,7 +4,7 @@ using AppForClothes.Shared.OrderDTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AppForClothes.API.Controllers
+namespace AppForClothes.API.Controllers.Orders
 {
     [Route("api/[controller]")]
     [ApiController]

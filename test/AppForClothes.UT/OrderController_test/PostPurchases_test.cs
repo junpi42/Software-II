@@ -1,12 +1,11 @@
-﻿
-using AppForClothes.API.Controllers;
-using AppForClothes.API.Models;
+﻿using AppForClothes.API.Models;
 using AppForClothes.Shared.OrderDTOs;
 using AppForClothes.Shared.ProductDTOs;
 using AppForClothes.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
+using AppForClothes.API.Controllers.Orders;
 
 namespace AppForClothes.UT.OrderController_test
 {
