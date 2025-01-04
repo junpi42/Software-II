@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
-
-namespace AppForClothes.API.Models
+﻿namespace AppForClothes.API.Models
 {
     [Index(nameof(Name), IsUnique = true)]
     public class Product

@@ -7,24 +7,24 @@ namespace AppForClothes.API.Models
     {
         public ProductSupplied() { }
 
-        public ProductSupplied(int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice, IList<RestockProduct> restockProducts)
+        public ProductSupplied(int productId, string supplierEmail, Supplier supplier, Product product, double buyPrice, IList<RestockProduct> restockProducts)
         {
             ProductId = productId;
             SupplierEmail = supplierEmail;
             Supplier = supplier;
             Product = product;
-            UnityPrice = unityPrice;
+            BuyPrice = buyPrice;
             RestockProducts = restockProducts;
         }
 
-        public ProductSupplied(int productSuppliedId, int productId, string supplierEmail, Supplier supplier, Product product, double unityPrice, IList<RestockProduct> restockProducts)
+        public ProductSupplied(int productSuppliedId, int productId, string supplierEmail, Supplier supplier, Product product, double buyPrice, IList<RestockProduct> restockProducts)
         {
             ProductSuppliedId = productSuppliedId;
             ProductId = productId;
             SupplierEmail = supplierEmail;
             Supplier = supplier;
             Product = product;
-            UnityPrice = unityPrice;
+            BuyPrice = buyPrice;
             RestockProducts = restockProducts;
         }
 
@@ -43,7 +43,7 @@ namespace AppForClothes.API.Models
         [Required]
         public Product Product { get; set; }
 
-        [Required] public double UnityPrice { get; set; }
+        [Required] public double BuyPrice { get; set; }
 
         [Required]
         public IList<RestockProduct> RestockProducts { get; set; }
@@ -56,13 +56,13 @@ namespace AppForClothes.API.Models
                    SupplierEmail == supplied.SupplierEmail &&
                    EqualityComparer<Supplier>.Default.Equals(Supplier, supplied.Supplier) &&
                    EqualityComparer<Product>.Default.Equals(Product, supplied.Product) &&
-                   UnityPrice == supplied.UnityPrice &&
+                   BuyPrice == supplied.BuyPrice &&
                    EqualityComparer<IList<RestockProduct>>.Default.Equals(RestockProducts, supplied.RestockProducts);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(ProductSuppliedId, ProductId, SupplierEmail, Supplier, Product, UnityPrice, RestockProducts);
+            return HashCode.Combine(ProductSuppliedId, ProductId, SupplierEmail, Supplier, Product, BuyPrice, RestockProducts);
         }
     }
 }
