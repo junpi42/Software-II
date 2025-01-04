@@ -29,12 +29,12 @@
   <Class Name="AppForClothes.API.Models.ProductSupplied">
     <Position X="4" Y="6.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>EAACAAAIAAAAAIAAgAAAAAAAAAAAgIgAAAAAAAAAAAA=</HashCode>
+      <HashCode>EAACAAAIAAAAAIAAgAAAAAAAAAAAgIAAAAAAAAAgAAA=</HashCode>
       <FileName>Models\ProductSupplied.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Product" />
       <Property Name="Supplier" />
+      <Property Name="Product" />
     </ShowAsAssociation>
     <ShowAsCollectionAssociation>
       <Property Name="RestockProducts" />
@@ -53,12 +53,12 @@
   <Class Name="AppForClothes.API.Models.RestockProduct">
     <Position X="3.75" Y="2.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAgAAIAAAIAABAAIEAAAAAgAAAAAA=</HashCode>
+      <HashCode>AAAAAAAIAAAAAAAAgAAIAEAIAABAAIEAAAAAgAAAAAA=</HashCode>
       <FileName>Models\RestockProduct.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Restock" />
       <Property Name="ProductSupplied" />
+      <Property Name="Restock" />
     </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.ApplicationUser">
@@ -78,12 +78,5 @@
       <Property Name="Products" />
     </ShowAsCollectionAssociation>
   </Class>
-  <Enum Name="AppForClothes.Shared.PaymentMethodTypes">
-    <Position X="6.75" Y="0.75" Width="1.5" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAQAAAAAAABAAQAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
-      <FileName>Models\PaymentMethodTypes.cs</FileName>
-    </TypeIdentifier>
-  </Enum>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>
