@@ -5,24 +5,24 @@ namespace AppForClothes.API.Models
     {
 
         public Restock() { }
-        public Restock(int restockId, string deliveryAddress, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
+        public Restock(int restockId, string deliveryAddress, double totalPrice, DateTime restockDate, ApplicationUser applicationUser, List<RestockProduct> restockProducts)
         {
             RestockId = restockId;
             DeliveryAddress = deliveryAddress;
             
             TotalPrice = totalPrice;
             RestockDate = restockDate;
-            Manager = manager;
+            ApplicationUser = applicationUser;
             RestockProducts = restockProducts;
         }
 
-        public Restock(string deliveryAddress, double totalPrice, DateTime restockDate, Manager manager, List<RestockProduct> restockProducts)
+        public Restock(string deliveryAddress, double totalPrice, DateTime restockDate, ApplicationUser applicationUser, List<RestockProduct> restockProducts)
         {
             DeliveryAddress = deliveryAddress;
             
             TotalPrice = totalPrice;
             RestockDate = restockDate;
-            Manager = manager;
+            ApplicationUser = applicationUser;
             RestockProducts = restockProducts;
         }
 
@@ -39,7 +39,7 @@ namespace AppForClothes.API.Models
         public DateTime RestockDate { get; set; }
 
         [Required]
-        public Manager Manager { get; set; }
+        public ApplicationUser ApplicationUser { get; set; }
 
         public List<RestockProduct> RestockProducts { get; set; } = new List<RestockProduct>();
 
@@ -51,13 +51,13 @@ namespace AppForClothes.API.Models
                    
                    TotalPrice == restock.TotalPrice &&
                    RestockDate == restock.RestockDate &&
-                   EqualityComparer<Manager>.Default.Equals(Manager, restock.Manager) &&
+                   EqualityComparer<ApplicationUser>.Default.Equals(ApplicationUser, restock.ApplicationUser) &&
                    EqualityComparer<List<RestockProduct>>.Default.Equals(RestockProducts, restock.RestockProducts);
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(RestockId, DeliveryAddress, PaymentMethod, TotalPrice, RestockDate, Manager, RestockProducts);
+            return HashCode.Combine(RestockId, DeliveryAddress, PaymentMethod, TotalPrice, RestockDate, ApplicationUser, RestockProducts);
         }
     }
 
