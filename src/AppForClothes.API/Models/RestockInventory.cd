@@ -6,6 +6,9 @@
       <HashCode>AAABAAAAAAAAAAAQgCAAAEAAAAAAwIAAAAAAAAQAAAA=</HashCode>
       <FileName>Models\Restock.cs</FileName>
     </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="ApplicationUser" />
+    </ShowAsAssociation>
     <ShowAsCollectionAssociation>
       <Property Name="RestockProducts" />
     </ShowAsCollectionAssociation>
