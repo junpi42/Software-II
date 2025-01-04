@@ -65,6 +65,7 @@
         public IList<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
         public IList<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
         public IList<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+        public Brand Brand { get; set; }
 
         public override bool Equals(object? obj)
         {
