@@ -62,7 +62,7 @@ namespace AppForClothes.UT.OrderController_test
             var controller = CreateController();
 
             // Act
-            var result = await controller.GetPurchase(id);
+            var result = await controller.GetPurchase(username: null, id);
 
             // Assert
             Assert.IsType(expectedResponseType, result);
@@ -107,7 +107,7 @@ namespace AppForClothes.UT.OrderController_test
             _context.SaveChanges();
 
             // Act
-            var result = await controller.GetPurchase(emptyOrder.Id);
+            var result = await controller.GetPurchase(username: null, emptyOrder.Id);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -136,7 +136,7 @@ namespace AppForClothes.UT.OrderController_test
             _context.SaveChanges();
 
             // Act
-            var result = await controller.GetPurchase(order.Id);
+            var result = await controller.GetPurchase(username: null, order.Id);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);

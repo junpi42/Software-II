@@ -1,9 +1,9 @@
 ﻿@page "/orders/orderdetail"
 @using AppForClothes.Web.API
 @using Microsoft.AspNetCore.Authorization
-                                        
 @inject AppForClochesAPIclient apiclient
 @attribute [Authorize]
+
 <h3>Purchase</h3>
 @if (purchase == null)
 {
@@ -25,14 +25,14 @@ else
             <td id="PaymentMethod">@purchase.PaymentMethod</td>
         </tr>
     </table>
-    <h4>Purchased Movies</h4>
-    <table class="table" id="PurchasedMovies">
+    <h4>Purchased Items</h4>
+    <table class="table" id="PurchasedItems">
         <thead>
             <tr>
                 <th scope="col">Title</th>
                 <th scope="col">Genre</th>
                 <th scope="col">Price for Purchase</th>
-                <th scope="col">Description</th>
+                <th scope="col">Quantity</th>
             </tr>
         </thead>
         <tbody>
@@ -47,9 +47,8 @@ else
             }
         </tbody>
         <tfoot>
-            @*colspan is used to state that TWO columns are collapsed*@
-            <th scope="row" colspan="2" class="text-end">Total Price</th>
-            <td id="TotalPrice">@purchase.TotalPrice €</td>
+        <th scope="row" colspan="2" class="text-end">Total Price</th>
+        <td id="TotalPrice">@purchase.TotalPrice €</td>
         </tfoot>
     </table>
 }
@@ -59,33 +58,43 @@ else
     public int PurchaseId { get; set; }
     private OrderDetailDTO purchase;
     private string error = "";
+
     [CascadingParameter]
     private Task<AuthenticationState>? authenticationState { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        //we check the user is logged in
-        string userName = "";
         if (authenticationState is not null)
         {
             var authState = await authenticationState;
             var user = authState?.User;
-            if (user is not null)
+
+            // Si el usuario está autenticado
+            if (user?.Identity?.IsAuthenticated == true)
             {
-                if (user.Identity is not null && user.Identity.IsAuthenticated && user.IsInRole("User"))
+                try
                 {
-                    userName = user.Identity.Name;
+                    // Obtener el pedido basado en el UserName (del usuario autenticado) y el ID proporcionado
+                    string userName = user.Identity.Name;
+                    purchase = await apiclient.GetPurchaseAsync(userName, PurchaseId);
+
+                    // Calcular el precio total de la compra
+                    purchase.TotalPrice = purchase.OrderItems.Sum(pi => pi.Quantity * pi.PriceForPurchase);
+                }
+                catch (ApiException exception)
+                {
+                    // Manejo del error si la API devuelve un error
+                    error = $"Error! You are not authorized to see this purchase or no purchase exists with ID={PurchaseId}";
                 }
             }
+            else
+            {
+                error = "User is not authenticated.";
+            }
         }
-        ///
-        /// // 
-        ///// try
-        //// {
-        //// purchase = await apiclient.GetOrderDetailAsync(PurchaseId);
+        else
+        {
+            error = "Authentication state is not available.";
+        }
     }
-    ////catch (ApiException exception)
-    //// {
-    ////      error = $"Error! You are not authorized to see this purchase or there is not a purchase with id={PurchaseId}";
-    ////}
-}
 }

@@ -23,18 +23,28 @@ namespace AppForClothes.API.Controllers.Orders
         [Route("[action]")]
         [ProducesResponseType(typeof(IEnumerable<OrderDetailDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
-        public async Task<ActionResult> GetPurchase(int? id) // Hacemos que el parámetro sea opcional
+        public async Task<ActionResult> GetPurchase(string? username = null, int? id = null)
         {
             if (_context.Orders == null)
             {
                 _logger.LogError("Error: Orders table does not exist");
-                return NotFound();
+                return NotFound("Orders table does not exist.");
             }
 
-            if (id.HasValue) // Si se proporciona un id, devolvemos un pedido específico
+            // Construimos la consulta inicial
+            var ordersQuery = _context.Orders.AsQueryable();
+
+            // Filtrar por CustomerUserName si se proporciona
+            if (!string.IsNullOrWhiteSpace(username))
             {
-                var orderdto = await _context.Orders
-                    .Where(order => order.Id == id)
+                ordersQuery = ordersQuery.Where(order => order.CustomerUserName == username);
+            }
+
+            // Si se proporciona un ID, buscamos un pedido específico
+            if (id.HasValue)
+            {
+                var orderdto = await ordersQuery
+                    .Where(order => order.Id == id) // Filtro adicional por ID
                     .Include(order => order.OrderItems)
                         .ThenInclude(orderItem => orderItem.Product)
                         .ThenInclude(product => product.Category)
@@ -57,17 +67,19 @@ namespace AppForClothes.API.Controllers.Orders
                     ))
                     .FirstOrDefaultAsync();
 
+                // Si no se encuentra un pedido específico, devolvemos 404
                 if (orderdto == null)
                 {
-                    _logger.LogError($"Error: Purchase with id {id} does not exist");
-                    return NotFound();
+                    _logger.LogError($"Error: No order found with ID {id}{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
+                    return NotFound($"No order found with ID {id}{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
                 }
 
                 return Ok(orderdto);
             }
-            else // Si no se proporciona un id, devolvemos todos los pedidos
+            else
             {
-                var orders = await _context.Orders
+                // Si no se proporciona un ID, devolvemos todos los pedidos (filtrados por username si aplica)
+                var orders = await ordersQuery
                     .Include(order => order.OrderItems)
                         .ThenInclude(orderItem => orderItem.Product)
                         .ThenInclude(product => product.Category)
@@ -90,10 +102,11 @@ namespace AppForClothes.API.Controllers.Orders
                     ))
                     .ToListAsync();
 
+                // Si no hay pedidos, devolvemos 404
                 if (!orders.Any())
                 {
-                    _logger.LogError("Error: No orders found");
-                    return NotFound();
+                    _logger.LogError($"Error: No orders found{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
+                    return NotFound($"No orders found{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
                 }
 
                 return Ok(orders);
