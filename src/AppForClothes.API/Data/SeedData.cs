@@ -247,31 +247,7 @@ namespace AppForClothes.API.Data
                 order.OrderItems.Add(new OrderItem(product, 3, order));
                 dbContext.Orders.Add(order);
             }
-            if (!dbContext.Orders.Any(o => o.CustomerUserName == "junpi42@gmai.com"))
-            {
-                // Crea la instancia de usuario
-                var userJunPi = new ApplicationUser("Junasdfdf", "Piasdf", "junpi42@gmail.com", "Calle Falsa 123");
-
-                // Seleccionamos un producto para añadirlo (por ejemplo, el segundo de la lista o el primero si no existe un segundo)
-                var someProduct = dbContext.Products.Skip(1).FirstOrDefault() ?? dbContext.Products.First();
-
-                // Creamos el pedido
-                var junPiOrder = new Order(
-                    0,
-                    userJunPi.UserName,
-                    userJunPi.Name + " " + userJunPi.Surname,
-                    userJunPi,
-                    userJunPi.Address,
-                    DateTime.Today,
-                    new List<OrderItem>(),
-                    AppForClothes.Shared.PaymentMethodTypes.PayPal // o el método de pago que quieras
-                );
-
-                // Añadimos un OrderItem a la lista del pedido
-                junPiOrder.OrderItems.Add(new OrderItem(someProduct, 2, junPiOrder));
-
-                dbContext.Orders.Add(junPiOrder);
-            }
+            
 
             // Guardamos los cambios al final
             dbContext.SaveChanges();
