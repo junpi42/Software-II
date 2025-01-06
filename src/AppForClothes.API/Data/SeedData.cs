@@ -250,7 +250,7 @@ namespace AppForClothes.API.Data
             if (!dbContext.Orders.Any(o => o.CustomerUserName == "junpi42@gmai.com"))
             {
                 // Crea la instancia de usuario
-                var userJunPi = new ApplicationUser("Junasdfdf", "Piasdf", "junpi42@gmai.com", "Calle Falsa 123");
+                var userJunPi = new ApplicationUser("Junasdfdf", "Piasdf", "junpi42@gmail.com", "Calle Falsa 123");
 
                 // Seleccionamos un producto para añadirlo (por ejemplo, el segundo de la lista o el primero si no existe un segundo)
                 var someProduct = dbContext.Products.Skip(1).FirstOrDefault() ?? dbContext.Products.First();
