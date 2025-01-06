@@ -41,7 +41,7 @@ namespace AppForClothes.API.Controllers.Orders
             }
 
             // Si se proporciona un ID, buscamos un pedido específico
-            if (id.HasValue)
+            if (id.HasValue && id.Value>0)
             {
                 var orderdto = await ordersQuery
                     .Where(order => order.Id == id) // Filtro adicional por ID

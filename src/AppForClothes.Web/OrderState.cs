@@ -10,6 +10,7 @@ namespace AppForClothes.Web
 {
     public class OrderStateContainer
     {
+        public int OrderIdDetail { get; set; }
         public OrderForCreateDTO Rental { get; private set; } = new OrderForCreateDTO()
         {
             OrderItems = new List<OrderItemDTO>()
