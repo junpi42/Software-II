@@ -206,7 +206,7 @@ namespace AppForClothes.API.Data
         public static void SeedTypesandProducts(ApplicationDbContext dbContext)
         {
             // Lista de nombres de categorías
-            string[] categoryNames = { "Camisetas", "Pantalones", "Accesorios" };
+            string[] categoryNames = { "T-Shirt", "Jeans", "Accessory" };
             List<TypeofClothes> categories = [];
             Product product;
 

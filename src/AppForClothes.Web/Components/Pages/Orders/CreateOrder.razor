@@ -28,7 +28,7 @@
     <!-- Información del Pedido -->
     <div class="card mb-3">
         <div class="card-header">
-            <strong>Información del Pedido</strong>
+            <strong>Order Information</strong>
         </div>
         <div class="card-body">
             <div class="mb-3">
@@ -53,10 +53,10 @@
             </div>
             <div class="d-flex gap-2">
                 <button class="btn btn-primary" type="submit">
-                    Realizar Pedido
+                    Place Order
                 </button>
                 <button class="btn btn-outline-primary" type="button" @onclick="ModificarProductosDelPedido">
-                    Modificar Productos
+                    Modify Products
                 </button>
             </div>
         </div>
@@ -65,13 +65,13 @@
     <!-- Tabla de Ítems del Pedido -->
     <div class="card">
         <div class="card-header">
-            <strong>Productos en el Pedido</strong>
+            <strong>Order Poducts</strong>
         </div>
         <div class="card-body p-0">
             @if (order.OrderItems == null || !order.OrderItems.Any())
             {
                 <div class="p-3">
-                    <p class="text-muted">No hay productos en el pedido.</p>
+                    <p class="text-muted">There is not product .</p>
                 </div>
             }
             else
@@ -79,10 +79,10 @@
                 <table class="table table-striped table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>Producto</th>
-                            <th>Talla</th>
-                            <th>Precio</th>
-                            <th>Cantidad</th>
+                            <th>Product</th>
+                            <th>Size</th>
+                            <th>Price</th>
+                            <th>Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -106,10 +106,10 @@
 
 @if (DialogoAbierto)
 {
-    <Dialog Caption="Confirmar Pedido"
-    Message="¿Deseas confirmar este pedido?"
-    OnClose="@CerrarDialogo"
-    Type="Dialog.Category.SaveNot">
+    <Dialog Caption="Confirm Order"
+            Message="Do you want to confirm this order?"
+            OnClose="@CerrarDialogo"
+            Type="Dialog.Category.SaveNot">
     </Dialog>
 }
 
@@ -152,7 +152,7 @@
             {
                 var resultado = await apiclient.CreateOrderAsync(order);
                 orderState.RentalProcessed();
-                navigationManager.NavigateTo($"/orders/detail/{resultado.Id}");
+                navigationManager.NavigateTo($"/orders/orderdetail");
             }
             catch (ApiException<ValidationProblemDetails> ex)
             {
