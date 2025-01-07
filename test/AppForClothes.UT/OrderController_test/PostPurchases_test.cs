@@ -27,6 +27,19 @@ namespace AppForClothes.UT.OrderController_test
                 new Product("Hat", "Unisex", "OneSize", 0, 5.99m, 9.99m, categories[2], null, null, null),
             };
 
+            var brands = new List<Brand>
+            {
+                new Brand { Id = 1, Name = "Nike" },
+                new Brand { Id = 2, Name = "Adidas" },
+                new Brand { Id = 3, Name = "Puma" }
+            };
+
+            // Asignar marcas a los productos
+            products[0].Brand = brands[0];
+            products[1].Brand = brands[1];
+            products[2].Brand = brands[2];
+
+
             ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
             var order = new Order(
@@ -347,5 +360,13 @@ namespace AppForClothes.UT.OrderController_test
             Assert.Contains("Error! User does not exist.",
                             problemDetails.Errors["CustomerUserName"]);
         }
+
+
+
+
+
+
+
+
     }
 }
