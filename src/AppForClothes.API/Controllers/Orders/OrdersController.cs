@@ -1,8 +1,7 @@
-﻿using AppForClothes.API.Models;
-using AppForClothes.Shared.OrderDTOs;
-
-using Microsoft.AspNetCore.Http;
+﻿using AppForClothes.Shared.OrderDTOs;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 namespace AppForClothes.API.Controllers.Orders
 {
@@ -19,100 +18,46 @@ namespace AppForClothes.API.Controllers.Orders
             _logger = logger;
         }
 
+        
+
         [HttpGet]
         [Route("[action]")]
-        [ProducesResponseType(typeof(IEnumerable<OrderDetailDTO>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType((int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(IList<OrderDetailDTO>), (int)HttpStatusCode.OK)]
         public async Task<ActionResult> GetPurchase(string? username = null, int? id = null)
         {
-            if (_context.Orders == null)
+            // Si no se especifica un filtro, devuelve todas las órdenes automáticamente.
+            IList<OrderDetailDTO> selectOrders = await _context.Orders
+                .Include(order => order.OrderItems) // Incluye los ítems del pedido
+                    .ThenInclude(orderItem => orderItem.Product) // Incluye los productos relacionados
+                .Where(order =>
+                    (string.IsNullOrEmpty(username) || order.CustomerUserName.Equals(username)) // Aplica filtro de username si está presente
+                    && (!id.HasValue || order.Id == id.Value)) // Aplica filtro de ID si está presente
+                .OrderBy(order => order.OrderDate) // Ordena por fecha de pedido
+                .Select(order => new OrderDetailDTO(
+                    order.Id,
+                    order.DeliveryAddress,
+                    order.OrderItems.Select(oi => new OrderItemDTO(
+                        oi.Product.Id,
+                        oi.Product.Name,
+                        oi.Product.PurchasePrice,
+                        oi.Product.Category.Name,
+                        oi.Quantity,
+                        oi.Product.Size
+                    )).ToList(),
+                    order.CustomerUserName,
+                    order.CustomerNameSurname,
+                    order.OrderDate
+                ))
+                .ToListAsync();
+
+            // Si no hay órdenes, registrar advertencia
+            if (!selectOrders.Any())
             {
-                _logger.LogError("Error: Orders table does not exist");
-                return NotFound("Orders table does not exist.");
+                _logger.LogWarning("No orders found matching the given filters.");
             }
 
-            // Construimos la consulta inicial
-            var ordersQuery = _context.Orders.AsQueryable();
-
-            // Filtrar por CustomerUserName si se proporciona
-            if (!string.IsNullOrWhiteSpace(username))
-            {
-                ordersQuery = ordersQuery.Where(order => order.CustomerUserName == username);
-            }
-
-            // Si se proporciona un ID, buscamos un pedido específico
-            if (id.HasValue && id.Value>0)
-            {
-                var orderdto = await ordersQuery
-                    .Where(order => order.Id == id) // Filtro adicional por ID
-                    .Include(order => order.OrderItems)
-                        .ThenInclude(orderItem => orderItem.Product)
-                        .ThenInclude(product => product.Category)
-                    .Select(order => new OrderDetailDTO(
-                        order.Id,
-                        order.DeliveryAddress,
-                        order.OrderItems
-                            .Select(pi => new OrderItemDTO(
-                                pi.Product.Id,
-                                pi.Product.Name,
-                                pi.Product.PurchasePrice,
-                                pi.Product.Category.Name,
-                                pi.Quantity,
-                                pi.Product.Size
-                            ))
-                            .ToList(),
-                        order.CustomerUserName,
-                        order.CustomerNameSurname,
-                        order.OrderDate
-                    ))
-                    .FirstOrDefaultAsync();
-
-                // Si no se encuentra un pedido específico, devolvemos 404
-                if (orderdto == null)
-                {
-                    _logger.LogError($"Error: No order found with ID {id}{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
-                    return NotFound($"No order found with ID {id}{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
-                }
-
-                return Ok(orderdto);
-            }
-            else
-            {
-                // Si no se proporciona un ID, devolvemos todos los pedidos (filtrados por username si aplica)
-                var orders = await ordersQuery
-                    .Include(order => order.OrderItems)
-                        .ThenInclude(orderItem => orderItem.Product)
-                        .ThenInclude(product => product.Category)
-                    .Select(order => new OrderDetailDTO(
-                        order.Id,
-                        order.DeliveryAddress,
-                        order.OrderItems
-                            .Select(pi => new OrderItemDTO(
-                                pi.Product.Id,
-                                pi.Product.Name,
-                                pi.Product.PurchasePrice,
-                                pi.Product.Category.Name,
-                                pi.Quantity,
-                                pi.Product.Size
-                            ))
-                            .ToList(),
-                        order.CustomerUserName,
-                        order.CustomerNameSurname,
-                        order.OrderDate
-                    ))
-                    .ToListAsync();
-
-                // Si no hay pedidos, devolvemos 404
-                if (!orders.Any())
-                {
-                    _logger.LogError($"Error: No orders found{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
-                    return NotFound($"No orders found{(string.IsNullOrWhiteSpace(username) ? "" : $" for username {username}")}");
-                }
-
-                return Ok(orders);
-            }
+            return Ok(selectOrders); // Devuelve la lista de órdenes al cliente
         }
-
 
 
 

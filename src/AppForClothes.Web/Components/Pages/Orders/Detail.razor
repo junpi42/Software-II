@@ -1,199 +1,136 @@
 ﻿@page "/orders/orderdetail"
 @using AppForClothes.Web.API
+
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager NavigationManager
 @inject AppForClochesAPIclient apiclient
-@inject OrderStateContainer orderState
+@inject ILogger<OrderDetailDTO> logger
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @attribute [Authorize]
 
 <h3>Orders</h3>
 
+<!-- Mensaje de Error -->
 @if (!string.IsNullOrEmpty(error))
 {
-    <p>@error</p>
+    <div class="alert alert-danger" role="alert">
+        @error
+    </div>
+}
+
+<!-- Sección de Filtros -->
+<div class="row mb-4">
+    <h4>Filter Orders</h4>
+    <div class="col-md-4">
+        <label for="filterById" class="form-label">Order ID</label>
+        <InputNumber @bind-Value="filterOrderId" class="form-control" id="filterById" min="1" />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button @onclick="SearchOrders" class="btn btn-primary">Search</button>
+    </div>
+</div>
+
+<!-- Tabla de Pedidos -->
+@if (allPurchases == null)
+{
+    <p>Loading orders...</p>
+}
+else if (allPurchases.Count == 0)
+{
+    <p>No orders found.</p>
 }
 else
 {
-    <h4>Search by Order ID</h4>
-    <div class="mb-3">
-        <input type="number" class="form-control" placeholder="Enter Order ID" @bind="SearchOrderId" />
-        <button type="button" @onclick="SearchOrderById" class="btn btn-primary" id="searchButton">Search orders</button>
-    </div>
-
-    <!-- Si NO se especifica ID o es 0, mostramos todos los pedidos -->
-    @if (PurchaseId == 0)
-    {
-        <h4>All Orders</h4>
-        <table class="table">
-            <thead>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer Name</th>
+                <th>Total Items</th>
+                <th>Total Price (€)</th>
+                <th>Order Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in allPurchases)
+            {
                 <tr>
-                    <th>Order ID</th>
-                    <th>Customer Name</th>
-                    <th>Total Items</th>
-                    <th>Total Price (€)</th>
-                    <th>Action</th>
+                    <td>@order.Id</td>
+                    <td>@order.CustomerFullName</td>
+                    <td>@order.OrderItems.Sum(i => i.Quantity)</td>
+                    <td>@order.TotalPrice.ToString("F2") €</td>
+                    <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
                 </tr>
-            </thead>
-            <tbody>
-                @if (AllPurchases != null)
-                {
-                    @foreach (var order in AllPurchases)
-                    {
-                        <tr>
-                            <td>@order.Id</td>
-                            <td>@order.CustomerFullName</td>
-                            <td>@order.OrderItems.Sum(i => i.Quantity)</td>
-                            <td>@order.TotalPrice</td>
-                            <td>
-                                <!-- Botón o enlace para ver detalles -->
-                                <button class="btn btn-primary" @onclick="() => NavigateToOrderDetails(order.Id)">View Details</button>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <!-- Si se especifica un ID, mostramos UN pedido -->
-        @if (SinglePurchase != null)
-        {
-            <h4>Order ID: @SinglePurchase.Id</h4>
-            <p>Customer: @SinglePurchase.CustomerFullName</p>
-            <p>Delivery Address: @SinglePurchase.DeliveryAddress</p>
-            <p>Payment Method: @SinglePurchase.PaymentMethod</p>
-
-            <h5>Order Items</h5>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Item Name</th>
-                        <th>Type</th>
-                        <th>Price (€)</th>
-                        <th>Quantity</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in SinglePurchase.OrderItems)
-                    {
-                        <tr>
-                            <td>@item.Name</td>
-                            <td>@item.Type</td>
-                            <td>@item.PriceForPurchase</td>
-                            <td>@item.Quantity</td>
-                        </tr>
-                    }
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th colspan="2">Total Price</th>
-                        <td colspan="2">@SinglePurchase.TotalPrice €</td>
-                    </tr>
-                </tfoot>
-            </table>
-        }
-    }
+            }
+        </tbody>
+    </table>
 }
 
 @code {
-    [Parameter]
-    [SupplyParameterFromQuery]
-    public int PurchaseId { get; set; }
-
-    private List<OrderDetailDTO> AllPurchases { get; set; } = new();
-    private OrderDetailDTO SinglePurchase { get; set; }
+    private ICollection<OrderDetailDTO> allPurchases;
     private string error = "";
-    private int SearchOrderId; // ID ingresado por el usuario
-
-    [CascadingParameter]
-    private Task<AuthenticationState>? authenticationState { get; set; }
-
-    private async Task SearchOrderById()
-    {
-        try
-        {
-            string userName = (await authenticationState).User.Identity.Name;
-
-            // Llamar a la API para buscar un pedido específico
-            var result = await apiclient.GetPurchaseAsync(userName, SearchOrderId);
-            SinglePurchase = result.FirstOrDefault();
-
-            if (SinglePurchase != null)
-            {
-                PurchaseId = SinglePurchase.Id;
-                SinglePurchase.TotalPrice = SinglePurchase.OrderItems.Sum(pi => pi.Quantity * pi.PriceForPurchase);
-            }
-            else
-            {
-                error = $"No purchase found with ID={SearchOrderId}";
-            }
-        }
-        catch (ApiException ex)
-        {
-            error = $"Error searching order by ID: {ex.Message}";
-        }
-    }
-
-    private void NavigateToOrderDetails(int orderId)
-    {
-        orderState.OrderIdDetail = orderId;
-        NavigationManager.NavigateTo($"/orders/details");
-    }
+    private int? filterOrderId;
 
     protected override async Task OnInitializedAsync()
     {
-        if (authenticationState is not null)
+        await LoadOrders();
+    }
+
+
+    private async Task LoadOrders()
+    {
+        try
         {
-            var authState = await authenticationState;
-            var user = authState?.User;
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-            // Si el usuario está autenticado
-            if (user?.Identity?.IsAuthenticated == true)
-            {
-                try
-                {
-                    string userName = user.Identity.Name;
-
-                    // Llamar a la API para obtener todos los pedidos si el ID es 0
-                    var result = await apiclient.GetPurchaseAsync(userName, PurchaseId);
-
-                    if (PurchaseId == 0)
-                    {
-                        AllPurchases = result.ToList();
-
-                        foreach (var order in AllPurchases)
-                        {
-                            order.TotalPrice = order.OrderItems.Sum(pi => pi.Quantity * pi.PriceForPurchase);
-                        }
-                    }
-                    else
-                    {
-                        SinglePurchase = result.FirstOrDefault();
-
-                        if (SinglePurchase != null)
-                        {
-                            SinglePurchase.TotalPrice = SinglePurchase.OrderItems.Sum(pi => pi.Quantity * pi.PriceForPurchase);
-                        }
-                        else
-                        {
-                            error = $"No purchase found with ID={PurchaseId}";
-                        }
-                    }
-                }
-                catch (ApiException exception)
-                {
-                    error = $"Error! You are not authorized to see these purchases or no purchase exists. Exception: {exception.Message}";
-                }
-            }
-            else
+            if (user?.Identity?.IsAuthenticated != true)
             {
                 error = "User is not authenticated.";
+                allPurchases = new List<OrderDetailDTO>();
+                return;
             }
+
+            string userName = user.Identity.Name;
+            allPurchases = await apiclient.GetOrdersAsync(userName, null);
         }
-        else
+        catch (ApiException ex)
         {
-            error = "Authentication state is not available.";
+            error = "Error: Unable to load orders, please try again later.";
+            logger.LogError($"{DateTime.Now} Error loading orders: {ex.Message}");
+            allPurchases = new List<OrderDetailDTO>();
         }
+    }
+
+    /// <summary>
+    /// Método llamado al hacer clic en el botón de búsqueda para filtrar los pedidos por ID.
+    /// </summary>
+    private async Task SearchOrders()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user?.Identity?.IsAuthenticated != true)
+            {
+                error = "User is not authenticated.";
+                allPurchases = new List<OrderDetailDTO>();
+                return;
+            }
+
+            string userName = user.Identity.Name;
+
+            allPurchases = await apiclient.GetOrdersAsync(username: userName, filterOrderId);
+
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to search products, please try again later.";
+            logger.LogError($"{DateTime.Now} Error searching products: {ex.Message}");
+            allPurchases = new List<OrderDetailDTO>();
+        }
+        StateHasChanged();
     }
 }

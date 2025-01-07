@@ -58,7 +58,7 @@ else
         try
         {
             // Llamar a la API para obtener los detalles del pedido
-            order = (await apiclient.GetPurchaseAsync(null, orderState.OrderIdDetail)).FirstOrDefault();
+            order = (await apiclient.GetOrdersAsync(null, orderState.OrderIdDetail)).FirstOrDefault();
 
             if (order == null)
             {

@@ -107,9 +107,9 @@
 @if (DialogoAbierto)
 {
     <Dialog Caption="Confirmar Pedido"
-            Message="¿Deseas confirmar este pedido?"
-            OnClose="@CerrarDialogo"
-            Type="Dialog.Category.SaveNot">
+    Message="¿Deseas confirmar este pedido?"
+    OnClose="@CerrarDialogo"
+    Type="Dialog.Category.SaveNot">
     </Dialog>
 }
 
@@ -118,7 +118,8 @@
 
     private decimal TotalPrice => order.OrderItems.Sum(item => item.Quantity * item.PriceForPurchase);
 
-    private bool DialogoAbierto = false;
+    // private bool DialogoAbierto = false;
+    private bool DialogoAbierto;
     private List<string> errors = new List<string>();
     private bool hideErrors => errors.Count == 0;
 
@@ -141,7 +142,7 @@
     private async Task CerrarDialogo(bool confirmado)
     {
         DialogoAbierto = false;
-
+        
         if (confirmado)
         {
             errors.Clear();
