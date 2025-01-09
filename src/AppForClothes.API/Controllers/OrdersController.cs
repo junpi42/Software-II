@@ -209,7 +209,7 @@ namespace AppForClothes.API.Controllers
                 var orderDetail = new OrderDetailDTO(
                     order.Id,
                     order.DeliveryAddress,
-                    order.OrderItems.Select(oi => new OrderItemDTO(
+                    order.OrderItems.Select(oi => new OrderItemDTO( 
                         oi.Product?.Id ?? 0, // Validar si el producto es null
                         oi.Product?.Name ?? "Unknown", // Validar si el nombre es null
                         oi.Product?.PurchasePrice ?? 0m, // Validar si el precio es null
