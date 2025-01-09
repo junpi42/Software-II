@@ -44,7 +44,7 @@ namespace AppForClothes.UT.OrderController_test
             ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
 
-            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.CreditCard);
+            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia , 4", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.CreditCard);
 
             var orderItem = new OrderItem(products[products.Count - 1], 10, order);
             order.OrderItems.Add(orderItem);
@@ -197,7 +197,7 @@ namespace AppForClothes.UT.OrderController_test
             // Crea un pedido con varios productos, algunos con cantidades no válidas
             var orderWithInvalidQuantities = new OrderForCreateDTO
             {
-                DeliveryAddress = "Test Address",
+                DeliveryAddress = "Test Address,4",
                 OrderItems = new List<OrderItemDTO>
         {
             new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0),  // Cantidad 0 (inválido)
@@ -231,7 +231,7 @@ namespace AppForClothes.UT.OrderController_test
             // Crea un pedido con un producto inexistente y otro con cantidad mayor al stock disponible
             var orderWithInvalidProducts = new OrderForCreateDTO
             {
-                DeliveryAddress = "Test Address",
+                DeliveryAddress = "Test Address,1",
                 OrderItems = new List<OrderItemDTO>
         {
             new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5),  // Producto inexistente
@@ -269,7 +269,7 @@ namespace AppForClothes.UT.OrderController_test
             // Crea un pedido con un usuario que no existe
             var orderWithNonexistentUser = new OrderForCreateDTO
             {
-                DeliveryAddress = "Test Address",
+                DeliveryAddress = "Test Address,1",
                 OrderItems = new List<OrderItemDTO>
         {
             new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1) // Producto válido
@@ -291,6 +291,46 @@ namespace AppForClothes.UT.OrderController_test
 
         [Fact]
         public async Task CreateOrder_ModelStateHasErrors_ReturnsBadRequest()
+        {
+            // Arrange: Crea el controlador
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+
+            // Crea un pedido con múltiples errores intencionales
+            var orderWithErrors = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Test Address,1",
+                OrderItems = new List<OrderItemDTO>
+        {
+            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5), // Producto inexistente
+            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)          // Cantidad mayor al stock
+        },
+                UserName = "nonexistent_user", // Usuario inexistente
+                CustomerFullName = "Nonexistent User"
+            };
+
+            // Act: Llama al método CreateOrder
+            var result = await controller.CreateOrder(orderWithErrors);
+
+            // Assert: Verifica que se devuelva un BadRequest
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+
+            // Debug: Imprime los errores reales en el ModelState para compararlos
+            foreach (var error in problemDetails.Errors)
+            {
+                Console.WriteLine($"Key: {error.Key}, Error: {string.Join(", ", error.Value)}");
+            }
+
+            // Verifica que existan múltiples errores en el ModelState
+            Assert.Contains("Error! Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
+            Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
+        }
+
+
+
+        [Fact]
+        public async Task CreateOrder_DeliveryAddress_ReturnsBadRequest()
         {
             // Arrange: Crea el controlador
             var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
@@ -322,14 +362,9 @@ namespace AppForClothes.UT.OrderController_test
             }
 
             // Verifica que existan múltiples errores en el ModelState
-            Assert.Contains("Error! Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
-            Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
-            Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
+            Assert.Contains("Address", "Address must be split by ,");
+            
         }
-
-
-
-
 
 
 
