@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="AppForClothes.API.Models.Restock">
+    <Position X="7" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABAAAAAAAAAAAQgCAAAEAAAAAAwIAAAAAAAAQAAAA=</HashCode>
+      <FileName>Models\Restock.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="ApplicationUser" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="RestockProducts" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Product">
+    <Position X="0.75" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gQACAAAAAAEAgASAgABAAAQAAAAAAIAAAAAAgAABCAA=</HashCode>
+      <FileName>Models\Product.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Brand" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="ProductsSupplied" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.ProductSupplied">
+    <Position X="4" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAACAAAIAAAAAIAAgAAAAAAAAAAAgIAAAAAAAAAgAAA=</HashCode>
+      <FileName>Models\ProductSupplied.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Supplier" />
+      <Property Name="Product" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="RestockProducts" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Supplier">
+    <Position X="8" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAACAAAAAggAAAAAQAAAAAAIEAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Supplier.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="ProductSupplied" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.RestockProduct">
+    <Position X="3.75" Y="2.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAIAAAAAAAAgAAIAEAIAABAAIEAAAAAgAAAAAA=</HashCode>
+      <FileName>Models\RestockProduct.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="ProductSupplied" />
+      <Property Name="Restock" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="AppForClothes.API.Models.ApplicationUser">
+    <Position X="9.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABAAAAAAAAAgAAAAAQABAAAAIACAAgAAAAAAAA=</HashCode>
+      <FileName>Models\ApplicationUser.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AppForClothes.API.Models.Brand">
+    <Position X="0.75" Y="3" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAgAAAAAQAAAAAAIAAAAAAAAAAAAQ=</HashCode>
+      <FileName>Models\Brand.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Products" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
