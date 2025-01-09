@@ -117,6 +117,12 @@ namespace AppForClothes.API.Controllers
                 ModelState.AddModelError("OrderItems", "Error! You must include at least one product in the order.");
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
+            if (!orderForCreate.DeliveryAddress.Contains(",")) 
+    
+            {
+                ModelState.AddModelError("Address","Address must be split by ,");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
 
             // Validar productos y verificar cantidades disponibles
             foreach (var item in orderForCreate.OrderItems)
