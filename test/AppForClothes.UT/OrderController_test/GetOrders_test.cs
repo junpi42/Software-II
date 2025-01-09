@@ -1,12 +1,21 @@
-﻿using AppForClothes.API.Models;
-using AppForClothes.API.Data;
+﻿using AppForClothes.API.Controllers.Orders;
+using AppForClothes.API.Models;
 using AppForClothes.Shared.OrderDTOs;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
-using AppForClothes.API.Controllers.Orders;
 
+using AppForClothes.API.Controllers.Orders;
+using AppForClothes.API.Models;
+using AppForClothes.Shared.OrderDTOs;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Moq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace AppForClothes.UT.OrderController_test
 {
@@ -65,9 +74,9 @@ namespace AppForClothes.UT.OrderController_test
         [Theory]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        [InlineData(0, typeof(NotFoundResult))] // Caso: ID inválido
-        [InlineData(999, typeof(NotFoundResult))] // Caso: Orden no existe
-        [InlineData(1, typeof(OkObjectResult))] // Caso: Orden existe
+        [InlineData(0, typeof(OkObjectResult))]   // Caso: ID inválido
+        [InlineData(999, typeof(OkObjectResult))] // Caso: Orden no existe
+        [InlineData(1, typeof(OkObjectResult))]   // Caso: Orden existe
         public async Task GetPurchase_VariousCases_Test(int id, Type expectedResponseType)
         {
             // Arrange
@@ -77,12 +86,26 @@ namespace AppForClothes.UT.OrderController_test
             var result = await controller.GetPurchase(username: null, id);
 
             // Assert
-            Assert.IsType(expectedResponseType, result);
+            Assert.IsType<OkObjectResult>(result); // Siempre esperamos OkObjectResult
 
-            if (result is OkObjectResult okResult && id == 1)
+            var okResult = result as OkObjectResult;
+            Assert.NotNull(okResult);
+
+            var purchaseDTOs = Assert.IsType<List<OrderDetailDTO>>(okResult.Value);
+
+            if (id == 1)
             {
-                var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
-                Assert.Single(purchaseDTO.OrderItems); // Valida un solo OrderItem
+                // Cuando el ID existe, esperamos una lista con un solo OrderDetailDTO
+                Assert.Single(purchaseDTOs);
+
+                var singleOrder = purchaseDTOs.First();
+                Assert.Equal(id, singleOrder.Id);
+                Assert.Single(singleOrder.OrderItems); // Verifica que tenga un único OrderItem
+            }
+            else
+            {
+                // Cuando el ID es inválido o no existe, esperamos una lista vacía
+                Assert.Empty(purchaseDTOs);
             }
         }
 
@@ -99,10 +122,15 @@ namespace AppForClothes.UT.OrderController_test
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var orders = Assert.IsAssignableFrom<IEnumerable<OrderDetailDTO>>(okResult.Value);
+            var orders = Assert.IsType<List<OrderDetailDTO>>(okResult.Value);
 
-            // Puedes añadir más asertos, por ejemplo validar que se devuelven pedidos
+            // Valida que se esté recibiendo al menos un pedido
             Assert.NotEmpty(orders);
+
+            // Opcional: Verificar que el pedido inicial esté presente
+            var initialOrder = orders.FirstOrDefault(o => o.Id == 1);
+            Assert.NotNull(initialOrder);
+            Assert.Single(initialOrder.OrderItems);
         }
 
         [Fact]
@@ -123,10 +151,13 @@ namespace AppForClothes.UT.OrderController_test
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
+            var purchaseDTOs = Assert.IsType<List<OrderDetailDTO>>(okResult.Value);
 
-            // Verifica que la lista de OrderItems esté vacía
-            Assert.Empty(purchaseDTO.OrderItems);
+            // Esperamos una lista con un solo OrderDetailDTO
+            var singleOrder = Assert.Single(purchaseDTOs);
+
+            // Verifica que la lista de OrderItems en ese pedido esté vacía
+            Assert.Empty(singleOrder.OrderItems);
         }
 
         [Fact]
@@ -138,9 +169,12 @@ namespace AppForClothes.UT.OrderController_test
             var controller = CreateController();
 
             // Crear un pedido con múltiples OrderItems
-            var order = new Order("MultiUser", "Multi Name", null, "Multi Address", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.Cash);
+            var order = new Order("MultiUser", "Multi Name", null, "Multi Address", DateTime.Today,
+                                  new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.Cash);
+
             var orderItem1 = new OrderItem(_context.Products.First(), 2, order);
             var orderItem2 = new OrderItem(_context.Products.Skip(1).First(), 3, order);
+
             order.OrderItems.Add(orderItem1);
             order.OrderItems.Add(orderItem2);
 
@@ -152,13 +186,12 @@ namespace AppForClothes.UT.OrderController_test
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
+            var purchaseDTOs = Assert.IsType<List<OrderDetailDTO>>(okResult.Value);
+            var singleOrder = Assert.Single(purchaseDTOs);
 
-            // Verifica que la lista de OrderItems tenga dos elementos
-            Assert.Equal(2, purchaseDTO.OrderItems.Count);
+            Assert.Equal(order.Id, singleOrder.Id);
+            Assert.Equal(2, singleOrder.OrderItems.Count);
         }
-
-       
 
         // Método auxiliar para crear el controlador
         private OrdersController CreateController()
