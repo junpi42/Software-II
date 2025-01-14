@@ -34,6 +34,22 @@
             OrderItems = orderItems;
         }
 
+        public Product(int id, string name, string gender, string size, TypeofClothes category, int quantity, decimal purchasePrice, decimal sellPrice, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems, Brand brand)
+        {
+            Id = id;
+            Name = name;
+            Gender = gender;
+            Size = size;
+            Category = category;
+            Quantity = quantity;
+            PurchasePrice = purchasePrice;
+            SellPrice = sellPrice;
+            PromotedProducts = promotedProducts;
+            ProductsSupplied = productsSupplied;
+            OrderItems = orderItems;
+            Brand = brand;
+        }
+
         public int Id { get; set; }
 
         [StringLength(50, ErrorMessage = "Name cannot be longer than 50 characters.")]

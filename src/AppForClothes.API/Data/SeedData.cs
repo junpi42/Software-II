@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using System.Drawing.Drawing2D;
 
 namespace AppForClothes.API.Data
 {
@@ -209,6 +210,7 @@ namespace AppForClothes.API.Data
             string[] categoryNames = { "Camisetas", "Pantalones", "Accesorios" };
             List<TypeofClothes> categories = [];
             Product product;
+            Brand brand;
 
             foreach (string name in categoryNames)
             {
@@ -218,19 +220,21 @@ namespace AppForClothes.API.Data
                     categories.Add(new TypeofClothes(name));
                 else
                     categories.Add(categoria);
-
             }
 
+            brand = new Brand("Addidas");
+
             dbContext.SaveChanges();
-            if(dbContext.Products.FirstOrDefault(m => m.Name == "Jomashirt") == null)
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Jomashirt") == null)
             {
-                product = new Product(0, "Jomashirt", "Male", "M", 20, 9.99m, 9.99m, categories[0],null,null,null);
+                product = new Product(0, "Jomashirt", "Male", "M", categories[0], 20, 9.99m, 9.99m, null, null, null, brand);
+
                 dbContext.Products.Add(product);
             }
 
             if (dbContext.Products.FirstOrDefault(m => m.Name == "WideJeans") == null)
             {
-                product = new Product(0, "WideJeans", "Female", "S", 5, 10.99m, 10.99m, categories[1], null, null, null);
+                product = new Product(0, "WideJeans", "Female", "S", categories[1], 5, 10.99m, 10.99m, null, null, null, brand);
                 dbContext.Products.Add(product);
             }
             dbContext.SaveChanges();

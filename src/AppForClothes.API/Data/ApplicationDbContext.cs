@@ -37,13 +37,6 @@ namespace AppForClothes.API.Data
         public DbSet<TypeofClothes> TypeofClothes { get; set; }
 
 
-        protected override void OnModelCreating(ModelBuilder builder)
-        {
-            base.OnModelCreating(builder);
-
-            builder.Entity<ProductSupplied>().HasKey(pi => new { pi.SupplierId, pi.ProductId });
-            builder.Entity<RestockProduct>().HasKey(pi => new { pi.ProductSuppliedId, pi.RestockId });
-
-        }
+        
     }
 }

@@ -16,7 +16,7 @@ namespace AppForClothes.API.Models
         public ProductSupplied(int productId, string supplierId, Supplier supplier, Product product)
         {
             ProductId = productId;
-            SupplierId = supplierId;
+            
             Supplier = supplier;
             Product = product;
         }
@@ -25,7 +25,7 @@ namespace AppForClothes.API.Models
 
         public int ProductId { get; set; }
 
-        public string SupplierId { get; set; }
+        
 
         public Supplier Supplier { get; set; }
 
