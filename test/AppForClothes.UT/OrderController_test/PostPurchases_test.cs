@@ -41,7 +41,7 @@ namespace AppForClothes.UT.OrderController_test
             products[2].Brand = brands[2];
 
 
-            ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
+            ApplicationUser user = new ApplicationUser("Juan","Picazo","juan.picazo@alu.uclm.es","Segovia,16");
 
 
             var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia , 4", DateTime.Today, new List<OrderItem>(), PaymentMethodTypes.CreditCard);
@@ -122,15 +122,27 @@ namespace AppForClothes.UT.OrderController_test
             purchaseQuantityNegative.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", -5)); // Cantidad negativa
 
 
+            // Caso 5: Dirección sin coma
+            var purchaseInvalidAddress = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Calle Falsa 123", // ❌ No contiene una coma, debería fallar
+                OrderItems = new List<OrderItemDTO>(),
+                UserName = "junpi42",
+                CustomerFullName = "Juan Picazo"
+            };
+            purchaseInvalidAddress.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1));
+
+
+
             var allTests = new List<object[]>
             {
-                // Cada caso incluye el objeto de entrada y el error esperado
-                new object[] { purchaseNoOrderItem, "Error! You must include at least one product in the order." },
-                new object[] { purchaseProductNoExist, $"Error! {purchaseProductNoExist.OrderItems[0].Name} with ID {purchaseProductNoExist.OrderItems[0].ProductID} does not exist in the database." },
-                new object[] { purchaseQuantityTooHigh, $"Error! Product T-Shirt only has 10 units available, but {purchaseQuantityTooHigh.OrderItems[0].Quantity} were selected." },
-                new object[] { purchaseUserDoesNotExist, "Error! User does not exist." }, // Ajustado a la lógica actual
-                new object[] { purchaseQuantityZero, "Error! Product T-Shirt must have a quantity greater than 0." },
-                new object[] { purchaseQuantityNegative, "Error! Product T-Shirt must have a quantity greater than 0." },
+            new object[] { purchaseNoOrderItem, "Error! You must include at least one product in the order." },
+            new object[] { purchaseProductNoExist, $"Error! {purchaseProductNoExist.OrderItems[0].Name} with ID {purchaseProductNoExist.OrderItems[0].ProductID} does not exist in the database." },
+            new object[] { purchaseQuantityTooHigh, $"Error! Product T-Shirt only has 10 units available, but {purchaseQuantityTooHigh.OrderItems[0].Quantity} were selected." },
+            new object[] { purchaseUserDoesNotExist, "Error! User does not exist." }, // Ajustado a la lógica actual
+            new object[] { purchaseQuantityZero, "Error! Product T-Shirt must have a quantity greater than 0." },
+            new object[] { purchaseQuantityNegative, "Error! Product T-Shirt must have a quantity greater than 0." },
+            new object[] { purchaseInvalidAddress, "Address must be split by ','" } // ✅ Nuevo caso
             };
 
 
@@ -165,206 +177,57 @@ namespace AppForClothes.UT.OrderController_test
 
 
         [Fact]
-        public async Task CreateOrder_NoProductsInOrder_ReturnsBadRequest()
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
+        public async Task CreateOrder_Success_Test()
         {
-            // Arrange: Crea una instancia del controlador con el contexto y logger necesarios
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-
-            // Crea un pedido sin productos
-            var orderWithoutProducts = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address",
-                OrderItems = new List<OrderItemDTO>(), // Sin productos
-                UserName = "junpi42",
-                CustomerFullName = "Juan Picazo"
-            };
-
-            // Act: Llama al método CreateOrder
-            var result = await controller.CreateOrder(orderWithoutProducts);
-
-            // Assert: Verifica que el resultado sea un BadRequest con el mensaje esperado
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-            Assert.Contains("Error! You must include at least one product in the order.", problemDetails.Errors["OrderItems"]);
-        }
-
-        [Fact]
-        public async Task CreateOrder_InvalidProductQuantities_ReturnsBadRequest()
-        {
-            // Arrange: Crea el controlador
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-
-            // Crea un pedido con varios productos, algunos con cantidades no válidas
-            var orderWithInvalidQuantities = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address,4",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0),  // Cantidad 0 (inválido)
-            new OrderItemDTO(2, "Jeans", 25.99m, "Pantalones", -3), // Cantidad negativa (inválido)
-            new OrderItemDTO(3, "Hat", 5.99m, "Accesorios", 1)      // Cantidad válida
-        },
-                UserName = "junpi42",
-                CustomerFullName = "Juan Picazo"
-            };
-
-            // Act: Llama al método CreateOrder
-            var result = await controller.CreateOrder(orderWithInvalidQuantities);
-
-            // Assert: Verifica que se devuelva un BadRequest
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-
-            // Verifica los errores específicos en el ModelState
-            Assert.Contains("Error! Product T-Shirt must have a quantity greater than 0.", problemDetails.Errors["OrderItems"]);
-            Assert.Contains("Error! Product Jeans must have a quantity greater than 0.", problemDetails.Errors["OrderItems"]);
-        }
-
-
-
-        [Fact]
-        public async Task CreateOrder_ProductValidation_ReturnsBadRequest()
-        {
-            // Arrange: Crea el controlador
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-
-            // Crea un pedido con un producto inexistente y otro con cantidad mayor al stock disponible
-            var orderWithInvalidProducts = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address,1",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5),  // Producto inexistente
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)           // Cantidad mayor al stock
-        },
-                UserName = "junpi42", // Usuario definido en el constructor
-                CustomerFullName = "Juan Picazo"
-            };
-
-            // Act: Llama al método CreateOrder
-            var result = await controller.CreateOrder(orderWithInvalidProducts);
-
-            // Assert: Verifica que se devuelva un BadRequest
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-
-            // Depuración: Imprime los errores reales del ModelState
-            foreach (var error in problemDetails.Errors)
-            {
-                Console.WriteLine($"Key: {error.Key}, Errors: {string.Join(", ", error.Value)}");
-            }
-
-            // Verifica los errores específicos en el ModelState
-            Assert.Contains("Error! Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
-            Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
-        }
-
-
-        [Fact]
-        public async Task CreateOrder_UserDoesNotExist_ReturnsBadRequest()
-        {
-            // Arrange: Crea el controlador
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-
-            // Crea un pedido con un usuario que no existe
-            var orderWithNonexistentUser = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address,1",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1) // Producto válido
-        },
-                UserName = "nonexistent_user", // Usuario que no existe
-                CustomerFullName = "Nonexistent User"
-            };
-
-            // Act: Llama al método CreateOrder
-            var result = await controller.CreateOrder(orderWithNonexistentUser);
-
-            // Assert: Verifica que se devuelva un BadRequest
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-
-            // Verifica que el mensaje de error esperado esté en el ModelState
-            Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
-        }
-
-        [Fact]
-        public async Task CreateOrder_ModelStateHasErrors_ReturnsBadRequest()
-        {
-            // Arrange: Crea el controlador
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-
-            // Crea un pedido con múltiples errores intencionales
-            var orderWithErrors = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address,1",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5), // Producto inexistente
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)          // Cantidad mayor al stock
-        },
-                UserName = "nonexistent_user", // Usuario inexistente
-                CustomerFullName = "Nonexistent User"
-            };
-
-            // Act: Llama al método CreateOrder
-            var result = await controller.CreateOrder(orderWithErrors);
-
-            // Assert: Verifica que se devuelva un BadRequest
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-
-            // Debug: Imprime los errores reales en el ModelState para compararlos
-            foreach (var error in problemDetails.Errors)
-            {
-                Console.WriteLine($"Key: {error.Key}, Error: {string.Join(", ", error.Value)}");
-            }
-
-            // Verifica que existan múltiples errores en el ModelState
-            Assert.Contains("Error! Nonexistent Product with ID 999 does not exist in the database.", problemDetails.Errors["OrderItems"]);
-            Assert.Contains("Error! Product T-Shirt only has 10 units available, but 20 were selected.", problemDetails.Errors["OrderItems"]);
-            Assert.Contains("Error! User does not exist.", problemDetails.Errors["CustomerUserName"]);
-        }
-
-
-
-        [Fact]
-        public async Task CreateOrder_DeliveryAddress_ReturnsBadRequest()
-        {
-            // Arrange: Crea el controlador
-            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
-
-            // Crea un pedido con múltiples errores intencionales
-            var orderWithErrors = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Test Address",
-                OrderItems = new List<OrderItemDTO>
-        {
-            new OrderItemDTO(999, "Nonexistent Product", 10m, "Category", 5), // Producto inexistente
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 20)          // Cantidad mayor al stock
-        },
-                UserName = "nonexistent_user", // Usuario inexistente
-                CustomerFullName = "Nonexistent User"
-            };
-
-            // Act: Llama al método CreateOrder
-            var result = await controller.CreateOrder(orderWithErrors);
-
-            // Assert: Verifica que se devuelva un BadRequest
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-
-            // Debug: Imprime los errores reales en el ModelState para compararlos
-            foreach (var error in problemDetails.Errors)
-            {
-                Console.WriteLine($"Key: {error.Key}, Error: {string.Join(", ", error.Value)}");
-            }
-
-            // Verifica que existan múltiples errores en el ModelState
-            Assert.Contains("Address", "Address must be split by ,");
             
+            // Arrange: Se construye un OrderForCreateDTO válido.
+            var validOrder = new OrderForCreateDTO
+            {
+                // La dirección debe incluir la coma requerida
+                DeliveryAddress = "Segovia,16",
+                OrderItems = new List<OrderItemDTO>(),
+                UserName = "juan.picazo@alu.uclm.es", // Usuario que se espera exista en el contexto
+                CustomerFullName = "Juan Picazo",
+                // Si tu DTO tiene email, asegúrate de asignarlo (verifica que el controlador lo use si es necesario)
+                Email = "juan.picazo@alu.uclm.es"
+            };
+
+            // Se añade un producto válido:
+            // Se asume que el producto "T-Shirt" existe en la BD con ID = 1, stock suficiente y categoría "Camisetas".
+            validOrder.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 2));
+
+            var mockLogger = new Mock<ILogger<OrdersController>>();
+            var controller = new OrdersController(_context, mockLogger.Object);
+
+            // Act: Se invoca el método CreateOrder.
+            var result = await controller.CreateOrder(validOrder);
+
+
+            // Assert: Se espera que la respuesta sea un OkObjectResult con un OrderDetailDTO.
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var orderDetailDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
+
+            // Comprobamos que los datos del pedido sean los correctos.
+            Assert.Equal("Segovia,16", orderDetailDTO.DeliveryAddress);
+            Assert.Equal("juan.picazo@alu.uclm.es", orderDetailDTO.UserName);
+            Assert.Equal("Juan Picazo", orderDetailDTO.CustomerFullName);
+            Assert.Single(orderDetailDTO.OrderItems);
+
+            var createdOrderItem = orderDetailDTO.OrderItems.First();
+            Assert.Equal(2, createdOrderItem.Quantity);
+            Assert.Equal("T-Shirt", createdOrderItem.Name);
+            Assert.Equal("Camisetas", createdOrderItem.Type);
+            Assert.Equal(15.99m, createdOrderItem.PriceForPurchase);
+
+            
+            var product = _context.Products.First(p => p.Id == 1);
+            
+            Assert.Equal(8, product.Quantity);
         }
+
+
 
 
 

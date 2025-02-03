@@ -29,12 +29,7 @@ namespace AppForClothes.API.Models
             UserName = userName;
             
         }
-        public ApplicationUser(string name, string surname, string userName, string address,string email)
-        {
-
-           Email = email;
-
-        }
+       
 
         public ApplicationUser(string name, string surname,string address, string userName, float totalSpending):this(name,surname,userName,address)
         {
