@@ -55,7 +55,7 @@ namespace AppForClothes.UIT.Order
         [InlineData(Name1, Category1, Genre1, Size1, Price1, stock1,"Male","")]
         [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2,"","Pantalones")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void AF1_FilterClothes_UC_2_UC_documentoTestPlanPorDefinir(string name, string category, string genre, string size, string price, string stock, string filterGenre, string Type)
+        public void AF1_FilterClothes_UC_2_UC_listProductForOrder(string name, string category, string genre, string size, string price, string stock, string filterGenre, string Type)
         {
             Precondition();
             listClothesForPurchasePO.SearchClothes(filterGenre, Type);
@@ -67,7 +67,7 @@ namespace AppForClothes.UIT.Order
 
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void Add_RemoveFromCart()
+        public void Add_RemoveItemFromCart()
         {
             // Precondición: Iniciar sesión y acceder a la página correspondiente
             Precondition();
