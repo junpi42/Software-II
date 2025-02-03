@@ -78,6 +78,12 @@ namespace AppForClothes.API.Controllers.Orders
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
+            if (!orderForCreate.DeliveryAddress.Contains(","))
+            {
+                ModelState.AddModelError("Address", "Address must be split by ','");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
             // Validar productos y verificar cantidades disponibles
             foreach (var item in orderForCreate.OrderItems)
             {
@@ -87,7 +93,6 @@ namespace AppForClothes.API.Controllers.Orders
                     continue;
                 }
 
-                // Incluir la categoría al buscar el producto
                 var product = await _context.Products
                     .Include(p => p.Category)
                     .FirstOrDefaultAsync(p => p.Id == item.ProductID);
@@ -105,7 +110,7 @@ namespace AppForClothes.API.Controllers.Orders
             }
 
             // Verificar usuario
-            var user = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == orderForCreate.Email);
+            var user = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == orderForCreate.UserName);
             if (user == null)
             {
                 ModelState.AddModelError("CustomerUserName", "Error! User does not exist.");
@@ -146,16 +151,7 @@ namespace AppForClothes.API.Controllers.Orders
 
             // Guardar el pedido en la base de datos
             _context.Orders.Add(order);
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError("SaveChangesError", "An error occurred while saving the order.");
-                _logger.LogCritical($"Exception while saving the order: {ex.Message}");
-                return Conflict(new ValidationProblemDetails(ModelState));
-            }
+            await _context.SaveChangesAsync();
 
             // Crear y devolver el DTO del pedido
             try
@@ -177,19 +173,11 @@ namespace AppForClothes.API.Controllers.Orders
                     order.OrderDate
                 );
 
-                return CreatedAtAction("GetPurchase", new { id = order.Id }, orderDetail);
-            }
-            catch (NullReferenceException ex)
-            {
-                _logger.LogError(ex, "Null reference encountered while creating OrderDetailDTO");
-                return StatusCode(500, "An unexpected error occurred.");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "An error occurred while processing the request.");
-                return StatusCode(500, "An unexpected error occurred.");
-            }
+            return Ok( orderDetailDTO );
         }
+
+
+
 
     }
 }

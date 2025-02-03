@@ -14,13 +14,7 @@ namespace AppForClothes.UT.OrderController_test
     {
         public GetOrders_test()
         {
-            // Configuración inicial de datos
-            InitializeTestData();
-        }
-
-        private void InitializeTestData()
-        {
-            // Crear categorías de prueba
+            // Inicialización de categorías
             var categories = new List<TypeofClothes>
             {
                 new TypeofClothes(1, "Camisetas", new List<Product>()),
@@ -28,7 +22,7 @@ namespace AppForClothes.UT.OrderController_test
                 new TypeofClothes(3, "Accesorios", new List<Product>()),
             };
 
-            // Crear productos de prueba
+            // Inicialización de productos
             var products = new List<Product>
             {
                 new Product("T-Shirt", "Male", "M", 10, 15.99m, 19.99m, categories[0], null, null, null),
@@ -36,6 +30,7 @@ namespace AppForClothes.UT.OrderController_test
                 new Product("Hat", "Unisex", "OneSize", 0, 5.99m, 9.99m, categories[2], null, null, null),
             };
 
+            // Inicialización de marcas
             var brands = new List<Brand>
             {
                 new Brand { Id = 1, Name = "Nike" },
@@ -48,13 +43,13 @@ namespace AppForClothes.UT.OrderController_test
             products[1].Brand = brands[1];
             products[2].Brand = brands[2];
 
-            // Crear usuario y pedido
+            // Inicialización de usuario y orden
             var user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
             var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.CreditCard);
             var orderItem = new OrderItem(products.Last(), 10, order);
             order.OrderItems.Add(orderItem);
 
-            // Guardar en el contexto
+            // Agregar entidades al contexto
             _context.Add(user);
             _context.AddRange(categories);
             _context.AddRange(products);
@@ -62,12 +57,13 @@ namespace AppForClothes.UT.OrderController_test
             _context.SaveChanges();
         }
 
+        
         [Theory]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        [InlineData(0, typeof(NotFoundResult))] // Caso: ID inválido
-        [InlineData(999, typeof(NotFoundResult))] // Caso: Orden no existe
-        [InlineData(1, typeof(OkObjectResult))] // Caso: Orden existe
+        [InlineData(0, typeof(NotFoundResult))]
+        [InlineData(999, typeof(NotFoundResult))]
+        [InlineData(1, typeof(OkObjectResult))]
         public async Task GetPurchase_VariousCases_Test(int id, Type expectedResponseType)
         {
             // Arrange
@@ -82,85 +78,63 @@ namespace AppForClothes.UT.OrderController_test
             if (result is OkObjectResult okResult && id == 1)
             {
                 var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
-                Assert.Single(purchaseDTO.OrderItems); // Valida un solo OrderItem
+                Assert.Single(purchaseDTO.OrderItems);
             }
         }
 
+     
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
         public async Task GetPurchase_NoIdProvided_ReturnsAllOrders_Test()
         {
-            // Arrange
+            
             var controller = CreateController();
 
-            // Act
+            
             var result = await controller.GetPurchase(null);
 
-            // Assert
+           
             var okResult = Assert.IsType<OkObjectResult>(result);
             var orders = Assert.IsAssignableFrom<IEnumerable<OrderDetailDTO>>(okResult.Value);
 
-            // Puedes añadir más asertos, por ejemplo validar que se devuelven pedidos
             Assert.NotEmpty(orders);
         }
 
+        
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        public async Task GetPurchase_OrderWithoutOrderItems_ReturnsValidDTO()
+        public async Task GetPurchase_WhenNoOrdersExist_ReturnsNotfound()
         {
-            // Arrange
-            var controller = CreateController();
+            
+            var mockLogger = new Mock<ILogger<OrdersController>>();
+            var controller = new OrdersController(_context, mockLogger.Object);
 
-            // Crear un pedido vacío (sin OrderItems)
-            var emptyOrder = new Order("EmptyUser", "Empty Name", null, "Empty Address", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.Cash);
-            _context.Add(emptyOrder);
+           
+            var allOrders = _context.Orders.ToList();
+            _context.Orders.RemoveRange(allOrders);
             _context.SaveChanges();
 
-            // Act
-            var result = await controller.GetPurchase(username: null, emptyOrder.Id);
+           
+            var result = await controller.GetPurchase(null);
 
-            // Assert
-            var okResult = Assert.IsType<OkObjectResult>(result);
-            var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
+           
+            var notFoundResult = Assert.IsType<NotFoundResult>(result);
 
-            // Verifica que la lista de OrderItems esté vacía
-            Assert.Empty(purchaseDTO.OrderItems);
+            
+            mockLogger.Verify(
+                x => x.Log(
+                    LogLevel.Error,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>((v, t) => v.ToString() == "Error: No orders found"),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception, string>>()
+                ),
+                Times.Once
+            );
         }
 
-        [Fact]
-        [Trait("LevelTesting", "Unit Testing")]
-        [Trait("Database", "WithoutFixture")]
-        public async Task GetPurchase_OrderWithMultipleOrderItems_ReturnsValidDTO()
-        {
-            // Arrange
-            var controller = CreateController();
-
-            // Crear un pedido con múltiples OrderItems
-            var order = new Order("MultiUser", "Multi Name", null, "Multi Address", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.Cash);
-            var orderItem1 = new OrderItem(_context.Products.First(), 2, order);
-            var orderItem2 = new OrderItem(_context.Products.Skip(1).First(), 3, order);
-            order.OrderItems.Add(orderItem1);
-            order.OrderItems.Add(orderItem2);
-
-            _context.Add(order);
-            _context.SaveChanges();
-
-            // Act
-            var result = await controller.GetPurchase(username: null, order.Id);
-
-            // Assert
-            var okResult = Assert.IsType<OkObjectResult>(result);
-            var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
-
-            // Verifica que la lista de OrderItems tenga dos elementos
-            Assert.Equal(2, purchaseDTO.OrderItems.Count);
-        }
-
-       
-
-        // Método auxiliar para crear el controlador
         private OrdersController CreateController()
         {
             var mockLogger = new Mock<ILogger<OrdersController>>();
