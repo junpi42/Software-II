@@ -23,7 +23,7 @@ namespace AppForClothes.Shared.OrderDTOs
             DeliveryAddress = deliveryAddress ?? throw new ArgumentNullException(nameof(deliveryAddress));
             OrderItems = orderItems ?? throw new ArgumentNullException(nameof(orderItems));
             Email = email ?? throw new ArgumentNullException(nameof(email));
-            UserName = customerFullName ?? throw new ArgumentNullException(nameof(email));
+            UserName = email ?? throw new ArgumentNullException(nameof(email));
             CustomerFullName = customerFullName ?? throw new ArgumentNullException(nameof(customerFullName));
         }
 
