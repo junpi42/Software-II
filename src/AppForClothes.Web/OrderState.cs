@@ -1,7 +1,5 @@
 ﻿
 using AppForClothes.Web.API;
-using AppForClothes.Shared.OrderDTOs;
-using AppForClothes.Shared.ProductDTOs;
 using System.ComponentModel.DataAnnotations;
 using System.Drawing.Text;
 using System.Text.Json.Serialization;
