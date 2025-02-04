@@ -28,9 +28,10 @@ namespace AppForClothes.Shared.OrderDTOs
             Quantity = quantity;
         }
 
-        public OrderItemDTO(int ProductID, string name, decimal priceForPurchase, string type, int quantity,string size) :this(name,priceForPurchase,type,quantity)
+        public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity,string size) :this(name,priceForPurchase,type,quantity)
         {
             Size = size ?? "Unknown";
+            ProductID = productID;
 
         }
 
