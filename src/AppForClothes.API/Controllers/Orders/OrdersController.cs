@@ -18,37 +18,22 @@ namespace AppForClothes.API.Controllers.Orders
             _logger = logger;
         }
 
+        
+
         [HttpGet]
         [Route("[action]")]
-        [ProducesResponseType(typeof(OrderDetailDTO), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(IEnumerable<OrderDetailDTO>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType((int)HttpStatusCode.NotFound)]
-        [ProducesResponseType((int)HttpStatusCode.BadRequest)]
-        public async Task<ActionResult> GetPurchase(string username, int? id = null)
+        [ProducesResponseType(typeof(IList<OrderDetailDTO>), (int)HttpStatusCode.OK)]
+        public async Task<ActionResult> GetPurchase(string? username = null, int? id = null)
         {
-            
-            if (string.IsNullOrWhiteSpace(username))
-            {
-                _logger.LogWarning("El parámetro username es obligatorio.");
-                return BadRequest("El parámetro username es obligatorio.");
-            }
-
-            if (id.HasValue)
-            {
-                // Buscar el pedido con el id dado y que pertenezca al usuario indicado
-                var order = await _context.Orders
-                    .Include(o => o.OrderItems)
-                        .ThenInclude(oi => oi.Product)
-                    .Where(o => o.Id == id.Value && o.CustomerUserName.Equals(username))
-                    .FirstOrDefaultAsync();
-
-                if (order == null)
-                {
-                    _logger.LogWarning($"No se encontró ningún pedido con id {id.Value} para el usuario {username}.");
-                    return NotFound();
-                }
-
-                var orderDetail = new OrderDetailDTO(
+            // Si no se especifica un filtro, devuelve todas las órdenes automáticamente.
+            IList<OrderDetailDTO> selectOrders = await _context.Orders
+                .Include(order => order.OrderItems) // Incluye los ítems del pedido
+                    .ThenInclude(orderItem => orderItem.Product) // Incluye los productos relacionados
+                .Where(order =>
+                    (string.IsNullOrEmpty(username) || order.CustomerUserName.Equals(username)) // Aplica filtro de username si está presente
+                    && (!id.HasValue || order.Id == id.Value)) // Aplica filtro de ID si está presente
+                .OrderBy(order => order.OrderDate) // Ordena por fecha de pedido
+                .Select(order => new OrderDetailDTO(
                     order.Id,
                     order.DeliveryAddress,
                     order.OrderItems.Select(oi => new OrderItemDTO(
@@ -62,45 +47,21 @@ namespace AppForClothes.API.Controllers.Orders
                     order.CustomerUserName,
                     order.CustomerNameSurname,
                     order.OrderDate
-                );
+                ))
+                .ToListAsync();
 
-                return Ok(orderDetail);
-            }
-            else
+            // Si no hay órdenes, registrar advertencia
+            if (!selectOrders.Any())
             {
-                // Si no se proporciona id, se obtienen todos los pedidos del usuario indicado
-                var orders = await _context.Orders
-                    .Include(o => o.OrderItems)
-                        .ThenInclude(oi => oi.Product)
-                    .Where(o => o.CustomerUserName.Equals(username))
-                    .OrderBy(o => o.OrderDate)
-                    .ToListAsync();
-
-                if (orders == null || !orders.Any())
-                {
-                    _logger.LogWarning($"No se encontraron pedidos para el usuario {username}.");
-                    return NotFound();
-                }
-
-                var ordersDetail = orders.Select(order => new OrderDetailDTO(
-                    order.Id,
-                    order.DeliveryAddress,
-                    order.OrderItems.Select(oi => new OrderItemDTO(
-                        oi.Product.Id,
-                        oi.Product.Name,
-                        oi.Product.PurchasePrice,
-                        oi.Product.Category.Name,
-                        oi.Quantity,
-                        oi.Product.Size
-                    )).ToList(),
-                    order.CustomerUserName,
-                    order.CustomerNameSurname,
-                    order.OrderDate
-                )).ToList();
-
-                return Ok(ordersDetail);
+                _logger.LogWarning("No orders found matching the given filters.");
             }
+
+            return Ok(selectOrders); // Devuelve la lista de órdenes al cliente
         }
+
+
+
+
 
 
         [HttpPost]
@@ -110,6 +71,7 @@ namespace AppForClothes.API.Controllers.Orders
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.Conflict)]
         public async Task<ActionResult> CreateOrder(OrderForCreateDTO orderForCreate)
         {
+            // Validación inicial: verificar si hay al menos un producto en el pedido
             if (orderForCreate.OrderItems.Count == 0)
             {
                 ModelState.AddModelError("OrderItems", "Error! You must include at least one product in the order.");
@@ -122,6 +84,7 @@ namespace AppForClothes.API.Controllers.Orders
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
+            // Validar productos y verificar cantidades disponibles
             foreach (var item in orderForCreate.OrderItems)
             {
                 if (item.Quantity <= 0)
@@ -146,17 +109,20 @@ namespace AppForClothes.API.Controllers.Orders
                 }
             }
 
+            // Verificar usuario
             var user = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == orderForCreate.UserName);
             if (user == null)
             {
                 ModelState.AddModelError("CustomerUserName", "Error! User does not exist.");
             }
 
+            // Verificar si hubo errores durante las validaciones
             if (ModelState.ErrorCount > 0)
             {
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
+            // Crear el pedido
             var order = new Order(
                 orderForCreate.Email,
                 orderForCreate.CustomerFullName,
@@ -166,6 +132,7 @@ namespace AppForClothes.API.Controllers.Orders
                 new List<OrderItem>()
             );
 
+            // Agregar los productos al pedido y ajustar el stock
             foreach (var item in orderForCreate.OrderItems)
             {
                 var product = await _context.Products
@@ -179,38 +146,38 @@ namespace AppForClothes.API.Controllers.Orders
                 }
             }
 
+            // Calcular el precio total del pedido
             order.TotalPrice = order.OrderItems.Sum(oi => oi.Quantity * oi.Product.PurchasePrice);
 
+            // Guardar el pedido en la base de datos
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
 
+            // Crear y devolver el DTO del pedido
             try
             {
                 var orderDetail = new OrderDetailDTO(
                     order.Id,
                     order.DeliveryAddress,
                     order.OrderItems.Select(oi => new OrderItemDTO(
-                        oi.Product?.Id ?? 0,
-                        oi.Product?.Name ?? "Unknown",
-                        oi.Product?.PurchasePrice ?? 0m,
-                        oi.Product?.Category?.Name ?? "No Category",
+                        oi.Product?.Id ?? 0, // Validar si el producto es null
+                        oi.Product?.Name ?? "Unknown", // Validar si el nombre es null
+                        oi.Product?.PurchasePrice ?? 0m, // Validar si el precio es null
+                        oi.Product?.Category?.Name ?? "No Category", // Validar si la categoría es null
                         oi.Quantity,
                         oi.Product?.Size ?? "Unknown"
+
                     )).ToList(),
                     order.CustomerUserName,
                     order.CustomerNameSurname,
                     order.OrderDate
                 );
 
-                
-                return CreatedAtAction(nameof(GetPurchase), new { id = order.Id }, orderDetail);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error creating order DTO: {ex.Message}");
-                return StatusCode(500, "Internal Server Error");
-            }
+            return Ok( orderDetailDTO );
         }
+
+
+
+
     }
 }
-

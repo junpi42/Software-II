@@ -14,7 +14,7 @@ namespace AppForClothes.UT.OrderController_test
     {
         public GetOrders_test()
         {
-            
+            // Inicialización de categorías
             var categories = new List<TypeofClothes>
             {
                 new TypeofClothes(1, "Camisetas", new List<Product>()),
@@ -22,7 +22,7 @@ namespace AppForClothes.UT.OrderController_test
                 new TypeofClothes(3, "Accesorios", new List<Product>()),
             };
 
-            
+            // Inicialización de productos
             var products = new List<Product>
             {
                 new Product("T-Shirt", "Male", "M", 10, 15.99m, 19.99m, categories[0], null, null, null),
@@ -30,7 +30,7 @@ namespace AppForClothes.UT.OrderController_test
                 new Product("Hat", "Unisex", "OneSize", 0, 5.99m, 9.99m, categories[2], null, null, null),
             };
 
-            
+            // Inicialización de marcas
             var brands = new List<Brand>
             {
                 new Brand { Id = 1, Name = "Nike" },
@@ -38,18 +38,18 @@ namespace AppForClothes.UT.OrderController_test
                 new Brand { Id = 3, Name = "Puma" }
             };
 
-            
+            // Asignar marcas a los productos
             products[0].Brand = brands[0];
             products[1].Brand = brands[1];
             products[2].Brand = brands[2];
 
-            
-            var user = new ApplicationUser("1", "Juan", "Picazo", "junpi42"); 
+            // Inicialización de usuario y orden
+            var user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
             var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.CreditCard);
             var orderItem = new OrderItem(products.Last(), 10, order);
             order.OrderItems.Add(orderItem);
 
-            
+            // Agregar entidades al contexto
             _context.Add(user);
             _context.AddRange(categories);
             _context.AddRange(products);
@@ -58,33 +58,23 @@ namespace AppForClothes.UT.OrderController_test
         }
 
         
-        public static IEnumerable<object[]> GetPurchaseTestCases
-        {
-            get
-            {
-                
-                yield return new object[] { 0, typeof(NotFoundResult) }; 
-                yield return new object[] { 999, typeof(NotFoundResult) };
-                yield return new object[] { 1, typeof(OkObjectResult) };
-            }
-        }
-
         [Theory]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        [MemberData(nameof(GetPurchaseTestCases))]
+        [InlineData(0, typeof(NotFoundResult))]
+        [InlineData(999, typeof(NotFoundResult))]
+        [InlineData(1, typeof(OkObjectResult))]
         public async Task GetPurchase_VariousCases_Test(int id, Type expectedResponseType)
         {
             // Arrange
             var controller = CreateController();
 
-            
-            var result = await controller.GetPurchase("Junpi42", id);
+            // Act
+            var result = await controller.GetPurchase(username: null, id);
 
-           
+            // Assert
             Assert.IsType(expectedResponseType, result);
 
-            
             if (result is OkObjectResult okResult && id == 1)
             {
                 var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
@@ -92,21 +82,57 @@ namespace AppForClothes.UT.OrderController_test
             }
         }
 
+     
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
         public async Task GetPurchase_NoIdProvided_ReturnsAllOrders_Test()
         {
-           
+            
             var controller = CreateController();
 
             
-            var result = await controller.GetPurchase("Junpi42");
+            var result = await controller.GetPurchase(null);
 
            
             var okResult = Assert.IsType<OkObjectResult>(result);
             var orders = Assert.IsAssignableFrom<IEnumerable<OrderDetailDTO>>(okResult.Value);
+
             Assert.NotEmpty(orders);
+        }
+
+        
+        [Fact]
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
+        public async Task GetPurchase_WhenNoOrdersExist_ReturnsNotfound()
+        {
+            
+            var mockLogger = new Mock<ILogger<OrdersController>>();
+            var controller = new OrdersController(_context, mockLogger.Object);
+
+           
+            var allOrders = _context.Orders.ToList();
+            _context.Orders.RemoveRange(allOrders);
+            _context.SaveChanges();
+
+           
+            var result = await controller.GetPurchase(null);
+
+           
+            var notFoundResult = Assert.IsType<NotFoundResult>(result);
+
+            
+            mockLogger.Verify(
+                x => x.Log(
+                    LogLevel.Error,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>((v, t) => v.ToString() == "Error: No orders found"),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception, string>>()
+                ),
+                Times.Once
+            );
         }
 
         private OrdersController CreateController()
