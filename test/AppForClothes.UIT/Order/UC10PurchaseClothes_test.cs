@@ -26,7 +26,7 @@ namespace AppForClothes.UIT.Order
         private const string Category2 = "Pantalones";
         private const string Genre2 = "Female";
         private const string Size2= "S";
-        private const string Price2 = "10,99";
+        private const string Price2 = "10,99 $";
         private const string stock2 = "5";
 
 
@@ -45,6 +45,8 @@ namespace AppForClothes.UIT.Order
             loginPagePO.WaitForBeingVisible(By.Id("OrderClothes"));
             _driver.FindElement(By.Id("OrderClothes")).Click();
             loginPagePO.WaitForBeingVisible(By.Id("TableProducts"));
+            
+
 
         }
 

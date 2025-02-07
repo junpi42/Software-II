@@ -16,11 +16,12 @@
             private By inputGenre = By.Id("filterbyGenre");
             private By inputType = By.Id("filterbyProductType");
             private By searchButton = By.Id("searchButton");
-            private By cartButton = By.Id("cart");
+            private By cartButton = By.Id("cartButton");
             private By tableProducts = By.Id("TableProducts");
             private By cartTable = By.Id("CartTable");
+            private By removeButton = By.Id("removeButton");
 
-            public ListClothesForPurchasePageObject(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
+        public ListClothesForPurchasePageObject(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
             {
             }
 
@@ -43,26 +44,17 @@
                 return CheckBodyTable(expectedProducts, tableProducts);
             }
 
-            /// <summary>
-            /// Ensures the order cart is visible.
-            /// </summary>
-            public void EnsureOrderCartIsVisible()
+        /// <summary>
+        /// Ensures the order cart is visible.
+        /// </summary>
+        
+
+        /// <summary>
+        /// Adds a product to the order cart by matching its details.
+        /// </summary>
+        public void AddItemToOrderCart(string name, string category, string price, string size)
             {
-                var cartToggleButton = _driver.FindElement(cartButton);
-
-                if (cartToggleButton.Text.Contains("Show Order Cart"))
-                {
-                    cartToggleButton.Click();
-                }
-
-                WaitForBeingVisible(cartTable);
-            }
-
-            /// <summary>
-            /// Adds a product to the order cart by matching its details.
-            /// </summary>
-            public void AddItemToOrderCart(string name, string category, string price, string size)
-            {
+                
                 WaitForBeingVisible(tableProducts);
 
                 var rows = _driver.FindElements(By.XPath("//table[@id='TableProducts']/tbody/tr"));
@@ -94,35 +86,36 @@
                 throw new Exception($"El producto '{name}' con categoría '{category}', precio '{price}', y talla '{size}' no se encontró en la tabla. Verifica los datos ingresados o la estructura de la tabla.");
             }
 
-            /// <summary>
-            /// Removes a product from the order cart by matching its name.
-            /// </summary>
-            public void RemoveItemFromOrderCart(string productName)
+        /// <summary>
+        /// Removes a product from the order cart by matching its name.
+        /// </summary>
+        public void RemoveItemFromOrderCart(string productName)
+        {
+            
+
+            try
             {
-                EnsureOrderCartIsVisible();
+                WaitForBeingVisible(By.XPath("//table[@id='CartTable']/tbody/tr"));
 
-                try
+                var rows = _driver.FindElements(By.XPath("//table[@id='CartTable']/tbody/tr"));
+                foreach (var row in rows)
                 {
-                    WaitForBeingVisible(By.XPath("//table[@id='CartTable']/tbody/tr"));
-
-                    var rows = _driver.FindElements(By.XPath("//table[@id='CartTable']/tbody/tr"));
-                    foreach (var row in rows)
+                    if (row.Text.Contains(productName))
                     {
-                        if (row.Text.Contains(productName))
-                        {
-                            var removeButton = row.FindElement(By.XPath(".//button[contains(@id, 'removeButton')]"));
-                            removeButton.Click();
-                            return;
-                        }
+                        var removeButton = row.FindElement(By.XPath(".//button[contains(@id, 'removeButton')]"));
+                        removeButton.Click();
+                        return;
                     }
+                }
 
-                    throw new Exception($"El producto '{productName}' no se encontró en el carrito.");
-                }
-                catch (WebDriverTimeoutException ex)
-                {
-                    throw new WebDriverTimeoutException($"Error al intentar localizar el carrito. Asegúrate de que el elemento con ID 'CartTable' esté visible en la página. Detalles: {ex.Message}");
-                }
+                throw new Exception($"El producto '{productName}' no se encontró en el carrito.");
             }
+            catch (WebDriverTimeoutException ex)
+            {
+                throw new WebDriverTimeoutException($"Error al intentar localizar el carrito. Asegúrate de que el elemento con ID 'CartTable' esté visible en la página. Detalles: {ex.Message}");
+            }
+        }
+
 
         /// <summary>
         /// Checks the order cart matches the expected products.

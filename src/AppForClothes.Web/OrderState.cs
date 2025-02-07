@@ -21,37 +21,49 @@ namespace AppForClothes.Web
         private void NotifyStateChanged() => OnChange?.Invoke();
 
 
-        public void AddMovieToRental(ProductForPurchaseDTO movie)
+        public void AddMovieToRental(ProductForPurchaseDTO product)
         {
-            if (!Rental.OrderItems.Any(ri => ri.ProductID == movie.Id))
+            var existingItem = Rental.OrderItems.FirstOrDefault(ri => ri.ProductID == product.Id);
+
+            if (existingItem != null)
+            {
+                existingItem.Quantity++; // Incrementamos la cantidad si ya está en la lista
+            }
+            else
+            {
                 Rental.OrderItems.Add(new OrderItemDTO()
                 {
-                    ProductID = movie.Id,
-                    Name = movie.Name,
-                    PriceForPurchase = movie.PriceForPurchase,
-                    Type = movie.CategoryName,
+                    ProductID = product.Id,
+                    Name = product.Name,
+                    PriceForPurchase = product.PriceForPurchase,
+                    Type = product.CategoryName,
                     Quantity = 1,
-                    Size = movie.Size,
-                }
-            );
-            ComputeTotalPrice();
+                    Size = product.Size,
+                });
+            }
+
+            ComputeTotalPrice(); // Recalcular el precio total
+            NotifyStateChanged();
         }
+
         private void ComputeTotalPrice()
         {
-
-            Rental.TotalPrice = Rental.OrderItems.Sum(ri => ri.TotalPrice);
+            Rental.TotalPrice = Rental.OrderItems.Sum(ri => ri.PriceForPurchase * ri.Quantity);
+            
         }
 
         public void RemoveRentalItemToRent(OrderItemDTO item)
         {
             Rental.OrderItems.Remove(item);
             ComputeTotalPrice();
+            
         }
 
         public void ClearRentingCart()
         {
             Rental.OrderItems.Clear();
             Rental.TotalPrice = 0;
+            
         }
         public void RentalProcessed()
         {
