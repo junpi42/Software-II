@@ -1,0 +1,90 @@
+﻿@page "/orders/createorder"
+@using AppForClothes.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForOrder> logger
+@inject OrderStateContainer orderState
+@attribute [Authorize]
+@attribute [StreamRendering]
+<h3>CreateOrder</h3>
+
+<h3>Create Order</h3>
+
+@if (newOrder is null || !newOrder.OrderItems.Any())
+{
+    <div class="alert alert-info">
+        No items in the order yet. Please add items first.
+    </div>
+}
+else
+{
+    <EditForm Model="@newOrder" OnValidSubmit="@HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label for="fullName" class="form-label">Full Name (Name & Surname)</label>
+            <InputText id="fullName" class="form-control" @bind-Value="newOrder.CustomerFullName" />
+            <ValidationMessage For="@(() => newOrder.CustomerFullName)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" class="form-control" @bind-Value="newOrder.Email" />
+            <ValidationMessage For="@(() => newOrder.Email)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="deliveryAddress" class="form-label">Delivery Address</label>
+            <InputText id="deliveryAddress" class="form-control" @bind-Value="newOrder.DeliveryAddress" />
+            <ValidationMessage For="@(() => newOrder.DeliveryAddress)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="paymentMethod" class="form-label">Payment Method</label>
+            <InputSelect id="paymentMethod" class="form-select" @bind-Value="newOrder.PaymentMethod">
+                @foreach (var method in Enum.GetValues<PaymentMethodTypes>())
+                {
+                    <option value="@method">@method</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => newOrder.PaymentMethod)" />
+        </div>
+
+        <div class="mb-3">
+            <strong>Total Price: </strong>
+            <span>@newOrder.TotalPrice.ToString("C")</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Order</button>
+    </EditForm>
+}
+
+@code {
+    // Creamos una instancia local para llenar el formulario
+    private OrderForCreateDTO newOrder = new();
+
+    protected override void OnInitialized()
+    {
+        // Cargamos los items del "carrito" guardado en orderState (si es que ya los tienes ahí).
+        // También podrías obtenerlos de una API si tu flujo así lo requiere.
+        newOrder.OrderItems = orderState.Rental.OrderItems;
+        newOrder.TotalPrice = orderState.Rental.TotalPrice;
+    }
+
+    private void HandleValidSubmit()
+    {
+        // Aquí es donde llamarías a tu servicio o API para crear efectivamente el pedido.
+        // Por ejemplo:
+        //
+        // var result = await _orderApiService.CreateOrderAsync(newOrder);
+        // if (result.Succeeded) { ... }
+        // 
+        // De momento, haremos una simple navegación a otra página
+        // (quizás una página de confirmación del pedido).
+        
+        Navigation.NavigateTo("/orders/confirmation");
+    }
+}

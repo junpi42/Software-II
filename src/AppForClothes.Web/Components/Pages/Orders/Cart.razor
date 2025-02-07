@@ -1,7 +1,13 @@
 ﻿@page "/orders/cart"
 @using AppForClothes.Web.API
-@inject OrderStateContainer orderState
+@using Microsoft.AspNetCore.Authorization
 @inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForOrder> logger
+@inject OrderStateContainer orderState
+@attribute [Authorize]
+@attribute [StreamRendering]
 
 <h3>Shopping Cart</h3>
 
@@ -70,11 +76,13 @@ else
     private void RemoveItem(OrderItemDTO item)
     {
         orderState.RemoveRentalItemToRent(item);
+        StateHasChanged();
     }
 
     private void GoToShop()
     {
-        Navigation.NavigateTo("/products/selectproductsfororder", forceLoad: true);
+        Navigation.NavigateTo("/products/selectproductsfororder");
+
     }
 
     private void ProceedToCheckout()
