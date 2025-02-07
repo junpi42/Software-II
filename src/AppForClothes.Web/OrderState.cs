@@ -73,5 +73,25 @@ namespace AppForClothes.Web
                 OrderItems = new List<OrderItemDTO>()
             };
         }
+
+        public void UpdateItemQuantity(int productId, int newQuantity)
+        {
+            var item = Rental.OrderItems.FirstOrDefault(ri => ri.ProductID == productId);
+
+            if (item != null)
+            {
+                if (newQuantity > 0)
+                {
+                    item.Quantity = newQuantity;
+                }
+                else
+                {
+                    Rental.OrderItems.Remove(item); // Si la cantidad es 0 o menor, eliminamos el producto
+                }
+
+                ComputeTotalPrice(); // Recalcular el precio total
+                NotifyStateChanged(); // Notificar cambios a la UI
+            }
+        }
     }
 }
