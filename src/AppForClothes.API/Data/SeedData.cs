@@ -207,7 +207,7 @@ namespace AppForClothes.API.Data
         public static void SeedTypesandProducts(ApplicationDbContext dbContext)
         {
             // Lista de nombres de categorías
-            string[] categoryNames = { "Camisetas", "Pantalones", "Accesorios" };
+            string[] categoryNames = { "T-Shirt", "Jeans", "Accessory" };
             List<TypeofClothes> categories = [];
             Product product;
             Brand brand;
@@ -247,12 +247,14 @@ namespace AppForClothes.API.Data
             {
                 var user5 = new ApplicationUser("Pedro", "Picazo", "pedropi","Villanueva 25");
                 var product = dbContext.Products.First();
-                var order = new Order(0,user5.UserName,user5.Name+user5.Surname,user5,user5.Address, DateTime.Today, new List<OrderItem>(),AppForClothes.Shared.PaymentMethodTypes.PayPal);
+                var order = new Order(0,user5.Email,user5.Name+user5.Surname,user5,user5.Address, DateTime.Today, new List<OrderItem>(),AppForClothes.Shared.PaymentMethodTypes.PayPal);
                 order.OrderItems.Add(new OrderItem(product, 3, order));
                 dbContext.Orders.Add(order);
             }
+            
+
+            // Guardamos los cambios al final
             dbContext.SaveChanges();
-        
         }
 
 

@@ -11,23 +11,32 @@ namespace AppForClothes.Shared.OrderDTOs
 {
     public class OrderItemDTO
     {
-
-        public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity)
+        public OrderItemDTO() 
         {
-            ProductID = productID;
+            
+
+        }
+
+
+
+        public OrderItemDTO(string name, decimal priceForPurchase, string type, int quantity)
+        {
+            
             Name = name ?? throw new ArgumentNullException(nameof(name));
             PriceForPurchase = priceForPurchase;
             Type = type ?? throw new ArgumentNullException(nameof(type));
             Quantity = quantity;
         }
 
-        public decimal TotalPrice
+        public OrderItemDTO(int productID, string name, decimal priceForPurchase, string type, int quantity,string size) :this(name,priceForPurchase,type,quantity)
         {
-            get
-            {
-                return PriceForPurchase * Quantity;
-            }
+            Size = size ?? "Unknown";
+            ProductID = productID;
+
         }
+
+        public decimal TotalPrice { get; set; }
+       
 
 
         public int ProductID { get; set; }
@@ -35,6 +44,10 @@ namespace AppForClothes.Shared.OrderDTOs
 
         [StringLength(50, ErrorMessage = "First name cannot be longer than 50 characters.")]
         public string Name { get; set; }
+
+        public string Size { get; set; }
+
+       
 
 
         [Display(Name = "Price For Purchase")]
@@ -55,7 +68,8 @@ namespace AppForClothes.Shared.OrderDTOs
                 PriceForPurchase == model.PriceForPurchase &&
                 Quantity == model.Quantity &&
                 Type == model.Type &&
-                Name == model.Name;
+                Name == model.Name &&
+                Size == model.Size;
         }
     }
 

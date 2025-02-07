@@ -4,9 +4,21 @@ using Microsoft.EntityFrameworkCore;
 using AppForClothes.Web.Components;
 using AppForClothes.Web.Components.Account;
 using AppForClothes.Web.Data;
+using Microsoft.Data.Sqlite;
 using AppForClothes.Web.API;
+using AppForClothes.Web.Components.Pages.Orders;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Components.Server;
+using AppForClothes.Web;
+
+
+
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+builder.Services.AddSingleton<OrderStateContainer>();
+
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -74,8 +86,12 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 
 //the environment variable is defined in Properties\launchsettings.json
 builder.Services.AddScoped<AppForClochesAPIclient>(sp =>
-        new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForMovies_API"), new HttpClient())
+        new AppForClochesAPIclient(Environment.GetEnvironmentVariable("AppForClothes_API"), new HttpClient())
     );
+builder.Services.Configure<CircuitOptions>(options =>
+{
+    options.DetailedErrors = true;
+});
 
 var app = builder.Build();
 
@@ -101,5 +117,24 @@ app.MapRazorComponents<App>()
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "text/plain";
+
+        var exceptionHandlerPathFeature = context.Features.Get<IExceptionHandlerPathFeature>();
+        if (exceptionHandlerPathFeature?.Error != null)
+        {
+            var ex = exceptionHandlerPathFeature.Error;
+            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"StackTrace: {ex.StackTrace}");
+            await context.Response.WriteAsync("An unhandled error occurred on the server.");
+        }
+    });
+});
+
 
 app.Run();
