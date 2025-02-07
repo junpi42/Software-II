@@ -27,7 +27,7 @@ namespace AppForClothes.Web
 
             if (existingItem != null)
             {
-                existingItem.Quantity++; // Incrementamos la cantidad si ya está en la lista
+                existingItem.Quantity=1; // Incrementamos la cantidad si ya está en la lista
             }
             else
             {
