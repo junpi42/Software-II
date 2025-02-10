@@ -1,90 +1,209 @@
 ﻿@page "/orders/createorder"
 @using AppForClothes.Web.API
+@using AppForClothes.Web.Shared
 @using Microsoft.AspNetCore.Authorization
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 @inject AppForClochesAPIclient apiclient
 @inject ILogger<ListProductsForOrder> logger
 @inject OrderStateContainer orderState
-@attribute [Authorize]
+
+
+
+
 @attribute [StreamRendering]
-<h3>CreateOrder</h3>
+@attribute [Authorize]
+
 
 <h3>Create Order</h3>
+<EditForm Model="order" FormName="CreateOrder" OnValidSubmit="OpenDialog">
+  <DataAnnotationsValidator />
+    <ValidationSummary />
 
-@if (newOrder is null || !newOrder.OrderItems.Any())
-{
-    <div class="alert alert-info">
-        No items in the order yet. Please add items first.
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="order.CustomerFullName" class="form-control" id="NameSurname" />
+                <label for="NameSurname">Name and Surname</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="order.DeliveryAddress" class="form-control" id="DeliveryAddress" />
+                <label for="DeliveryAddress">Delivery Address</label>
+            </div>
+        </div>
     </div>
-}
-else
+    <div class="row mb-3">
+        <div class="col-md">
+            <div class="form-floating">
+                <InputText @bind-Value="order.Email" class="form-control" id="Email"/>
+                <label for="Email">Email</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating">
+                <InputSelect class="form-select" @bind-Value="order.PaymentMethod" id="PaymentMethod">
+                    <option value="@PaymentMethodTypes.CreditCard" default> Credit Card</option>
+                    <option value="@PaymentMethodTypes.PayPal"> PayPal</option>
+                    <option value="@PaymentMethodTypes.Cash"> Cash</option>
+                </InputSelect>
+                <label for="PaymentMethod">Payment Method</label>
+            </div>
+        </div>
+    </div>
+    <div>
+        <button class="btn btn-primary" type="submit" id="SubmitOrder">
+            Place Order
+        </button>
+        <button class="btn btn-outline-primary" type="button" @onclick="ModifyOrderItems" id="ModifyProducts">
+            Modify Products
+        </button>
+    </div>
+</EditForm>
+
+<p></p>
+<h4>Order detail</h4>
+<p>
+    <b>Total price:</b> @order.TotalPrice €
+</p>
+<div class="mh-100 table-responsive">
+    <table class="table table-condensed table-hover" id="TableOfOrderItems">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Size</th>
+                <th>Price</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if(order.OrderItems is not null)
+        {
+            @foreach (var item in order.OrderItems)
+            {
+                <tr id="ProductRow_@item.ProductID">
+                    <td>@item.Name</td>
+                    <td>@item.Size</td>
+                    <td>@item.PriceForPurchase</td>
+                    <td>@item.Quantity</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+<!-- Diálogo de confirmación -->
+@if (DialogIsOpen)
 {
-    <EditForm Model="@newOrder" OnValidSubmit="@HandleValidSubmit">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+    <Dialog Caption="Confirm Order"
+            Message="Do you want to proceed with the selected products?"
+            OnClose="@OnDialogClose"
+            Type="Dialog.Category.SaveNot">
+    </Dialog>
+}
 
-        <div class="mb-3">
-            <label for="fullName" class="form-label">Full Name (Name & Surname)</label>
-            <InputText id="fullName" class="form-control" @bind-Value="newOrder.CustomerFullName" />
-            <ValidationMessage For="@(() => newOrder.CustomerFullName)" />
-        </div>
-
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <InputText id="email" class="form-control" @bind-Value="newOrder.Email" />
-            <ValidationMessage For="@(() => newOrder.Email)" />
-        </div>
-
-        <div class="mb-3">
-            <label for="deliveryAddress" class="form-label">Delivery Address</label>
-            <InputText id="deliveryAddress" class="form-control" @bind-Value="newOrder.DeliveryAddress" />
-            <ValidationMessage For="@(() => newOrder.DeliveryAddress)" />
-        </div>
-
-        <div class="mb-3">
-            <label for="paymentMethod" class="form-label">Payment Method</label>
-            <InputSelect id="paymentMethod" class="form-select" @bind-Value="newOrder.PaymentMethod">
-                @foreach (var method in Enum.GetValues<PaymentMethodTypes>())
-                {
-                    <option value="@method">@method</option>
-                }
-            </InputSelect>
-            <ValidationMessage For="@(() => newOrder.PaymentMethod)" />
-        </div>
-
-        <div class="mb-3">
-            <strong>Total Price: </strong>
-            <span>@newOrder.TotalPrice.ToString("C")</span>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Submit Order</button>
-    </EditForm>
+<!-- Diálogo de error -->
+@if (DialogOKIsOpen)
+{
+    <Dialog Caption="Error!"
+            Message="@DialogOKMessage"
+            OnClose="@OnDialogOKClose"
+            Type="Dialog.Category.Okay">
+    </Dialog>
 }
 
 @code {
-    // Creamos una instancia local para llenar el formulario
-    private OrderForCreateDTO newOrder = new();
+    
 
-    protected override void OnInitialized()
+    // 'order' se obtiene de tu OrderStateContainer
+    private OrderForCreateDTO order => orderState.Rental;
+
+    // Bandera para abrir/cerrar el diálogo de confirmación
+    private bool DialogIsOpen;
+
+    // Bandera para abrir/cerrar el diálogo de error
+    private bool DialogOKIsOpen;
+    private string DialogOKMessage = string.Empty;
+
+    // Se llama cuando se hace submit del EditForm
+    private void OpenDialog()
     {
-        // Cargamos los items del "carrito" guardado en orderState (si es que ya los tienes ahí).
-        // También podrías obtenerlos de una API si tu flujo así lo requiere.
-        newOrder.OrderItems = orderState.Rental.OrderItems;
-        newOrder.TotalPrice = orderState.Rental.TotalPrice;
+        // Antes de abrir el diálogo, podrías verificar que haya ítems en el pedido.
+        // Si no hay, podrías abrir el diálogo de error directamente.
+        if (order.OrderItems == null || order.OrderItems.Count == 0)
+        {
+            OpenDialogOK("There are no products in the order.");
+        }
+        else
+        {
+            DialogIsOpen = true;
+        }
     }
 
-    private void HandleValidSubmit()
+    // Método que se llama cuando se cierra el diálogo de confirmación
+    private async Task OnDialogClose(bool isOk)
     {
-        // Aquí es donde llamarías a tu servicio o API para crear efectivamente el pedido.
-        // Por ejemplo:
-        //
-        // var result = await _orderApiService.CreateOrderAsync(newOrder);
-        // if (result.Succeeded) { ... }
-        // 
-        // De momento, haremos una simple navegación a otra página
-        // (quizás una página de confirmación del pedido).
-        
-        Navigation.NavigateTo("/orders/confirmation");
+        DialogIsOpen = false;
+        if (isOk)
+        {
+            // Usuario confirmó
+            try
+            {
+                // Enviar a la API. 
+                // Si la API responde con 201 (Created), se retorna un OrderDetailDTO
+                var rented = await apiclient.CreateOrderAsync(order);
+
+                // Vaciar tu carrito / estado
+                orderState.RentalProcessed();
+
+                // Navegar a la pantalla de detalle/confirmación
+                Navigation.NavigateTo($"/orders/confirmation/{rented.Id}");
+            }
+            catch (ApiException<ValidationProblemDetails> ex)
+            {
+                // Errores de validación (400, 409...) 
+                string message = "Error while processing your order.";
+                if (ex.Result?.Errors != null)
+                {
+                    message = "";
+                    foreach (var errorsList in ex.Result.Errors.Values)
+                        message = string.Join(" (*) ", message, string.Join(" (*) ", errorsList));
+                }
+                OpenDialogOK(message);
+            }
+            catch (ApiException ex)
+            {
+                // Otros códigos de error (500, etc.)
+                OpenDialogOK("Server error while processing your order. Please try again later!");
+            }
+            catch (Exception ex)
+            {
+                // Error inesperado
+                OpenDialogOK("Unexpected error. Please try again later!");
+                logger.LogError(ex, "Error creating order");
+            }
+        }
+    }
+
+    // Diálogo de error
+    private void OpenDialogOK(string message)
+    {
+        DialogOKMessage = message;
+        DialogOKIsOpen = true;
+    }
+
+    private Task OnDialogOKClose()
+    {
+        DialogOKIsOpen = false;
+        return Task.CompletedTask;
+    }
+
+    // Método para modificar los productos
+    // (puedes llevar al usuario a otra página que gestione el carrito)
+    private void ModifyOrderItems()
+    {
+        Navigation.NavigateTo("/orders/cart");
     }
 }
