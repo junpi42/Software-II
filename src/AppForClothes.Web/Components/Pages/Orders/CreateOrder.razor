@@ -8,16 +8,12 @@
 @inject ILogger<ListProductsForOrder> logger
 @inject OrderStateContainer orderState
 
-
-
-
 @attribute [StreamRendering]
 @attribute [Authorize]
 
-
 <h3>Create Order</h3>
 <EditForm Model="order" FormName="CreateOrder" OnValidSubmit="OpenDialog">
-  <DataAnnotationsValidator />
+    <DataAnnotationsValidator />
     <ValidationSummary />
 
     <div class="row g-2">
@@ -37,7 +33,7 @@
     <div class="row mb-3">
         <div class="col-md">
             <div class="form-floating">
-                <InputText @bind-Value="order.Email" class="form-control" id="Email"/>
+                <InputText @bind-Value="order.Email" class="form-control" id="Email" />
                 <label for="Email">Email</label>
             </div>
         </div>
@@ -53,20 +49,15 @@
         </div>
     </div>
     <div>
-        <button class="btn btn-primary" type="submit" id="SubmitOrder">
-            Place Order
-        </button>
+        <button class="btn btn-primary" type="submit" id="SubmitOrder">Place Order</button>
         <button class="btn btn-outline-primary" type="button" @onclick="ModifyOrderItems" id="ModifyProducts">
             Modify Products
         </button>
     </div>
 </EditForm>
 
-<p></p>
 <h4>Order detail</h4>
-<p>
-    <b>Total price:</b> @order.TotalPrice €
-</p>
+<p><b>Total price:</b> @order.TotalPrice €</p>
 <div class="mh-100 table-responsive">
     <table class="table table-condensed table-hover" id="TableOfOrderItems">
         <thead>
@@ -78,23 +69,22 @@
             </tr>
         </thead>
         <tbody>
-        @if(order.OrderItems is not null)
-        {
-            @foreach (var item in order.OrderItems)
+            @if (order.OrderItems is not null)
             {
-                <tr id="ProductRow_@item.ProductID">
-                    <td>@item.Name</td>
-                    <td>@item.Size</td>
-                    <td>@item.PriceForPurchase</td>
-                    <td>@item.Quantity</td>
-                </tr>
+                @foreach (var item in order.OrderItems)
+                {
+                    <tr id="ProductRow_@item.ProductID">
+                        <td>@item.Name</td>
+                        <td>@item.Size</td>
+                        <td>@item.PriceForPurchase</td>
+                        <td>@item.Quantity</td>
+                    </tr>
+                }
             }
-        }
         </tbody>
     </table>
 </div>
 
-<!-- Diálogo de confirmación -->
 @if (DialogIsOpen)
 {
     <Dialog Caption="Confirm Order"
@@ -104,7 +94,6 @@
     </Dialog>
 }
 
-<!-- Diálogo de error -->
 @if (DialogOKIsOpen)
 {
     <Dialog Caption="Error!"
@@ -115,23 +104,14 @@
 }
 
 @code {
-    
-
-    // 'order' se obtiene de tu OrderStateContainer
     private OrderForCreateDTO order => orderState.Rental;
-
-    // Bandera para abrir/cerrar el diálogo de confirmación
     private bool DialogIsOpen;
-
-    // Bandera para abrir/cerrar el diálogo de error
     private bool DialogOKIsOpen;
     private string DialogOKMessage = string.Empty;
 
-    // Se llama cuando se hace submit del EditForm
     private void OpenDialog()
     {
-        // Antes de abrir el diálogo, podrías verificar que haya ítems en el pedido.
-        // Si no hay, podrías abrir el diálogo de error directamente.
+        Console.WriteLine("OpenDialog called");
         if (order.OrderItems == null || order.OrderItems.Count == 0)
         {
             OpenDialogOK("There are no products in the order.");
@@ -139,59 +119,28 @@
         else
         {
             DialogIsOpen = true;
+            StateHasChanged();
         }
     }
 
-    // Método que se llama cuando se cierra el diálogo de confirmación
     private async Task OnDialogClose(bool isOk)
     {
+        Console.WriteLine($"Dialog closed. Result: {isOk}");
         DialogIsOpen = false;
         if (isOk)
         {
-            // Usuario confirmó
-            try
-            {
-                // Enviar a la API. 
-                // Si la API responde con 201 (Created), se retorna un OrderDetailDTO
-                var rented = await apiclient.CreateOrderAsync(order);
-
-                // Vaciar tu carrito / estado
-                orderState.RentalProcessed();
-
-                // Navegar a la pantalla de detalle/confirmación
-                Navigation.NavigateTo($"/orders/confirmation/{rented.Id}");
-            }
-            catch (ApiException<ValidationProblemDetails> ex)
-            {
-                // Errores de validación (400, 409...) 
-                string message = "Error while processing your order.";
-                if (ex.Result?.Errors != null)
-                {
-                    message = "";
-                    foreach (var errorsList in ex.Result.Errors.Values)
-                        message = string.Join(" (*) ", message, string.Join(" (*) ", errorsList));
-                }
-                OpenDialogOK(message);
-            }
-            catch (ApiException ex)
-            {
-                // Otros códigos de error (500, etc.)
-                OpenDialogOK("Server error while processing your order. Please try again later!");
-            }
-            catch (Exception ex)
-            {
-                // Error inesperado
-                OpenDialogOK("Unexpected error. Please try again later!");
-                logger.LogError(ex, "Error creating order");
-            }
+            var rented = await apiclient.CreateOrderAsync(order);
+            orderState.RentalProcessed();
+            Navigation.NavigateTo($"/orders/confirmation/{rented.Id}");
         }
+        StateHasChanged();
     }
 
-    // Diálogo de error
     private void OpenDialogOK(string message)
     {
         DialogOKMessage = message;
         DialogOKIsOpen = true;
+        StateHasChanged();
     }
 
     private Task OnDialogOKClose()
@@ -200,8 +149,6 @@
         return Task.CompletedTask;
     }
 
-    // Método para modificar los productos
-    // (puedes llevar al usuario a otra página que gestione el carrito)
     private void ModifyOrderItems()
     {
         Navigation.NavigateTo("/orders/cart");
