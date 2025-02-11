@@ -12,43 +12,62 @@
 @attribute [Authorize]
 
 <h3>Create Order</h3>
-<EditForm Model="order" FormName="CreateOrder" OnValidSubmit="OpenDialog">
+
+<!-- Mostrar errores si existen -->
+@if (errorMessages.Any())
+{
+    <div class="alert alert-danger">
+        <ul>
+            @foreach (var error in errorMessages)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<EditForm Model="order" FormName="CreateOrder" OnValidSubmit="SubmitOrder">
     <DataAnnotationsValidator />
     <ValidationSummary />
 
-    <div class="row g-2">
-        <div class="col-md">
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="order.CustomerFullName" class="form-control" id="NameSurname" />
-                <label for="NameSurname">Name and Surname</label>
-            </div>
-        </div>
-        <div class="col-md">
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="order.DeliveryAddress" class="form-control" id="DeliveryAddress" />
-                <label for="DeliveryAddress">Delivery Address</label>
-            </div>
+    <!-- Campo para Name and Surname -->
+    <div class="mb-3">
+        <div class="form-floating">
+            <InputText @bind-Value="order.CustomerFullName" class="form-control" id="NameSurname" />
+            <label for="NameSurname">Name and Surname</label>
         </div>
     </div>
-    <div class="row mb-3">
-        <div class="col-md">
-            <div class="form-floating">
-                <InputText @bind-Value="order.Email" class="form-control" id="Email" />
-                <label for="Email">Email</label>
-            </div>
-        </div>
-        <div class="col-md">
-            <div class="form-floating">
-                <InputSelect class="form-select" @bind-Value="order.PaymentMethod" id="PaymentMethod">
-                    <option value="@PaymentMethodTypes.CreditCard" default> Credit Card</option>
-                    <option value="@PaymentMethodTypes.PayPal"> PayPal</option>
-                    <option value="@PaymentMethodTypes.Cash"> Cash</option>
-                </InputSelect>
-                <label for="PaymentMethod">Payment Method</label>
-            </div>
+
+    <!-- Campo para Delivery Address -->
+    <div class="mb-3">
+        <div class="form-floating">
+            <InputText @bind-Value="order.DeliveryAddress" class="form-control" id="DeliveryAddress" />
+            <label for="DeliveryAddress">Delivery Address</label>
         </div>
     </div>
-    <div>
+
+    <!-- Campo para Email (autocompletado y readonly) -->
+    <div class="mb-3">
+        <div class="form-floating">
+            <InputText @bind-Value="order.Email" class="form-control" id="Email" readonly />
+            <label for="Email">Email</label>
+        </div>
+    </div>
+
+    <!-- Campo para Payment Method -->
+    <div class="mb-3">
+        <div class="form-floating">
+            <InputSelect class="form-select" @bind-Value="order.PaymentMethod" id="PaymentMethod">
+                <option value="@PaymentMethodTypes.CreditCard" default>Credit Card</option>
+                <option value="@PaymentMethodTypes.PayPal">PayPal</option>
+                <option value="@PaymentMethodTypes.Cash">Cash</option>
+            </InputSelect>
+            <label for="PaymentMethod">Payment Method</label>
+        </div>
+    </div>
+
+    <!-- Botones del formulario -->
+    <div class="mb-3">
         <button class="btn btn-primary" type="submit" id="SubmitOrder">Place Order</button>
         <button class="btn btn-outline-primary" type="button" @onclick="ModifyOrderItems" id="ModifyProducts">
             Modify Products
@@ -85,52 +104,74 @@
     </table>
 </div>
 
-@if (DialogIsOpen)
-{
-    <Dialog Caption="Confirm Order"
-    Message="Do you want to proceed with the selected products?"
-    OnClose="@OnDialogClose"
-    Type="Dialog.Category.SaveNot">
-    </Dialog>
-}
-
-
-
 @code {
+    // Se obtiene la orden desde el contenedor de estado
     private OrderForCreateDTO order => orderState.Rental;
-    private bool DialogIsOpen;
-    private bool DialogOKIsOpen;
 
+    // Lista para almacenar los mensajes de error
+    private List<string> errorMessages = new List<string>();
 
-    private void OpenDialog()
+    // Método para crear el pedido cuando el formulario es válido
+    private async Task SubmitOrder()
     {
-        Console.WriteLine("OpenDialog called");
-        DialogIsOpen = true;
-    }
+        // Limpiar errores anteriores
+        errorMessages.Clear();
 
-    private async Task OnDialogClose(bool isOk)
-    {
-        Console.WriteLine($"Dialog closed. Result: {isOk}");
-        DialogIsOpen = false;
-        if (isOk)
+        try
         {
-            try
-            {
-                var ordered = await apiclient.CreateOrderAsync(order);
-                orderState.ClearRentingCart();
-                Navigation.NavigateTo($"/products/selectproductsfororder");
-            }
-            catch (ApiException<ValidationProblemDetails> apiexceptionvalidation)
-            {
-                Console.WriteLine("Erroor");
-            }
+            var ordered = await apiclient.CreateOrderAsync(order);
+            orderState.ClearRentingCart();
+            Navigation.NavigateTo("/products/selectproductsfororder");
         }
-        StateHasChanged();
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            var validationDetails = ex.Result;
+            if (validationDetails != null && validationDetails.Errors != null)
+            {
+                foreach (var error in validationDetails.Errors)
+                {
+                    var propertyName = error.Key;
+                    foreach (var errorMessage in error.Value)
+                    {
+                        errorMessages.Add($"Error en {propertyName}: {errorMessage}");
+                        logger.LogError($"Error en {propertyName}: {errorMessage}");
+                    }
+                }
+            }
+            else
+            {
+                errorMessages.Add("Error creating order: " + ex.Message);
+                logger.LogError("Error creating order: " + ex.Message);
+            }
+            // Actualiza la interfaz para mostrar los nuevos errores
+            StateHasChanged();
+        }
     }
 
-    
+    // Método para navegar a la página de modificación de productos
     private void ModifyOrderItems()
     {
         Navigation.NavigateTo("/orders/cart");
     }
+
+    // Inicializa el email del usuario autenticado
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                // Se asume que el correo está en Identity.Name o, si es necesario, extraerlo de otra claim.
+                order.Email = user.Identity.Name;
+                order.UserName = user.Identity.Name;
+            }
+        }
+    }
+
+    // CascadingParameter para obtener el estado de autenticación
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
 }
+

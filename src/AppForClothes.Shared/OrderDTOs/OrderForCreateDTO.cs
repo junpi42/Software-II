@@ -1,10 +1,5 @@
-﻿using AppForClothes.Shared.OrderDTOs;
-using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text.Json.Serialization;
+﻿using System.ComponentModel.DataAnnotations;
+
 
 namespace AppForClothes.Shared.OrderDTOs
 {
