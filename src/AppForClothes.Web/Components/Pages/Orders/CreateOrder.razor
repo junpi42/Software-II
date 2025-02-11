@@ -5,7 +5,7 @@
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 @inject AppForClochesAPIclient apiclient
-@inject ILogger<ListProductsForOrder> logger
+@inject ILogger<CreateOrder> logger
 @inject OrderStateContainer orderState
 
 @attribute [StreamRendering]
@@ -88,39 +88,24 @@
 @if (DialogIsOpen)
 {
     <Dialog Caption="Confirm Order"
-            Message="Do you want to proceed with the selected products?"
-            OnClose="@OnDialogClose"
-            Type="Dialog.Category.SaveNot">
+    Message="Do you want to proceed with the selected products?"
+    OnClose="@OnDialogClose"
+    Type="Dialog.Category.SaveNot">
     </Dialog>
 }
 
-@if (DialogOKIsOpen)
-{
-    <Dialog Caption="Error!"
-            Message="@DialogOKMessage"
-            OnClose="@OnDialogOKClose"
-            Type="Dialog.Category.Okay">
-    </Dialog>
-}
+
 
 @code {
     private OrderForCreateDTO order => orderState.Rental;
     private bool DialogIsOpen;
     private bool DialogOKIsOpen;
-    private string DialogOKMessage = string.Empty;
+
 
     private void OpenDialog()
     {
         Console.WriteLine("OpenDialog called");
-        if (order.OrderItems == null || order.OrderItems.Count == 0)
-        {
-            OpenDialogOK("There are no products in the order.");
-        }
-        else
-        {
-            DialogIsOpen = true;
-            StateHasChanged();
-        }
+        DialogIsOpen = true;
     }
 
     private async Task OnDialogClose(bool isOk)
@@ -129,26 +114,21 @@
         DialogIsOpen = false;
         if (isOk)
         {
-            var rented = await apiclient.CreateOrderAsync(order);
-            orderState.RentalProcessed();
-            Navigation.NavigateTo($"/orders/confirmation/{rented.Id}");
+            try
+            {
+                var ordered = await apiclient.CreateOrderAsync(order);
+                orderState.ClearRentingCart();
+                Navigation.NavigateTo($"/products/selectproductsfororder");
+            }
+            catch (ApiException<ValidationProblemDetails> apiexceptionvalidation)
+            {
+                Console.WriteLine("Erroor");
+            }
         }
         StateHasChanged();
     }
 
-    private void OpenDialogOK(string message)
-    {
-        DialogOKMessage = message;
-        DialogOKIsOpen = true;
-        StateHasChanged();
-    }
-
-    private Task OnDialogOKClose()
-    {
-        DialogOKIsOpen = false;
-        return Task.CompletedTask;
-    }
-
+    
     private void ModifyOrderItems()
     {
         Navigation.NavigateTo("/orders/cart");

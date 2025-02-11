@@ -52,19 +52,19 @@
     [Parameter] public Category Type { get; set; }
 
     // Cierra el modal sin confirmar
-    private async Task Cancel()
+    private  Task Cancel()
     {
         Console.WriteLine("Cancel button clicked");
-        await OnClose.InvokeAsync(false);
-        StateHasChanged();
+        return OnClose.InvokeAsync(false);
+        
     }
 
     // Confirma la acción y cierra el modal
-    private async Task Ok()
+    private Task Ok()
     {
         Console.WriteLine("OK/Save/Delete button clicked");
-        await OnClose.InvokeAsync(true);
-        StateHasChanged();
+        return OnClose.InvokeAsync(true);
+        
     }
 
     // Enum para los tipos de diálogo
