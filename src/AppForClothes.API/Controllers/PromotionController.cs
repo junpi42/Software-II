@@ -23,6 +23,7 @@ namespace AppForClothes.API.Controllers
         [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
         public async Task<ActionResult> GetProductsToPromote(int minimumStock = 0, string? category = null)
         {
+            //Si el stock es cero es cero no lo devuelve
             IList<ProductToPromoteDTO> selectedProducts = await _context.Products
                 .Include(m => m.Category)
                 .Where(product => product.Quantity > minimumStock
