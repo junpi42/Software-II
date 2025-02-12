@@ -17,35 +17,65 @@ namespace AppForClothes.API.Controllers
             _logger = logger;
         }
 
-        //GET: api/Promotions/GetProductsToPromote
+        // GET: api/Promotions/GetProductsToPromote
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetProductsToPromote(int minimumStock = 0, string? category = null)
+        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.NotFound)]
+        public async Task<ActionResult> GetProductsToPromote(int? minimumStock, string? category = null)
         {
-            //Si el stock es cero es cero no lo devuelve
+            if (minimumStock == null || minimumStock <= 0)
+            {
+                return BadRequest(new ProblemDetails
+                {
+                    Title = "Invalid Stock Value",
+                    Detail = "The minimumStock parameter must be greater than zero.",
+                    Status = (int)HttpStatusCode.BadRequest
+                });
+            }
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                bool categoryExists = await _context.TypeofClothes.AnyAsync(c => c.Name.Equals(category));
+                if (!categoryExists)
+                {
+                    return NotFound(new ProblemDetails
+                    {
+                        Title = "Category Not Found",
+                        Detail = $"The category '{category}' does not exist.",
+                        Status = (int)HttpStatusCode.NotFound
+                    });
+                }
+            }
+
             IList<ProductToPromoteDTO> selectedProducts = await _context.Products
                 .Include(m => m.Category)
                 .Where(product => product.Quantity > minimumStock
-                    && (string.IsNullOrEmpty(category) || product.Category.Name.Equals(category))) // Filtra por categoría si se ha proporcionado
+                    && (string.IsNullOrEmpty(category) || product.Category.Name.Equals(category)))
                 .OrderBy(m => m.Name)
                 .Select(m => new ProductToPromoteDTO(
                     m.Id,
                     m.Name,
                     m.Category.Name,
-                    m.Gender, 
-                    m.Quantity, //Tiene otro nombre en la clase product. Cambiar tb en DTO
+                    m.Gender,
+                    m.Quantity,
                     m.PurchasePrice,
                     m.SellPrice
                 ))
                 .ToListAsync();
 
-                if (!selectedProducts.Any())
+            if (!selectedProducts.Any())
+            {
+                return NotFound(new ProblemDetails
                 {
-                    _logger.LogWarning("No products found matching the given promotion filters.");
-                }
+                    Title = "No Products Found",
+                    Detail = "No products match the given promotion filters.",
+                    Status = (int)HttpStatusCode.NotFound
+                });
+            }
 
-                return Ok(selectedProducts); // Devuelve la lista de productos al cliente
+            return Ok(selectedProducts);
         }
     }
 }
