@@ -8,17 +8,17 @@ using System.Threading.Tasks;
 
 namespace AppForClothes.Shared.ProductDTOs
 {
-    internal class ProductToPromoteDTO
+    public class ProductToPromoteDTO
     {
         public ProductToPromoteDTO() { }
 
-        public ProductToPromoteDTO(int id, string name, string category, string gender, int stock, decimal purchasePrice, decimal sellPrice)
+        public ProductToPromoteDTO(int id, string name, string category, string gender, int quantity, decimal purchasePrice, decimal sellPrice)
         {
             Id = id;
             Name = name ?? throw new ArgumentException(nameof(name));
             Category = category;
             Gender = gender;
-            Stock = stock;
+            Quantity = quantity;
             PurchasePrice = purchasePrice;
             SellPrice = sellPrice;
         }
@@ -31,8 +31,8 @@ namespace AppForClothes.Shared.ProductDTOs
         public string Gender { get; set; }
         
         [Display(Name = "Quantity of elements")]
-        [Range(1, int.MaxValue, ErrorMessage = "The stock must be as least 1")]
-        public int Stock { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "The quantity must be as least 1")]
+        public int Quantity { get; set; }
         
         [DataType(DataType.Currency)]
         [Range(1, float.MaxValue, ErrorMessage = "Minimum price is 1 ")]
@@ -53,14 +53,14 @@ namespace AppForClothes.Shared.ProductDTOs
                    Name == dTO.Name &&
                    Category == dTO.Category &&
                    Gender == dTO.Gender &&
-                   Stock == dTO.Stock &&
+                   Quantity == dTO.Quantity &&
                    PurchasePrice == dTO.PurchasePrice &&
                    SellPrice == dTO.SellPrice;
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Name, Category, Gender, Stock, PurchasePrice, SellPrice);
+            return HashCode.Combine(Id, Name, Category, Gender, Quantity, PurchasePrice, SellPrice);
         }
     }
 }
