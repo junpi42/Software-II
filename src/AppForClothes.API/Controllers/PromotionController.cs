@@ -51,7 +51,7 @@ namespace AppForClothes.API.Controllers
 
             IList<ProductToPromoteDTO> selectedProducts = await _context.Products
                 .Include(m => m.Category)
-                .Where(product => product.Quantity > minimumStock
+                .Where(product => product.Quantity >= minimumStock
                     && (string.IsNullOrEmpty(category) || product.Category.Name.Equals(category)))
                 .OrderBy(m => m.Name)
                 .Select(m => new ProductToPromoteDTO(

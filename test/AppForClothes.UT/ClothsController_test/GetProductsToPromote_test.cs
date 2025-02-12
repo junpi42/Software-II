@@ -76,7 +76,7 @@ namespace AppForClothes.UT.ClothsController_test
 
             var allTests = new List<object[]>
             {
-            new object[] { null, null, productDTOsTC1 },
+            new object[] { 5, null, productDTOsTC1 },
             };
 
 
