@@ -70,13 +70,23 @@ namespace AppForClothes.UT.ClothsController_test
 
             var productDTOsTC1 = new List<ProductToPromoteDTO>()
             {
-                new ProductToPromoteDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
                 new ProductToPromoteDTO(2,"Jeans", "Pantalones", "Female", 5, 25.99m, 39.99m),
+                new ProductToPromoteDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
+            };
+
+            var productDTOsTC2 = new List<ProductToPromoteDTO>()
+            {
+                new ProductToPromoteDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
             };
 
             var allTests = new List<object[]>
             {
             new object[] { 5, null, productDTOsTC1 },
+            new object[] { 5, "Camisetas", productDTOsTC2},
+            new object[] { 0, null, null},
+            new object[] { 5, "Zapatos", null },
+            new object[] { 50, null, null }
+
             };
 
 
@@ -90,33 +100,53 @@ namespace AppForClothes.UT.ClothsController_test
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
         public async Task GetProductToPromote_test(int stock, string? category,
-            IList<ProductToPromoteDTO> expectedClothes)
+            IList<ProductToPromoteDTO> expectedProducts)
         {
+            //Arrange
+            var controller = new PromotionController(_context, null);
 
-            var mockLogger = new Mock<ILogger<PromotionController>>();
-            var controller = new PromotionController(_context, mockLogger.Object);
-
-
+            //Act
             var result = await controller.GetProductsToPromote(stock, category);
 
-
-            var okResult = Assert.IsType<OkObjectResult>(result);
-            var productDTOsActual = Assert.IsType<List<ProductToPromoteDTO>>(okResult.Value);
-
-
-            Assert.Equal(expectedClothes.OrderBy(p => p.Id), productDTOsActual.OrderBy(p => p.Id));
-
-            if (!expectedClothes.Any())
+            //Assert
+            if (expectedProducts != null)
             {
-                mockLogger.Verify(
-                    x => x.Log(
-                        LogLevel.Warning,
-                        It.IsAny<EventId>(),
-                        It.Is<It.IsAnyType>((v, t) => v.ToString() == "No products found matching the given filters."),
-                        It.IsAny<Exception>(),
-                        It.IsAny<Func<It.IsAnyType, Exception, string>>()),
-                    Times.Once);
+                var okResult = Assert.IsType<OkObjectResult>(result);
+                var actualProducts = Assert.IsType<List<ProductToPromoteDTO>>(okResult.Value);
+                Assert.Equal(expectedProducts, actualProducts);
             }
+            else if (stock == 0)
+            {
+                Assert.IsType<BadRequestObjectResult>(result);
+            }
+            else
+            {
+                Assert.IsType<NotFoundObjectResult>(result);
+            }
+        }
+
+        public static IEnumerable<object[]> TestCasesFor_GetProductsToPromote_BadRequest()
+        {
+            return new List<object[]>
+            {
+                new object[] { 0, null },
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(TestCasesFor_GetProductsToPromote_BadRequest))]
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
+        public async Task GetProductsToPromote_BadRequest_test(int stock, string? category)
+        {
+            //Arrange
+            var controller = new PromotionController(_context, null);
+
+            // Act
+            var result = await controller.GetProductsToPromote(stock, category);
+
+            //Assert
+            Assert.IsType<BadRequestObjectResult>(result);
         }
     }
 }
