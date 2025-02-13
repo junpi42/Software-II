@@ -39,8 +39,7 @@ else if (orderDetail is not null)
                 <li>
                     <strong>@item.Name</strong>
                     (Cantidad: @item.Quantity)
-                    -
-                    Precio unitario: @item.PriceForPurchase.ToString("C")
+                    - Precio unitario: @item.PriceForPurchase.ToString("C")
                 </li>
             }
         </ul>
@@ -57,9 +56,45 @@ else
     private OrderDetailDTO? orderDetail;
     private bool isLoading = true;
     private string errorMessage = "";
+    private string usuario = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                // Se asume que el correo se encuentra en Identity.Name o en otra claim
+                usuario = user.Identity.Name;
+            }
+        }
+
+        try
+        {
+            // Asumiendo que el método GetPurchaseAsync recibe el usuario y el OrderId
+            // y devuelve un OrderDetailDTO, se asigna directamente al campo orderDetail.
+            var orders = await apiclient.GetPurchaseAsync(usuario, OrderId);
+            orderDetail = orders.FirstOrDefault();
+
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = "No se pudo cargar la información del pedido: " + ex.Message;
+            logger.LogError($"Error al cargar pedido {OrderId}: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Ocurrió un error inesperado.";
+            logger.LogError($"Error inesperado al cargar pedido {OrderId}: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 }

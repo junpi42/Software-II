@@ -39,6 +39,7 @@ namespace AppForClothes.API.Controllers.Orders
                 var order = await _context.Orders
                     .Include(o => o.OrderItems)
                         .ThenInclude(oi => oi.Product)
+                            .ThenInclude(p => p.Category)
                     .Where(o => o.Id == id.Value && o.CustomerUserName.Equals(username))
                     .FirstOrDefaultAsync();
 
@@ -64,7 +65,7 @@ namespace AppForClothes.API.Controllers.Orders
                     order.OrderDate
                 );
 
-                return Ok(orderDetail);
+                return Ok(new List<OrderDetailDTO> { orderDetail });
             }
             else
             {
@@ -72,6 +73,7 @@ namespace AppForClothes.API.Controllers.Orders
                 var orders = await _context.Orders
                     .Include(o => o.OrderItems)
                         .ThenInclude(oi => oi.Product)
+                            .ThenInclude(p => p.Category)
                     .Where(o => o.CustomerUserName.Equals(username))
                     .OrderBy(o => o.OrderDate)
                     .ToListAsync();

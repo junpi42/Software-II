@@ -121,7 +121,7 @@
         {
             var ordered = await apiclient.CreateOrderAsync(order);
             orderState.ClearRentingCart();
-            Navigation.NavigateTo("/products/selectproductsfororder");
+            Navigation.NavigateTo($"/orders/confirmation/{ordered.Id}");
         }
         catch (ApiException<ValidationProblemDetails> ex)
         {
