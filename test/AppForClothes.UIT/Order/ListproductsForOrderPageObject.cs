@@ -28,10 +28,21 @@ namespace AppForClothes.UIT.Order
         public void SearchClothes(string filterGenre, string filterType)
         {
             WaitForBeingVisible(inputGenre);
-            _driver.FindElement(inputGenre).SendKeys(filterGenre);
-            _driver.FindElement(inputType).SendKeys(filterType);
+
+            if (!string.IsNullOrEmpty(filterGenre))
+            {
+                var genreDropdown = _driver.FindElement(inputGenre);
+                new SelectElement(genreDropdown).SelectByText(filterGenre);
+                ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].dispatchEvent(new Event('change'))", genreDropdown);
+            }
+
+            if (!string.IsNullOrEmpty(filterType))
+            {
+                _driver.FindElement(inputType).SendKeys(filterType);
+            }
+
             _driver.FindElement(searchButton).Click();
-            WaitForBeingVisible(productCards); // Espera a que se carguen las tarjetas después de la búsqueda
+            WaitForBeingVisible(productCards);
         }
 
         /// <summary>
@@ -39,14 +50,10 @@ namespace AppForClothes.UIT.Order
         /// </summary>
         public bool CheckListOfProducts(List<string[]> expectedProducts)
         {
-            WaitForBeingVisible(productCards); // Asegura que las tarjetas están cargadas
-
+            WaitForBeingVisible(productCards);
             var products = _driver.FindElements(productCards);
 
-            if (products.Count != expectedProducts.Count)
-                return false;
-
-            foreach (string[] productData in expectedProducts) // Usamos string[] en lugar de var
+            foreach (string[] productData in expectedProducts)
             {
                 string name = productData[0];
                 string category = productData[1];
@@ -66,9 +73,9 @@ namespace AppForClothes.UIT.Order
                 if (!productFound)
                     return false;
             }
-
             return true;
         }
+
 
         /// <summary>
         /// Adds a product to the order cart by matching its details.

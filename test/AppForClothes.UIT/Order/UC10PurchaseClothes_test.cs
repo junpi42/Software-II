@@ -16,14 +16,14 @@ namespace AppForClothes.UIT.Order
         ListClothesForPurchasePageObject listClothesForPurchasePO;
 
         private const string Name1 = "Jomashirt";
-        private const string Category1 = "Camisetas";
+        private const string Category1 = "T-Shirt";
         private const string Genre1 = "Male";
         private const string Size1 = "M";
         private const string Price1 = "9,99 $";
         private const string stock1 = "20";
 
         private const string Name2 = "WideJeans";
-        private const string Category2 = "Pantalones";
+        private const string Category2 = "Jeans";
         private const string Genre2 = "Female";
         private const string Size2 = "S";
         private const string Price2 = "10,99 $";
@@ -51,7 +51,7 @@ namespace AppForClothes.UIT.Order
         /// </summary>
         [Theory]
         [InlineData(Name1, Category1, Genre1, Size1, Price1, stock1, "Male", "")]
-        [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "", "Pantalones")]
+        [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "", "Jeans")]
         [Trait("TypeofTesting", "FunctionalTesting")]
         public void AF1_FilterClothes_UC_2_UC_listProductForOrder(string name, string category, string genre, string size, string price, string stock, string filterGenre, string Type)
         {

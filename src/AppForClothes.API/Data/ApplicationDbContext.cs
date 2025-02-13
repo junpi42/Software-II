@@ -13,7 +13,7 @@ namespace AppForClothes.API.Data
         {
 
         }
-        // DbSet for Restock
+        
 
         public DbSet<ProductSupplied> ProductSupplied { get; set; }
         public DbSet<RestockProduct> RestockProduct { get; set; }
@@ -21,12 +21,10 @@ namespace AppForClothes.API.Data
         public DbSet<Supplier> Supplier { get; set; }
         public DbSet<Brand> Brand { get; set; }
 
-        //End DbSet for Restock
-
-        // Common DbSet
+       
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<Product> Products { get; set; }
-        //End Common DbSet
+       
 
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<MembershipCustomer> MembershipCustomers { get; set; }

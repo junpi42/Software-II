@@ -30,7 +30,7 @@ else if (orderDetail is not null)
         <p><strong>Email:</strong> @orderDetail.Email</p>
         <p><strong>Dirección de entrega:</strong> @orderDetail.DeliveryAddress</p>
         <p><strong>Método de pago:</strong> @orderDetail.PaymentMethod</p>
-        <p><strong>Total:</strong> @orderDetail.TotalPrice.ToString("C")</p>
+        <p><strong>Total:</strong> @TotalPrice.ToString("C")</p>
 
         <h5>Artículos en el pedido:</h5>
         <ul>
@@ -57,6 +57,7 @@ else
     private bool isLoading = true;
     private string errorMessage = "";
     private string usuario = "";
+    private double TotalPrice = 0;  // Asegúrate de definirlo aquí
 
     [CascadingParameter]
     private Task<AuthenticationState>? authenticationState { get; set; }
@@ -69,18 +70,20 @@ else
             var user = authState?.User;
             if (user?.Identity?.IsAuthenticated == true)
             {
-                // Se asume que el correo se encuentra en Identity.Name o en otra claim
                 usuario = user.Identity.Name;
             }
         }
 
         try
         {
-            // Asumiendo que el método GetPurchaseAsync recibe el usuario y el OrderId
-            // y devuelve un OrderDetailDTO, se asigna directamente al campo orderDetail.
             var orders = await apiclient.GetPurchaseAsync(usuario, OrderId);
             orderDetail = orders.FirstOrDefault();
 
+            if (orderDetail != null)
+            {
+                
+                TotalPrice = orderDetail.OrderItems.Sum(item => item.Quantity * item.PriceForPurchase);
+            }
         }
         catch (ApiException ex)
         {
