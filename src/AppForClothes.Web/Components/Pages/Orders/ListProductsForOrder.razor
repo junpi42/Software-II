@@ -200,7 +200,7 @@
                                 <button class="btn btn-outline-secondary" @onclick="GoToCartPage">
                                     View Cart
                                 </button>
-                                <button class="btn btn-primary" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">
+                                <button class="btn btn-primary" id="CheckOut" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">
                                     Proceed to Checkout
                                 </button>
                             </div>

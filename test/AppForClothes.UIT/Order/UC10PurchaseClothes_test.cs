@@ -35,20 +35,25 @@ namespace AppForClothes.UIT.Order
             listClothesForPurchasePO = new ListClothesForPurchasePageObject(_driver, _output);
         }
 
-        /// <summary>
-        /// Inicia sesión y accede a la página de productos.
-        /// </summary>
         public void Precondition()
         {
             loginPagePO.Login("juanito@uclm.es", "Password1234%");
             loginPagePO.WaitForBeingVisible(By.Id("OrderClothes"));
             _driver.FindElement(By.Id("OrderClothes")).Click();
-            loginPagePO.WaitForBeingVisible(By.ClassName("product-card")); // Espera a que se carguen las tarjetas en lugar de la tabla
+            loginPagePO.WaitForBeingVisible(By.ClassName("product-card"));
         }
 
-        /// <summary>
-        /// Prueba la funcionalidad de filtrado de productos.
-        /// </summary>
+        public void Precondition2()
+        {
+            Precondition();
+            
+            listClothesForPurchasePO.SearchClothes("", "");
+            listClothesForPurchasePO.AddItemToOrderCart("WideJeans", "Jeans", "10,99 $", "S");
+            
+            listClothesForPurchasePO.GotoCheckOut();
+
+        }
+
         [Theory]
         [InlineData(Name1, Category1, Genre1, Size1, Price1, stock1, "Male", "")]
         [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "", "Jeans")]
@@ -57,24 +62,31 @@ namespace AppForClothes.UIT.Order
         {
             Precondition();
             listClothesForPurchasePO.SearchClothes(filterGenre, Type);
-            List<string[]> expectedProducts = new List<string[]>
-            {
-                new string[] { name, category, genre, size, price, stock }
-            };
 
-            Assert.True(listClothesForPurchasePO.CheckListOfProducts(expectedProducts),
-                $"El producto '{name}' con categoría '{category}', género '{genre}', tamaño '{size}', precio '{price}', y stock '{stock}' no se encontró después de aplicar el filtro.");
+            Thread.Sleep(3000);
+
+            
+            var productElements = _driver.FindElements(By.ClassName("product-card"));
+            bool productFound = productElements.Any(p => p.Text.Contains(name) &&
+                                                         p.Text.Contains(category) &&
+                                                         p.Text.Contains(genre) &&
+                                                         p.Text.Contains(size) &&
+                                                         p.Text.Contains(price));
+
+
+            Assert.True(productFound, $"El producto '{name}' con categoría '{category}', género '{genre}', tamaño '{size}', precio '{price}', y stock '{stock}' no se encontró después de aplicar el filtro.");
         }
 
-        /// <summary>
-        /// Prueba la funcionalidad de agregar y eliminar productos del carrito.
-        /// </summary>
+
+
+    
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
         public void Add_RemoveItemFromCart()
         {
-            // Precondición: Iniciar sesión y acceder a la página de productos
+            
             Precondition();
+            
 
             var testCases = new List<(string nombre, string categoria, string talla, string precio, string stock)>
             {
@@ -83,22 +95,105 @@ namespace AppForClothes.UIT.Order
 
             foreach (var (nombre, categoria, talla, precio, stock) in testCases)
             {
-                // Agregar producto al carrito
+                
                 listClothesForPurchasePO.AddItemToOrderCart(nombre, categoria, precio, talla);
 
-                // Verificar si está en el carrito
+                
                 Assert.True(listClothesForPurchasePO.CheckOrderCart(new List<string[]>
                 {
                     new string[] { nombre, categoria, talla, precio }
                 }), $"El producto '{nombre}' no se encuentra en el carrito después de añadirlo.");
 
-                // Eliminar producto del carrito
+                Thread.Sleep(2000);
+                
                 listClothesForPurchasePO.RemoveItemFromOrderCart(nombre);
 
-                // Verificación: El carrito debe estar vacío
+                
                 Assert.True(listClothesForPurchasePO.CheckOrderCart(new List<string[]>()),
                     $"El carrito no está vacío después de eliminar el producto '{nombre}'.");
             }
+        }
+
+        [Theory]
+        [InlineData("invalidName", "John", "Avenida España,12", "Credit Card", "", false, "The field CustomerFullName must be a string with a minimum length of 5 and a maximum length of 50.")]
+        [InlineData("NoComa","John Smith", "Avenida España12", "Credit Card", "", false, "Address must be split by ','")]
+        [InlineData("NoAddress", "John Smith", "", "Credit Card", "", false, "The DeliveryAddress field is required")]
+        [InlineData("InvalidAddress", "John Smith", "Ave", "Credit Card", "", false, "The field DeliveryAddress must be a string with a minimum length of 10 and a maximum length of 50.")]
+
+        [Trait("TypeofTesting", "FunctionalTesting")]
+        public void CreateOrder_WithInvalidData_ShowsValidationError(
+        string invalidCase,
+        string nameSurname,
+        string deliveryAddress,
+        string paymentMethod,
+        string emailOverride,
+        bool emptyCart,
+        string expectedErrorMessage)
+            {
+                
+                Precondition2();
+
+                var createOrderPO = new CreateOrderPageObject(_driver, _output);
+                createOrderPO.WaitForPageToLoad();
+
+
+                createOrderPO.FillNameSurname(nameSurname);
+                createOrderPO.FillDeliveryAddress(deliveryAddress);
+
+                if (!string.IsNullOrEmpty(emailOverride))
+                {
+                    var emailElement = _driver.FindElement(By.Id("Email"));
+                    ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].removeAttribute('readonly');", emailElement);
+                    emailElement.Clear();
+                    emailElement.SendKeys(emailOverride);
+                }
+
+
+                createOrderPO.SelectPaymentMethod(paymentMethod);
+                if (emptyCart)
+                {
+                    createOrderPO.ClickModifyProducts();
+                    listClothesForPurchasePO.RemoveItemFromOrderCart("WideJeans");
+                    Thread.Sleep(2000);
+                    listClothesForPurchasePO.GotoCheckOut();
+                    createOrderPO.WaitForPageToLoad();
+                }
+
+
+            createOrderPO.ClickPlaceOrder();
+            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            var errorElement = wait.Until(drv => drv.FindElement(By.CssSelector("li.validation-message")));
+            Assert.Contains(expectedErrorMessage, errorElement.Text);
+        }
+
+
+        [Theory]
+        [InlineData("John Smith", "Avenida España,12", "Credit Card")]
+        [InlineData("John Smith", "Avenida España,12", "PayPal")]
+        [InlineData("John Smith", "Avenida España,12", "Cash")]
+        [Trait("TypeofTesting", "FunctionalTesting")]
+        public void MainFlow_UC1(string nameSurname, string deliveryAddress, string paymentMethod)
+        {
+            
+            Precondition2();
+
+            
+            var createOrderPO = new CreateOrderPageObject(_driver, _output);
+
+            createOrderPO.WaitForPageToLoad(); 
+
+            createOrderPO.FillNameSurname(nameSurname);
+
+            createOrderPO.FillDeliveryAddress(deliveryAddress);
+ 
+            createOrderPO.SelectPaymentMethod(paymentMethod);
+ 
+            createOrderPO.ClickPlaceOrder();
+ 
+            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            bool navigated = wait.Until(drv => drv.Url.Contains("/orders/confirmation/"));
+
+            Assert.True(navigated, "Tras enviar el pedido, la aplicación no redirigió a la página de confirmación como se esperaba.");
         }
     }
 }

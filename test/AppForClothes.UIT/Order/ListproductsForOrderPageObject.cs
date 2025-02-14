@@ -13,8 +13,8 @@ namespace AppForClothes.UIT.Order
         private By inputGenre = By.Id("filterbyGenre");
         private By inputType = By.Id("filterbyProductType");
         private By searchButton = By.Id("searchButton");
-        private By cartButton = By.Id("cartButton");
-        private By productCards = By.ClassName("product-card"); // Cambio de TableProducts a tarjetas
+        private By cartButton = By.Id("CheckOut");
+        private By productCards = By.ClassName("product-card"); 
         private By cartTable = By.Id("CartTable");
         private By removeButton = By.Id("removeButton");
 
@@ -22,9 +22,7 @@ namespace AppForClothes.UIT.Order
         {
         }
 
-        /// <summary>
-        /// Filters clothes by genre and product type.
-        /// </summary>
+       
         public void SearchClothes(string filterGenre, string filterType)
         {
             WaitForBeingVisible(inputGenre);
@@ -45,9 +43,7 @@ namespace AppForClothes.UIT.Order
             WaitForBeingVisible(productCards);
         }
 
-        /// <summary>
-        /// Verifies the list of products matches the expected data.
-        /// </summary>
+        
         public bool CheckListOfProducts(List<string[]> expectedProducts)
         {
             WaitForBeingVisible(productCards);
@@ -77,14 +73,12 @@ namespace AppForClothes.UIT.Order
         }
 
 
-        /// <summary>
-        /// Adds a product to the order cart by matching its details.
-        /// </summary>
+        
         public void AddItemToOrderCart(string name, string category, string price, string size)
         {
-            WaitForBeingVisible(productCards); // Espera a que se carguen las tarjetas
+            WaitForBeingVisible(productCards); 
 
-            var products = _driver.FindElements(productCards); // Encuentra todas las tarjetas de productos
+            var products = _driver.FindElements(productCards);
 
             foreach (var product in products)
             {
@@ -100,12 +94,10 @@ namespace AppForClothes.UIT.Order
             throw new Exception($"El producto '{name}' con categoría '{category}', precio '{price}', y talla '{size}' no se encontró.");
         }
 
-        /// <summary>
-        /// Removes a product from the order cart by matching its name.
-        /// </summary>
+        
         public void RemoveItemFromOrderCart(string productName)
         {
-            WaitForBeingVisible(cartTable); // Asegura que la tabla del carrito sea visible
+            WaitForBeingVisible(cartTable);
 
             var rows = _driver.FindElements(By.XPath("//table[@id='CartTable']/tbody/tr"));
 
@@ -122,14 +114,11 @@ namespace AppForClothes.UIT.Order
             throw new Exception($"El producto '{productName}' no se encontró en el carrito.");
         }
 
-        /// <summary>
-        /// Checks the order cart matches the expected products.
-        /// </summary>
+  
         public bool CheckOrderCart(List<string[]> expectedProducts)
         {
             try
             {
-                // Verificar si el carrito está vacío
                 var emptyCartMessage = _driver.FindElements(By.XPath("//*[contains(text(), 'No items in the cart.')]"));
                 if (expectedProducts.Count == 0 && emptyCartMessage.Count > 0)
                 {
@@ -137,16 +126,16 @@ namespace AppForClothes.UIT.Order
                     return true;
                 }
 
-                // Esperar solo si el carrito NO está vacío
+                
                 if (expectedProducts.Count > 0)
                 {
                     WaitForBeingVisible(cartTable);
                 }
 
-                // Obtener las filas del carrito
+              
                 var rows = _driver.FindElements(By.XPath("//table[@id='CartTable']/tbody/tr"));
 
-                // Filtrar filas vacías
+                
                 var productRows = rows.Where(row => !string.IsNullOrWhiteSpace(row.Text)).ToList();
 
                 if (productRows.Count != expectedProducts.Count)
@@ -179,7 +168,7 @@ namespace AppForClothes.UIT.Order
             }
             catch (NoSuchElementException)
             {
-                // Si no encuentra la tabla del carrito, significa que está vacía
+                
                 if (expectedProducts.Count == 0)
                 {
                     Console.WriteLine("No se encontró 'CartTable', lo que indica que el carrito está vacío. Esto es correcto.");
@@ -190,6 +179,19 @@ namespace AppForClothes.UIT.Order
                 return false;
             }
         }
+
+        public void GotoCheckOut()
+        {
+            
+            WaitForBeingVisible(cartTable);
+
+            var checkOutButton = _driver.FindElement(By.Id("CheckOut"));
+            checkOutButton.Click();
+            
+            return;
+        }
+
+        
 
     }
 }

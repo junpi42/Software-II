@@ -13,20 +13,7 @@
 
 <h3>Create Order</h3>
 
-<!-- Mostrar errores si existen -->
-@if (errorMessages.Any())
-{
-    <div class="alert alert-danger">
-        <ul>
-            @foreach (var error in errorMessages)
-            {
-                <li>@error</li>
-            }
-        </ul>
-    </div>
-}
-
-<EditForm Model="order" FormName="CreateOrder" OnValidSubmit="SubmitOrder">
+<EditForm EditContext="@editContext" OnValidSubmit="SubmitOrder">
     <DataAnnotationsValidator />
     <ValidationSummary />
 
@@ -105,17 +92,38 @@
 </div>
 
 @code {
-    // Se obtiene la orden desde el contenedor de estado
+    
     private OrderForCreateDTO order => orderState.Rental;
 
-    // Lista para almacenar los mensajes de error
-    private List<string> errorMessages = new List<string>();
+    
+    private EditContext editContext;
+    private ValidationMessageStore messageStore;
 
-    // Método para crear el pedido cuando el formulario es válido
+    protected override async Task OnInitializedAsync()
+    {
+       
+        editContext = new EditContext(order);
+        messageStore = new ValidationMessageStore(editContext);
+
+       
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                order.Email = user.Identity.Name;
+                order.UserName = user.Identity.Name;
+            }
+        }
+    }
+
+    
     private async Task SubmitOrder()
     {
-        // Limpiar errores anteriores
-        errorMessages.Clear();
+        
+        messageStore.Clear();
+        editContext.NotifyValidationStateChanged();
 
         try
         {
@@ -133,45 +141,31 @@
                     var propertyName = error.Key;
                     foreach (var errorMessage in error.Value)
                     {
-                        errorMessages.Add($"Error en {propertyName}: {errorMessage}");
-                        logger.LogError($"Error en {propertyName}: {errorMessage}");
+                        
+                        var fieldIdentifier = new FieldIdentifier(order, propertyName);
+                        messageStore.Add(fieldIdentifier, errorMessage);
+                        logger.LogError($"{propertyName}: {errorMessage}");
                     }
                 }
             }
             else
             {
-                errorMessages.Add("Error creating order: " + ex.Message);
+               
+                messageStore.Add(new FieldIdentifier(order, string.Empty), "Error creating order: " + ex.Message);
                 logger.LogError("Error creating order: " + ex.Message);
             }
-            // Actualiza la interfaz para mostrar los nuevos errores
-            StateHasChanged();
+            
+            editContext.NotifyValidationStateChanged();
         }
     }
 
-    // Método para navegar a la página de modificación de productos
+    
     private void ModifyOrderItems()
     {
         Navigation.NavigateTo("/orders/cart");
     }
 
-    // Inicializa el email del usuario autenticado
-    protected override async Task OnInitializedAsync()
-    {
-        if (authenticationState is not null)
-        {
-            var authState = await authenticationState;
-            var user = authState?.User;
-            if (user?.Identity?.IsAuthenticated == true)
-            {
-                // Se asume que el correo está en Identity.Name o, si es necesario, extraerlo de otra claim.
-                order.Email = user.Identity.Name;
-                order.UserName = user.Identity.Name;
-            }
-        }
-    }
-
-    // CascadingParameter para obtener el estado de autenticación
+   
     [CascadingParameter]
     private Task<AuthenticationState>? authenticationState { get; set; }
 }
-
