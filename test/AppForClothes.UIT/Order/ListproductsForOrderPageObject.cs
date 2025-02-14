@@ -109,8 +109,8 @@ namespace AppForClothes.UIT.Order
   
         public bool CheckOrderCart(List<string[]> expectedProducts)
         {
-            try
-            {
+            
+            
                 var emptyCartMessage = _driver.FindElements(By.XPath("//*[contains(text(), 'No items in the cart.')]"));
                 if (expectedProducts.Count == 0 && emptyCartMessage.Count > 0)
                 {
@@ -157,19 +157,8 @@ namespace AppForClothes.UIT.Order
                 }
 
                 return true;
-            }
-            catch (NoSuchElementException)
-            {
-                
-                if (expectedProducts.Count == 0)
-                {
-                    Console.WriteLine("No se encontró 'CartTable', lo que indica que el carrito está vacío. Esto es correcto.");
-                    return true;
-                }
-
-                Console.WriteLine("Error: Se esperaba encontrar productos en el carrito, pero 'CartTable' no está presente.");
-                return false;
-            }
+            
+           
         }
 
         public void GotoCheckOut()
@@ -183,7 +172,17 @@ namespace AppForClothes.UIT.Order
             return;
         }
 
-        
+        public void GotoCart()
+        {
+
+            WaitForBeingVisible(cartTable);
+
+            var checkOutButton = _driver.FindElement(By.Id("GotoCart"));
+            checkOutButton.Click();
+
+            return;
+        }
+
 
     }
 }

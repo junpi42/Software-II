@@ -38,11 +38,22 @@ namespace AppForClothes.UIT.Order
         public void Precondition2()
         {
             Precondition();
-            
+
             listClothesForPurchasePO.SearchClothes("", "");
             listClothesForPurchasePO.AddItemToOrderCart("Jomashirt", "T-Shirt", "9,99 $", "M");
-            
+
             listClothesForPurchasePO.GotoCheckOut();
+
+        }
+        public void Precondition3()
+        {
+            Precondition();
+
+            listClothesForPurchasePO.SearchClothes("", "");
+            listClothesForPurchasePO.AddItemToOrderCart("Jomashirt", "T-Shirt", "9,99 $", "M");
+
+            listClothesForPurchasePO.GotoCart();
+            Thread.Sleep(2000);
 
         }
 
@@ -50,14 +61,14 @@ namespace AppForClothes.UIT.Order
         [InlineData(Name1, Category1, Genre1, Size1, Price1, stock1, "Male", "")]
         [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "", "Jeans")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void AF1_FilterClothes_UC_2_UC_listProductForOrder(string name, string category, string genre, string size, string price, string stock, string filterGenre, string Type)
+        public void UC1_AF2_FilterClothes(string name, string category, string genre, string size, string price, string stock, string filterGenre, string Type)
         {
             Precondition();
             listClothesForPurchasePO.SearchClothes(filterGenre, Type);
 
             Thread.Sleep(3000);
 
-            
+
             var productElements = _driver.FindElements(By.ClassName("product-card"));
             bool productFound = productElements.Any(p => p.Text.Contains(name) &&
                                                          p.Text.Contains(category) &&
@@ -74,7 +85,7 @@ namespace AppForClothes.UIT.Order
 
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void Add_RemoveItemFromCart()
+        public void UC1_AF3_ModifySelectedDevicesFromProductPage()
         {
             Precondition();
 
@@ -104,12 +115,12 @@ namespace AppForClothes.UIT.Order
 
         [Theory]
         [InlineData("invalidName", "John", "Avenida España,12", "Credit Card", "", false, "The field CustomerFullName must be a string with a minimum length of 5 and a maximum length of 50.")]
-        [InlineData("NoComa","John Smith", "Avenida España12", "Credit Card", "", false, "Address must be split by ','")]
+        [InlineData("NoComa", "John Smith", "Avenida España12", "Credit Card", "", false, "Address must be split by ','")]
         [InlineData("NoAddress", "John Smith", "", "Credit Card", "", false, "The DeliveryAddress field is required")]
         [InlineData("InvalidAddress", "John Smith", "Ave", "Credit Card", "", false, "The field DeliveryAddress must be a string with a minimum length of 10 and a maximum length of 50.")]
 
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void CreateOrder_WithInvalidData_ShowsValidationError(
+        public void UC1_AF5_ErrorMandatoryData(
         string invalidCase,
         string nameSurname,
         string deliveryAddress,
@@ -117,35 +128,35 @@ namespace AppForClothes.UIT.Order
         string emailOverride,
         bool emptyCart,
         string expectedErrorMessage)
+        {
+
+            Precondition2();
+
+            var createOrderPO = new CreateOrderPageObject(_driver, _output);
+            createOrderPO.WaitForPageToLoad();
+
+
+            createOrderPO.FillNameSurname(nameSurname);
+            createOrderPO.FillDeliveryAddress(deliveryAddress);
+
+            if (!string.IsNullOrEmpty(emailOverride))
             {
-                
-                Precondition2();
+                var emailElement = _driver.FindElement(By.Id("Email"));
+                ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].removeAttribute('readonly');", emailElement);
+                emailElement.Clear();
+                emailElement.SendKeys(emailOverride);
+            }
 
-                var createOrderPO = new CreateOrderPageObject(_driver, _output);
+
+            createOrderPO.SelectPaymentMethod(paymentMethod);
+            if (emptyCart)
+            {
+                createOrderPO.ClickModifyProducts();
+                listClothesForPurchasePO.RemoveItemFromOrderCart("WideJeans");
+                Thread.Sleep(2000);
+                listClothesForPurchasePO.GotoCheckOut();
                 createOrderPO.WaitForPageToLoad();
-
-
-                createOrderPO.FillNameSurname(nameSurname);
-                createOrderPO.FillDeliveryAddress(deliveryAddress);
-
-                if (!string.IsNullOrEmpty(emailOverride))
-                {
-                    var emailElement = _driver.FindElement(By.Id("Email"));
-                    ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].removeAttribute('readonly');", emailElement);
-                    emailElement.Clear();
-                    emailElement.SendKeys(emailOverride);
-                }
-
-
-                createOrderPO.SelectPaymentMethod(paymentMethod);
-                if (emptyCart)
-                {
-                    createOrderPO.ClickModifyProducts();
-                    listClothesForPurchasePO.RemoveItemFromOrderCart("WideJeans");
-                    Thread.Sleep(2000);
-                    listClothesForPurchasePO.GotoCheckOut();
-                    createOrderPO.WaitForPageToLoad();
-                }
+            }
 
 
             createOrderPO.ClickPlaceOrder();
@@ -162,26 +173,66 @@ namespace AppForClothes.UIT.Order
         [Trait("TypeofTesting", "FunctionalTesting")]
         public void MainFlow_UC1(string nameSurname, string deliveryAddress, string paymentMethod)
         {
-            
+
             Precondition2();
 
-            
+
             var createOrderPO = new CreateOrderPageObject(_driver, _output);
 
-            createOrderPO.WaitForPageToLoad(); 
+            createOrderPO.WaitForPageToLoad();
 
             createOrderPO.FillNameSurname(nameSurname);
 
             createOrderPO.FillDeliveryAddress(deliveryAddress);
- 
+
             createOrderPO.SelectPaymentMethod(paymentMethod);
- 
+
             createOrderPO.ClickPlaceOrder();
- 
+
             WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
             bool navigated = wait.Until(drv => drv.Url.Contains("/orders/confirmation/"));
 
             Assert.True(navigated, "Tras enviar el pedido, la aplicación no redirigió a la página de confirmación como se esperaba.");
         }
-    }
+
+
+
+        [Theory]
+        [InlineData("Jomashirt", 2, 3, "29,97 $")]
+        [Trait("TypeofTesting", "FunctionalTesting")]
+        public void UC1_AF4_ModifySelectedDevices(string productName, int increments, int expectedQuantity, string expectedTotal)
+        {
+            
+            Precondition3();
+
+
+            for (int i = 0; i < increments; i++)
+            {
+
+                _driver.FindElement(By.Id($"Increase-{productName}")).Click();
+                Thread.Sleep(500);
+            }
+
+
+            var row = _driver.FindElements(By.CssSelector($"tr[data-product='{productName}']")).FirstOrDefault();
+            Assert.NotNull(row);
+
+
+            var quantityText = row.FindElement(By.XPath(".//span")).Text;
+            Assert.Equal(expectedQuantity.ToString(), quantityText);
+
+
+            var totalPriceElement = _driver.FindElement(By.Id("TotalPrice"));
+            Assert.Contains(expectedTotal, totalPriceElement.Text);
+
+
+            _driver.FindElement(By.Id($"Remove-{productName}")).Click();
+            Thread.Sleep(500);
+
+
+            var cartBodyText = _driver.FindElement(By.CssSelector(".card-body")).Text;
+            Assert.Contains("Your cart is empty.", cartBodyText);
+        }
+
+    } 
 }
