@@ -11,101 +11,187 @@
 @attribute [StreamRendering]
 @attribute [Authorize]
 
-<h3>Create Order</h3>
+<!-- Estilos mejorados -->
+<style>
+    /* Fuente global y fondo sutil */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7fa;
+    }
 
-<EditForm EditContext="@editContext" OnValidSubmit="SubmitOrder">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
+    /* Regla global para botones */
+    button {
+        position: relative;
+        z-index: 10;
+    }
 
-    <!-- Campo para Name and Surname -->
-    <div class="mb-3">
-        <div class="form-floating">
-            <InputText @bind-Value="order.CustomerFullName" class="form-control" id="NameSurname" />
-            <label for="NameSurname">Name and Surname</label>
+    /* Estilos de los inputs y sus contenedores */
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-right: 0;
+        border-radius: .25rem 0 0 .25rem;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #ced4da;
+        border-left: 0;
+        border-radius: 0 .25rem .25rem 0;
+    }
+
+    /* Encabezados y contenedores */
+    .container-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    /* Tarjetas con sombra y bordes redondeados */
+    .card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        border-bottom: none;
+        padding: 15px;
+    }
+
+        .card-header.bg-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+
+        .card-header.bg-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+    .card-body {
+        padding: 20px;
+        background-color: #fff;
+    }
+
+    /* Botones con transición */
+    .btn-primary {
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+
+    .btn-outline-primary:hover {
+        background-color: #e2e6ea;
+    }
+</style>
+
+<div class="container mt-5">
+    <!-- Tarjeta del formulario de creación de pedido -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Create Order</h3>
+        </div>
+        <div class="card-body">
+            <EditForm EditContext="@editContext" OnValidSubmit="SubmitOrder">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <!-- Campo para Name and Surname -->
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputText @bind-Value="order.CustomerFullName" class="form-control" id="NameSurname" placeholder="Name and Surname" />
+                        <label for="NameSurname">Name and Surname</label>
+                    </div>
+                </div>
+
+                <!-- Campo para Delivery Address -->
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputText @bind-Value="order.DeliveryAddress" class="form-control" id="DeliveryAddress" placeholder="Delivery Address" />
+                        <label for="DeliveryAddress">Delivery Address</label>
+                    </div>
+                </div>
+
+                <!-- Campo para Email (autocompletado y readonly) -->
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputText @bind-Value="order.Email" class="form-control" id="Email" readonly placeholder="Email" />
+                        <label for="Email">Email</label>
+                    </div>
+                </div>
+
+                <!-- Campo para Payment Method -->
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputSelect class="form-select" @bind-Value="order.PaymentMethod" id="PaymentMethod">
+                            <option value="@PaymentMethodTypes.CreditCard" selected>Credit Card</option>
+                            <option value="@PaymentMethodTypes.PayPal">PayPal</option>
+                            <option value="@PaymentMethodTypes.Cash">Cash</option>
+                        </InputSelect>
+                        <label for="PaymentMethod">Payment Method</label>
+                    </div>
+                </div>
+
+                <!-- Botones del formulario -->
+                <div class="mb-3 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit" id="SubmitOrder">Place Order</button>
+                    <button class="btn btn-outline-primary" type="button" @onclick="ModifyOrderItems" id="ModifyProducts">
+                        Modify Products
+                    </button>
+                </div>
+            </EditForm>
         </div>
     </div>
 
-    <!-- Campo para Delivery Address -->
-    <div class="mb-3">
-        <div class="form-floating">
-            <InputText @bind-Value="order.DeliveryAddress" class="form-control" id="DeliveryAddress" />
-            <label for="DeliveryAddress">Delivery Address</label>
+    <!-- Tarjeta con detalle del pedido -->
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Order Detail</h4>
+        </div>
+        <div class="card-body">
+            <p><b>Total price:</b> @order.TotalPrice €</p>
+            <div class="table-responsive">
+                <table class="table table-condensed table-hover">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Size</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (order.OrderItems is not null)
+                        {
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <tr id="ProductRow_@item.ProductID">
+                                    <td>@item.Name</td>
+                                    <td>@item.Size</td>
+                                    <td>@item.PriceForPurchase</td>
+                                    <td>@item.Quantity</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-
-    <!-- Campo para Email (autocompletado y readonly) -->
-    <div class="mb-3">
-        <div class="form-floating">
-            <InputText @bind-Value="order.Email" class="form-control" id="Email" readonly />
-            <label for="Email">Email</label>
-        </div>
-    </div>
-
-    <!-- Campo para Payment Method -->
-    <div class="mb-3">
-        <div class="form-floating">
-            <InputSelect class="form-select" @bind-Value="order.PaymentMethod" id="PaymentMethod">
-                <option value="@PaymentMethodTypes.CreditCard" default>Credit Card</option>
-                <option value="@PaymentMethodTypes.PayPal">PayPal</option>
-                <option value="@PaymentMethodTypes.Cash">Cash</option>
-            </InputSelect>
-            <label for="PaymentMethod">Payment Method</label>
-        </div>
-    </div>
-
-    <!-- Botones del formulario -->
-    <div class="mb-3">
-        <button class="btn btn-primary" type="submit" id="SubmitOrder">Place Order</button>
-        <button class="btn btn-outline-primary" type="button" @onclick="ModifyOrderItems" id="ModifyProducts">
-            Modify Products
-        </button>
-    </div>
-</EditForm>
-
-<h4>Order detail</h4>
-<p><b>Total price:</b> @order.TotalPrice €</p>
-<div class="mh-100 table-responsive">
-    <table class="table table-condensed table-hover" id="TableOfOrderItems">
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>Size</th>
-                <th>Price</th>
-                <th>Quantity</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (order.OrderItems is not null)
-            {
-                @foreach (var item in order.OrderItems)
-                {
-                    <tr id="ProductRow_@item.ProductID">
-                        <td>@item.Name</td>
-                        <td>@item.Size</td>
-                        <td>@item.PriceForPurchase</td>
-                        <td>@item.Quantity</td>
-                    </tr>
-                }
-            }
-        </tbody>
-    </table>
 </div>
 
 @code {
-    
     private OrderForCreateDTO order => orderState.Rental;
-
-    
     private EditContext editContext;
     private ValidationMessageStore messageStore;
 
     protected override async Task OnInitializedAsync()
     {
-       
         editContext = new EditContext(order);
         messageStore = new ValidationMessageStore(editContext);
 
-       
         if (authenticationState is not null)
         {
             var authState = await authenticationState;
@@ -118,10 +204,8 @@
         }
     }
 
-    
     private async Task SubmitOrder()
     {
-        
         messageStore.Clear();
         editContext.NotifyValidationStateChanged();
 
@@ -141,7 +225,6 @@
                     var propertyName = error.Key;
                     foreach (var errorMessage in error.Value)
                     {
-                        
                         var fieldIdentifier = new FieldIdentifier(order, propertyName);
                         messageStore.Add(fieldIdentifier, errorMessage);
                         logger.LogError($"{propertyName}: {errorMessage}");
@@ -150,22 +233,18 @@
             }
             else
             {
-               
                 messageStore.Add(new FieldIdentifier(order, string.Empty), "Error creating order: " + ex.Message);
                 logger.LogError("Error creating order: " + ex.Message);
             }
-            
             editContext.NotifyValidationStateChanged();
         }
     }
 
-    
     private void ModifyOrderItems()
     {
         Navigation.NavigateTo("/orders/cart");
     }
 
-   
     [CascadingParameter]
     private Task<AuthenticationState>? authenticationState { get; set; }
 }

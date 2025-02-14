@@ -32,6 +32,7 @@ namespace AppForClothes.UIT.Order
             loginPagePO.WaitForBeingVisible(By.Id("OrderClothes"));
             _driver.FindElement(By.Id("OrderClothes")).Click();
             loginPagePO.WaitForBeingVisible(By.ClassName("product-card"));
+            Thread.Sleep(1000);
         }
 
         public void Precondition2()
@@ -39,7 +40,7 @@ namespace AppForClothes.UIT.Order
             Precondition();
             
             listClothesForPurchasePO.SearchClothes("", "");
-            listClothesForPurchasePO.AddItemToOrderCart("WideJeans", "Jeans", "10,99 $", "S");
+            listClothesForPurchasePO.AddItemToOrderCart("Jomashirt", "T-Shirt", "9,99 $", "M");
             
             listClothesForPurchasePO.GotoCheckOut();
 
@@ -70,40 +71,36 @@ namespace AppForClothes.UIT.Order
 
 
 
-    
+
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
         public void Add_RemoveItemFromCart()
         {
-            
             Precondition();
-            
 
-            var testCases = new List<(string nombre, string categoria, string talla, string precio, string stock)>
+            var testCases = new List<(string nombre, string categoria, string talla, string precio)>
             {
-                (Name1, Category1, Size1, Price1, stock1)
+                (Name1, Category1, Size1, Price1)
             };
 
-            foreach (var (nombre, categoria, talla, precio, stock) in testCases)
+            foreach (var (nombre, categoria, talla, precio) in testCases)
             {
-                
                 listClothesForPurchasePO.AddItemToOrderCart(nombre, categoria, precio, talla);
 
-                
                 Assert.True(listClothesForPurchasePO.CheckOrderCart(new List<string[]>
                 {
                     new string[] { nombre, categoria, talla, precio }
                 }), $"El producto '{nombre}' no se encuentra en el carrito después de añadirlo.");
 
-                Thread.Sleep(2000);
-                
+                Thread.Sleep(3000);
+
                 listClothesForPurchasePO.RemoveItemFromOrderCart(nombre);
 
-                
                 Assert.True(listClothesForPurchasePO.CheckOrderCart(new List<string[]>()),
                     $"El carrito no está vacío después de eliminar el producto '{nombre}'.");
             }
         }
+
 
         [Theory]
         [InlineData("invalidName", "John", "Avenida España,12", "Credit Card", "", false, "The field CustomerFullName must be a string with a minimum length of 5 and a maximum length of 50.")]

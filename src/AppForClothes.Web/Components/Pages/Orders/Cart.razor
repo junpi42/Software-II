@@ -9,60 +9,109 @@
 @attribute [Authorize]
 @attribute [StreamRendering]
 
-<h3>Shopping Cart</h3>
+<!-- Estilos mejorados -->
+<style>
+    /* Fuente global y fondo sutil */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7fa;
+    }
 
-@if (!order.OrderItems.Any())
-{
-    <p class="text-muted">Your cart is empty.</p>
-    <button class="btn btn-primary" @onclick="GoToShop">Back to Shop</button>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Size</th>
-                    <th class="text-end">Price</th>
-                    <th class="text-center">Quantity</th>
-                    <th class="text-end">Subtotal</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in order.OrderItems)
-                {
-                    <tr>
-                        <td>@item.Name</td>
-                        <td>@item.Type</td>
-                        <td>@item.Size</td>
-                        <td class="text-end">@($"{item.PriceForPurchase} $")</td>
-                        <td class="text-center">
-                            <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, -1)">-</button>
-                            <span class="mx-2">@item.Quantity</span>
-                            <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, 1)">+</button>
-                        </td>
-                        <td class="text-end">@($"{item.PriceForPurchase * item.Quantity} $")</td>
-                        <td>
-                            <button class="btn btn-sm btn-danger" title="Remove Item" @onclick="() => RemoveItem(item)">
-                                X
-                            </button>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    /* Botones */
+    button {
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Tarjetas con sombra y bordes redondeados */
+    .card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        padding: 15px;
+        color: #fff;
+    }
+
+        .card-header.bg-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+    .card-body {
+        background-color: #fff;
+        padding: 20px;
+    }
+
+    /* Tabla responsiva */
+    .table-responsive {
+        overflow-x: auto;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-success">
+            <h3 class="mb-0">Shopping Cart</h3>
+        </div>
+        <div class="card-body">
+            @if (!order.OrderItems.Any())
+            {
+                <p class="text-muted">Your cart is empty.</p>
+                <button class="btn btn-primary" @onclick="GoToShop">Back to Shop</button>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Size</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@item.Type</td>
+                                    <td>@item.Size</td>
+                                    <td class="text-end">@($"{item.PriceForPurchase} $")</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, -1)">-</button>
+                                        <span class="mx-2">@item.Quantity</span>
+                                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, 1)">+</button>
+                                    </td>
+                                    <td class="text-end">@($"{item.PriceForPurchase * item.Quantity} $")</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" title="Remove Item" @onclick="() => RemoveItem(item)">
+                                            X
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 class="mt-3">Total: @($"{order.TotalPrice} $")</h4>
+
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-outline-secondary" @onclick="GoToShop">Continue Shopping</button>
+                    <button class="btn btn-primary" @onclick="ProceedToCheckout">Proceed to Checkout</button>
+                </div>
+            }
+        </div>
     </div>
-
-    <h4 class="mt-3">Total: @($"{order.TotalPrice} $")</h4>
-
-    <div class="d-grid gap-2 mt-3">
-        <button class="btn btn-outline-secondary" @onclick="GoToShop">Continue Shopping</button>
-        <button class="btn btn-primary" @onclick="ProceedToCheckout">Proceed to Checkout</button>
-    </div>
-}
+</div>
 
 @code {
     private OrderForCreateDTO order => orderState.Rental;
@@ -82,7 +131,6 @@ else
     private void GoToShop()
     {
         Navigation.NavigateTo("/products/selectproductsfororder");
-
     }
 
     private void ProceedToCheckout()

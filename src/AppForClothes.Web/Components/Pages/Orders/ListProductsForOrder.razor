@@ -11,47 +11,83 @@
 
 <!-- Estilos mejorados -->
 <style>
+    /* Fuente global y fondo sutil */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7fa;
+    }
+
+    /* Regla global para botones para asegurar su prioridad en el apilamiento */
+    button {
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Estilos de los inputs y sus contenedores */
     .input-group-text {
         background-color: #f8f9fa;
+        border: 1px solid #ced4da;
         border-right: 0;
+        border-radius: .25rem 0 0 .25rem;
     }
 
     .form-control, .form-select {
+        border: 1px solid #ced4da;
         border-left: 0;
+        border-radius: 0 .25rem .25rem 0;
     }
 
+    /* Encabezado principal */
     .container-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        margin-bottom: 20px;
     }
 
+    /* Contenedor de filtros con responsividad */
     .filter-container {
         display: flex;
+        flex-wrap: wrap;
         gap: 10px;
         align-items: center;
+        margin-bottom: 20px;
     }
 
+    /* Botón de búsqueda con transición */
     .search-button {
-        height: 38px; /* Ajuste para que coincida con los inputs */
+        height: 38px;
         white-space: nowrap;
+        transition: background-color 0.3s ease;
     }
 
+        .search-button:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+
+    /* Diseño de la cuadrícula de productos */
     .table-responsive {
         display: grid;
-        grid-template-columns: repeat(4, 1fr); /* 4 columnas fijas */
-        gap: 20px; /* Espacio entre tarjetas */
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
     }
 
+    /* Tarjeta de producto con hover */
     .product-card {
         border: 1px solid #ddd;
         border-radius: 8px;
         padding: 15px;
         text-align: center;
-        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
         background-color: #fff;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.15);
+        }
 
         .product-card h5 {
             font-size: 18px;
@@ -67,8 +103,35 @@
 
         .product-card button {
             margin-top: 10px;
+            /* Se mantiene un z-index mayor para estos botones */
+            position: relative;
+            z-index: 100;
         }
+
+    /* Mejoras en las cards generales */
+    .card {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+        .card-header.bg-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+
+        .card-header.bg-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+    /* Botones de paginación con ancho mínimo */
+    .pagination-container button {
+        min-width: 100px;
+    }
 </style>
+
 
 <div class="container mt-5">
     <div class="container-header mb-4">
@@ -248,7 +311,7 @@
         try
         {
             products = await apiclient.GetProductsForPurchaseAsync(productGenre, productType);
-            
+
             currentPage = 1;
         }
         catch (ApiException ex)
@@ -284,25 +347,22 @@
         Navigation.NavigateTo("/orders/cart");
     }
 
-    
-
-    // LOGICA DE LA PAGINACIÓN 
-    
+    // LOGICA DE LA PAGINACIÓN
     private int pageSize = 20;
     private int currentPage = 1;
 
-    // Paginas totales segun los productos
+    // Páginas totales según los productos
     private int totalPages => (int)Math.Ceiling((double)(products?.Count ?? 0) / pageSize);
 
-    // Muestra los productos de la pagina actual
+    // Muestra los productos de la página actual
     private IEnumerable<ProductForPurchaseDTO> PaginatedProducts =>
         products?.Skip((currentPage - 1) * pageSize).Take(pageSize) ?? new List<ProductForPurchaseDTO>();
 
-    // manejamos si hay padgina despues o antes
+    // Manejamos si hay página anterior o siguiente
     private bool HasPreviousPage => currentPage > 1;
     private bool HasNextPage => currentPage < totalPages;
 
-    // Logica para cambiar de pagina
+    // Lógica para cambiar de página
     private void NextPage()
     {
         if (HasNextPage)
