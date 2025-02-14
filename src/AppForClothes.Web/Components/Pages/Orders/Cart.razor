@@ -71,6 +71,7 @@
                                 <th>Name</th>
                                 <th>Category</th>
                                 <th>Size</th>
+                                <th class="text-end">Stock</th>
                                 <th class="text-end">Price</th>
                                 <th class="text-center">Quantity</th>
                                 <th class="text-end">Subtotal</th>
@@ -84,11 +85,18 @@
                                     <td>@item.Name</td>
                                     <td>@item.Type</td>
                                     <td>@item.Size</td>
+                                    <td class="text-end">
+                                        @{
+                                            // Se obtiene el stock desde OrderStateContainer
+                                            int availableStock = orderState.ProductStocks.TryGetValue(item.ProductID, out int stock) ? stock : 0;
+                                        }
+                                        @availableStock
+                                    </td>
                                     <td class="text-end">@($"{item.PriceForPurchase} $")</td>
                                     <td class="text-center">
                                         <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, -1)">-</button>
                                         <span class="mx-2">@item.Quantity</span>
-                                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, 1)">+</button>
+                                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, 1)" disabled="@(!CanIncrease(item))">+</button>
                                     </td>
                                     <td class="text-end">@($"{item.PriceForPurchase * item.Quantity} $")</td>
                                     <td>
@@ -119,7 +127,23 @@
     private void UpdateQuantity(OrderItemDTO item, int change)
     {
         int newQuantity = item.Quantity + change;
-        orderState.UpdateItemQuantity(item.ProductID, newQuantity);
+        if (orderState.ProductStocks.TryGetValue(item.ProductID, out int availableStock))
+        {
+            if (newQuantity >= 1 && newQuantity <= availableStock)
+            {
+                orderState.UpdateItemQuantity(item.ProductID, newQuantity);
+            }
+        }
+    }
+
+    // Devuelve true si se puede aumentar la cantidad sin superar el stock
+    private bool CanIncrease(OrderItemDTO item)
+    {
+        if (orderState.ProductStocks.TryGetValue(item.ProductID, out int availableStock))
+        {
+            return item.Quantity < availableStock;
+        }
+        return false;
     }
 
     private void RemoveItem(OrderItemDTO item)
