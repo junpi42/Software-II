@@ -1,10 +1,4 @@
 ﻿using AppForClothes.UIT.Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using Xunit.Abstractions;
 
 namespace AppForClothes.UIT.Order
 {
@@ -13,10 +7,8 @@ namespace AppForClothes.UIT.Order
         private By inputGenre = By.Id("filterbyGenre");
         private By inputType = By.Id("filterbyProductType");
         private By searchButton = By.Id("searchButton");
-        private By cartButton = By.Id("CheckOut");
         private By productCards = By.ClassName("product-card"); 
         private By cartTable = By.Id("CartTable");
-        private By removeButton = By.Id("removeButton");
 
         public ListClothesForPurchasePageObject(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {

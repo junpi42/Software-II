@@ -1,13 +1,4 @@
 ﻿using AppForClothes.UIT.Shared;
-using Microsoft.VisualStudio.TestPlatform.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Xunit;
-using Xunit.Abstractions;
-using OpenQA.Selenium;
-
 namespace AppForClothes.UIT.Order
 {
     public class UC2PurchaseClothes_test : AppForClothes4UIT

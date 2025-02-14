@@ -1,8 +1,4 @@
 ﻿using AppForClothes.UIT.Shared;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using Xunit.Abstractions;
-using System;
 
 namespace AppForClothes.UIT.Order
 {
