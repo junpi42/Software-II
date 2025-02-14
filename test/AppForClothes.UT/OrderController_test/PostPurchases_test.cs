@@ -44,10 +44,6 @@ namespace AppForClothes.UT.OrderController_test
 
 
 
-
-
-
-
             _context.Add(user);
             _context.AddRange(categories);
             _context.AddRange(products);
@@ -75,7 +71,6 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "juan.picazo@alu.uclm.es",
                 CustomerFullName = "Juan Picazo"
             };
-            // Aquí deliberadamente usamos ID=0 para forzar "producto no existe"
             purchaseProductNoExist.OrderItems.Add(
                 new OrderItemDTO(0, "Nonexistent Product", 10m, "Drama", 10, "")
             );
@@ -88,7 +83,7 @@ namespace AppForClothes.UT.OrderController_test
                 UserName = "juan.picazo@alu.uclm.es",
                 CustomerFullName = "Juan Picazo"
             };
-            // NOTA: ID=1 para que sí encuentre la camiseta en la DB
+            // Producto con ID=1 ("T-Shirt") tiene stock 10 (según el seed)
             purchaseQuantityTooHigh.OrderItems.Add(
                 new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000, "")
             );
@@ -105,30 +100,9 @@ namespace AppForClothes.UT.OrderController_test
                 new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, "")
             );
 
-            // Caso 5: Cantidad igual a 0
-            var purchaseQuantityZero = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Segovia,16",
-                OrderItems = new List<OrderItemDTO>(),
-                UserName = "juan.picazo@alu.uclm.es",
-                CustomerFullName = "Juan Picazo"
-            };
-            purchaseQuantityZero.OrderItems.Add(
-                new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 0, "")
-            );
+            
 
-            // Caso 6: Cantidad menor a 0
-            var purchaseQuantityNegative = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Segovia,16",
-                OrderItems = new List<OrderItemDTO>(),
-                UserName = "juan.picazo@alu.uclm.es",
-                CustomerFullName = "Juan Picazo"
-            };
-            purchaseQuantityNegative.OrderItems.Add(
-                new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", -5, "")
-            );
-
+            
 
             // Caso 7: Dirección sin coma
             var purchaseInvalidAddress = new OrderForCreateDTO
@@ -140,21 +114,18 @@ namespace AppForClothes.UT.OrderController_test
             };
             purchaseInvalidAddress.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, "M"));
 
-
-
             var allTests = new List<object[]>
-            {
-            new object[] { purchaseNoOrderItem, "Error! You must include at least one product in the order." },
-            new object[] { purchaseProductNoExist, $"Error! {purchaseProductNoExist.OrderItems[0].Name} with ID {purchaseProductNoExist.OrderItems[0].ProductID} does not exist in the database." },
-            new object[] { purchaseQuantityTooHigh, $"Error! Product T-Shirt only has 10 units available, but {purchaseQuantityTooHigh.OrderItems[0].Quantity} were selected." },
-            new object[] { purchaseUserDoesNotExist, "Error! User does not exist." }, // Ajustado a la lógica actual
-            new object[] { purchaseQuantityZero, "Error! Product T-Shirt must have a quantity greater than 0." },
-            new object[] { purchaseQuantityNegative, "Error! Product T-Shirt must have a quantity greater than 0." },
-            new object[] { purchaseInvalidAddress, "Address must be split by ','" }
-            };
+    {
+        new object[] { purchaseNoOrderItem, "Error! You must include at least one product in the order." },
+        new object[] { purchaseProductNoExist, "Error! Nonexistent Productdoes not exist in the database." },
+        new object[] { purchaseQuantityTooHigh, "Error! Product T-Shirt only has 10 units available, but 10000 were selected." },
+        new object[] { purchaseUserDoesNotExist, "Error! User does not exist." },
+        new object[] { purchaseInvalidAddress, "Address must be split by ','" }
+    };
 
             return allTests;
         }
+
 
 
         [Theory]

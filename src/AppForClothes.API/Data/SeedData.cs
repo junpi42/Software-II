@@ -237,6 +237,20 @@ namespace AppForClothes.API.Data
                 product = new Product(0, "WideJeans", "Female", "S", categories[1], 5, 10.99m, 10.99m, null, null, null, brand);
                 dbContext.Products.Add(product);
             }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "AddidosV2") == null)
+            {
+                product = new Product(0, "AddidosV2", "Male", "XL", categories[0], 5, 10.99m, 10.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "PumaWear") == null)
+            {
+                product = new Product(0, "PumaWear", "Female", "L", categories[0], 5, 10.99m, 10.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+
             dbContext.SaveChanges();
 
         }

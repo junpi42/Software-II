@@ -35,8 +35,7 @@ namespace AppForClothes.UIT
                     SetUp_EdgeFor4UIT();
                     break;
                 default:
-                    //by default Chrome will be used
-                    SetUp_Chrome4UIT();
+                    SetUp_EdgeFor4UIT();
                     break;
             }
             _driver.Manage().Window.Maximize();
