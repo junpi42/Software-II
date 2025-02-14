@@ -2,68 +2,101 @@
 
 @inject NavigationManager NavigationManager
 
+<!-- Cargar Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<!-- Estilos adicionales para asegurar la alineación -->
+<style>
+    .nav-link i {
+        font-size: 1.75rem; /* Íconos más grandes */
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Espaciado entre ícono y texto */
+        padding: 12px; /* Espaciado uniforme en los elementos */
+    }
+</style>
+
+<!-- Barra superior -->
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">AppForClothes.Web</a>
     </div>
 </div>
 
+<!-- Botón de navegación para dispositivos móviles -->
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
+        <!-- Home -->
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                <i class="bi bi-house-door-fill"></i>
+                <span>Home</span>
             </NavLink>
         </div>
 
+        <!-- Order Clothes -->
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="products/selectproductsfororder" id="OrderClothes">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Order Clothes
+                <i class="bi bi-bag-plus"></i>
+                <span>Order Clothes</span>
             </NavLink>
         </div>
 
-        
-
+        <!-- Order Detail -->
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="/orders/selectpurchase" >
-                <span class="bi bi-file-earmark-text-nav-menu" id="OrderDetail" aria-hidden="true"></span> Order Detail
+            <NavLink class="nav-link" href="/orders/selectpurchase">
+                <i class="bi bi-card-checklist"></i>
+                <span>Order Detail</span>
             </NavLink>
         </div>
 
+        <!-- Auth Required -->
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
+                <i class="bi bi-shield-lock"></i>
+                <span>Auth Required</span>
             </NavLink>
         </div>
 
         <AuthorizeView>
             <Authorized>
+                <!-- User Account -->
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
+                        <i class="bi bi-person-circle"></i>
+                        <span>@context.User.Identity?.Name</span>
                     </NavLink>
                 </div>
+                <!-- Logout -->
                 <div class="nav-item px-3">
                     <form action="Account/Logout" method="post">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
                         <button type="submit" class="nav-link">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
                         </button>
                     </form>
                 </div>
             </Authorized>
             <NotAuthorized>
+                <!-- Register -->
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
+                        <i class="bi bi-person-plus"></i>
+                        <span>Register</span>
                     </NavLink>
                 </div>
+                <!-- Login -->
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Login</span>
                     </NavLink>
                 </div>
             </NotAuthorized>
@@ -91,4 +124,3 @@
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
-
