@@ -27,11 +27,7 @@ namespace AppForClothes.API.Controllers.Orders
         public async Task<ActionResult> GetPurchase(string username, int? id = null)
         {
 
-            if (string.IsNullOrWhiteSpace(username))
-            {
-                _logger.LogWarning("El parámetro username es obligatorio.");
-                return BadRequest("El parámetro username es obligatorio.");
-            }
+            
 
             if (id.HasValue)
             {
@@ -39,6 +35,7 @@ namespace AppForClothes.API.Controllers.Orders
                 var order = await _context.Orders
                     .Include(o => o.OrderItems)
                         .ThenInclude(oi => oi.Product)
+                            .ThenInclude(p => p.Category)
                     .Where(o => o.Id == id.Value && o.CustomerUserName.Equals(username))
                     .FirstOrDefaultAsync();
 
@@ -64,7 +61,7 @@ namespace AppForClothes.API.Controllers.Orders
                     order.OrderDate
                 );
 
-                return Ok(orderDetail);
+                return Ok(new List<OrderDetailDTO> { orderDetail });
             }
             else
             {
@@ -72,6 +69,7 @@ namespace AppForClothes.API.Controllers.Orders
                 var orders = await _context.Orders
                     .Include(o => o.OrderItems)
                         .ThenInclude(oi => oi.Product)
+                            .ThenInclude(p => p.Category)
                     .Where(o => o.CustomerUserName.Equals(username))
                     .OrderBy(o => o.OrderDate)
                     .ToListAsync();
@@ -124,11 +122,7 @@ namespace AppForClothes.API.Controllers.Orders
 
             foreach (var item in orderForCreate.OrderItems)
             {
-                if (item.Quantity <= 0)
-                {
-                    ModelState.AddModelError("OrderItems", $"Error! Product {item.Name} must have a quantity greater than 0.");
-                    continue;
-                }
+                
 
                 var product = await _context.Products
                     .Include(p => p.Category)
@@ -136,7 +130,7 @@ namespace AppForClothes.API.Controllers.Orders
 
                 if (product == null)
                 {
-                    ModelState.AddModelError("OrderItems", $"Error! {item.Name} with ID {item.ProductID} does not exist in the database.");
+                    ModelState.AddModelError("OrderItems", $"Error! {item.Name}does not exist in the database.");
                     continue;
                 }
 

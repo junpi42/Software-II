@@ -87,8 +87,9 @@ namespace AppForClothes.UT.OrderController_test
 
             if (result is OkObjectResult okResult && id == 1)
             {
-                var purchaseDTO = Assert.IsType<OrderDetailDTO>(okResult.Value);
-                Assert.Single(purchaseDTO.OrderItems);
+                var purchaseDTOs = Assert.IsType<List<OrderDetailDTO>>(okResult.Value);
+                Assert.Single(purchaseDTOs);
+                var purchaseDTO = purchaseDTOs.First();
             }
         }
 
