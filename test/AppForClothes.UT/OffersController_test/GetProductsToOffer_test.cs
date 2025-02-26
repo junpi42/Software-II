@@ -129,6 +129,7 @@ namespace AppForClothes.UT.OffersController_test
             return new List<object[]>
             {
                 new object[] { 0, null },
+                new object[] { null, null },
             };
         }
 
@@ -136,7 +137,7 @@ namespace AppForClothes.UT.OffersController_test
         [MemberData(nameof(TestCasesFor_GetProductsToPromote_BadRequest))]
         [Trait("LevelTesting", "Unit Testing")]
         [Trait("Database", "WithoutFixture")]
-        public async Task GetProductsToPromote_BadRequest_test(int stock, string? category)
+        public async Task GetProductsToPromote_BadRequest_test(int? stock, string? category)
         {
             //Arrange
             var controller = new OffersController(_context, null);
