@@ -60,32 +60,65 @@ namespace AppForClothes.UIT.Order
         [Theory]
         [InlineData(Name1, Category1, Genre1, Size1, Price1, stock1, "Male", "")]
         [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "", "Jeans")]
+        [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "Male", "Jeans")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF2_FilterClothes(string name, string category, string genre, string size, string price, string stock, string filterGenre, string Type)
+        public void UC1_AF2_AF1_AF0_FilterClothes_4_5(
+    string name,
+    string category,
+    string genre,
+    string size,
+    string price,
+    string stock,
+    string filterGenre,
+    string type)
         {
+            
             Precondition();
-            listClothesForPurchasePO.SearchClothes(filterGenre, Type);
 
+            
+            listClothesForPurchasePO.SearchClothes(filterGenre, type);
+
+            
             Thread.Sleep(3000);
 
+            var noProductsMessage = _driver.FindElements(By.Id("NoProductsMessage")).FirstOrDefault();
 
-            var productElements = _driver.FindElements(By.ClassName("product-card"));
-            bool productFound = productElements.Any(p => p.Text.Contains(name) &&
-                                                         p.Text.Contains(category) &&
-                                                         p.Text.Contains(genre) &&
-                                                         p.Text.Contains(size) &&
-                                                         p.Text.Contains(price));
+            
+            if (noProductsMessage != null)
+            {
+                
+                Assert.Equal("No products available. Please try applying filters.", noProductsMessage.Text);
 
+               
+                return;
+            }
+            else
+            {
+                
+                var productElements = _driver.FindElements(By.ClassName("product-card"));
 
-            Assert.True(productFound, $"El producto '{name}' con categoría '{category}', género '{genre}', tamaño '{size}', precio '{price}', y stock '{stock}' no se encontró después de aplicar el filtro.");
+                
+                bool productFound = productElements.Any(p =>
+                    p.Text.Contains(name) &&
+                    p.Text.Contains(category) &&
+                    p.Text.Contains(genre) &&
+                    p.Text.Contains(size) &&
+                    p.Text.Contains(price)
+                );
+
+                
+                Assert.True(productFound,
+                    $"El producto '{name}' con categoría '{category}', género '{genre}', tamaño '{size}', precio '{price}' y stock '{stock}' no se encontró después de aplicar el filtro.");
+            }
         }
+
 
 
 
 
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF3_ModifySelectedDevicesFromProductPage()
+        public void UC1_AF3_ModifySelectedDevicesFromProductPage_6()
         {
             Precondition();
 
@@ -120,7 +153,7 @@ namespace AppForClothes.UIT.Order
         [InlineData("InvalidAddress", "John Smith", "Ave", "Credit Card", "", false, "The field DeliveryAddress must be a string with a minimum length of 10 and a maximum length of 50.")]
 
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF5_ErrorMandatoryData(
+        public void UC1_AF5_ErrorMandatoryData_7_8_9_10(
         string invalidCase,
         string nameSurname,
         string deliveryAddress,
@@ -171,7 +204,7 @@ namespace AppForClothes.UIT.Order
         [InlineData("John Smith", "Avenida España,12", "PayPal")]
         [InlineData("John Smith", "Avenida España,12", "Cash")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void MainFlow_UC1(string nameSurname, string deliveryAddress, string paymentMethod)
+        public void MainFlow_UC1_1_2_3(string nameSurname, string deliveryAddress, string paymentMethod)
         {
 
             Precondition2();

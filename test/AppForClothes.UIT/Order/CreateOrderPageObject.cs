@@ -40,10 +40,7 @@ namespace AppForClothes.UIT.Order
         }
 
        
-        public string GetEmail()
-        {
-            return _driver.FindElement(emailInput).GetAttribute("value");
-        }
+        
 
      
         public void SelectPaymentMethod(string method)
