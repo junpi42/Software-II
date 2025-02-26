@@ -1,7 +1,6 @@
-﻿using AppForClothes.API.Controllers;
+﻿using AppForClothes.API.Controllers.Offer;
 using AppForClothes.API.Models;
-using AppForClothes.Shared.ProductDTOs;
-using AppForClothes.UT;
+using AppForClothes.Shared.OfferDTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -9,8 +8,8 @@ using Moq;
 using System.Drawing;
 using Xunit;
 
-namespace AppForClothes.UT.ClothsController_test
-{  
+namespace AppForClothes.UT.OffersController_test
+{
     public class GetProductsToOffer_test : AppForClothes4SqliteUT
     {
         public GetProductsToOffer_test()
@@ -42,7 +41,7 @@ namespace AppForClothes.UT.ClothsController_test
             ApplicationUser user = new ApplicationUser("1", "Juan", "Picazo", "junpi42");
 
 
-            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), AppForClothes.Shared.PaymentMethodTypes.CreditCard);
+            var order = new Order("Junpi42", "Juan Picazo", user, "Afueras Mediodia 4", DateTime.Today, new List<OrderItem>(), Shared.PaymentMethodTypes.CreditCard);
 
             var orderItem = new OrderItem(products[products.Count - 1], 10, order);
             order.OrderItems.Add(orderItem);
@@ -60,23 +59,23 @@ namespace AppForClothes.UT.ClothsController_test
         public static IEnumerable<object[]> TestCasesFor_ProductsToPromote()
         {
 
-            var productDTOs = new List<ProductToPromoteDTO>()
+            var productDTOs = new List<ProductToOfferDTO>()
             {
-                new ProductToPromoteDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
-                new ProductToPromoteDTO(2,"Jeans", "Pantalones", "Female", 5, 25.99m, 39.99m),
-                new ProductToPromoteDTO(3,"Hat", "Accesorios", "Unisex", 0, 5.99m, 9.99m),
+                new ProductToOfferDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
+                new ProductToOfferDTO(2,"Jeans", "Pantalones", "Female", 5, 25.99m, 39.99m),
+                new ProductToOfferDTO(3,"Hat", "Accesorios", "Unisex", 0, 5.99m, 9.99m),
 
             };
 
-            var productDTOsTC1 = new List<ProductToPromoteDTO>()
+            var productDTOsTC1 = new List<ProductToOfferDTO>()
             {
-                new ProductToPromoteDTO(2,"Jeans", "Pantalones", "Female", 5, 25.99m, 39.99m),
-                new ProductToPromoteDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
+                new ProductToOfferDTO(2,"Jeans", "Pantalones", "Female", 5, 25.99m, 39.99m),
+                new ProductToOfferDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
             };
 
-            var productDTOsTC2 = new List<ProductToPromoteDTO>()
+            var productDTOsTC2 = new List<ProductToOfferDTO>()
             {
-                new ProductToPromoteDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
+                new ProductToOfferDTO(1,"T-Shirt", "Camisetas", "Male", 10, 15.99m, 19.99m),
             };
 
             var allTests = new List<object[]>
@@ -100,10 +99,10 @@ namespace AppForClothes.UT.ClothsController_test
         [Trait("Database", "WithoutFixture")]
         [Trait("LevelTesting", "Unit Testing")]
         public async Task GetProductToPromote_test(int stock, string? category,
-            IList<ProductToPromoteDTO> expectedProducts)
+            IList<ProductToOfferDTO> expectedProducts)
         {
             //Arrange
-            var controller = new OfferController(_context, null);
+            var controller = new OffersController(_context, null);
 
             //Act
             var result = await controller.GetProductsToPromote(stock, category);
@@ -112,7 +111,7 @@ namespace AppForClothes.UT.ClothsController_test
             if (expectedProducts != null)
             {
                 var okResult = Assert.IsType<OkObjectResult>(result);
-                var actualProducts = Assert.IsType<List<ProductToPromoteDTO>>(okResult.Value);
+                var actualProducts = Assert.IsType<List<ProductToOfferDTO>>(okResult.Value);
                 Assert.Equal(expectedProducts, actualProducts);
             }
             else if (stock == 0)
@@ -140,7 +139,7 @@ namespace AppForClothes.UT.ClothsController_test
         public async Task GetProductsToPromote_BadRequest_test(int stock, string? category)
         {
             //Arrange
-            var controller = new OfferController(_context, null);
+            var controller = new OffersController(_context, null);
 
             // Act
             var result = await controller.GetProductsToPromote(stock, category);

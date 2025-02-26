@@ -1,17 +1,17 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using AppForClothes.Shared.ProductDTOs;
+using AppForClothes.Shared.OfferDTOs;
 
 namespace AppForClothes.API.Controllers.Offer
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class OfferController : ControllerBase
+    public class OffersController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly ILogger<OfferController> _logger;
+        private readonly ILogger<OffersController> _logger;
 
-        public OfferController(ApplicationDbContext context, ILogger<OfferController> logger)
+        public OffersController(ApplicationDbContext context, ILogger<OffersController> logger)
         {
             _context = context;
             _logger = logger;
@@ -20,7 +20,7 @@ namespace AppForClothes.API.Controllers.Offer
         // GET: api/Promotions/GetProductsToPromote
         [HttpGet]
         [Route("[action]")]
-        [ProducesResponseType(typeof(IList<ProductToPromoteDTO>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(IList<ProductToOfferDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetProductsToPromote(int? minimumStock, string? category = null)
@@ -49,12 +49,12 @@ namespace AppForClothes.API.Controllers.Offer
                 }
             }
 
-            IList<ProductToPromoteDTO> selectedProducts = await _context.Products
+            IList<ProductToOfferDTO> selectedProducts = await _context.Products
                 .Include(m => m.Category)
                 .Where(product => product.Quantity >= minimumStock
                     && (string.IsNullOrEmpty(category) || product.Category.Name.Equals(category)))
                 .OrderBy(m => m.Name)
-                .Select(m => new ProductToPromoteDTO(
+                .Select(m => new ProductToOfferDTO(
                     m.Id,
                     m.Name,
                     m.Category.Name,
