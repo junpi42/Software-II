@@ -250,6 +250,30 @@ namespace AppForClothes.API.Data
                 dbContext.Products.Add(product);
             }
 
+            //Alejandro's Products
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Hat") == null)
+            {
+                product = new Product(0, "Hat", "Unisex", "L", categories[2], 10, 7.99m, 10.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Blue Banana") == null)
+            {
+                product = new Product(0, "Blue Banana", "Male", "S", categories[0], 30, 10.99m, 10.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Levis") == null)
+            {
+                product = new Product(0, "Levis Straight", "Male", "M", categories[1], 200, 50.99m, 111.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Levis2") == null)
+            {
+                product = new Product(0, "Levis Loose", "Male", "M", categories[1], 0, 50.99m, 111.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
 
             dbContext.SaveChanges();
 
