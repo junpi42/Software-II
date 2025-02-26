@@ -8,11 +8,11 @@ using System.Text;
 
 namespace AppForClothes.API.Models
 {
-    public class Promotion
+    public class Offer
     {
-        public Promotion() { }
+        public Offer() { }
 
-        public Promotion(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts, Membership? membership)
+        public Offer(int id, string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<OfferedProduct> promotedProducts, Membership? membership)
         {
             Id = id;
             Name = name;
@@ -23,7 +23,7 @@ namespace AppForClothes.API.Models
             Membership = membership;
         }
 
-        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<PromotedProduct> promotedProducts, Membership? membership)
+        public Offer(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate, IList<OfferedProduct> promotedProducts, Membership? membership)
         {
             Name = name;
             DiscountPercentage = discountPercentage;
@@ -32,7 +32,7 @@ namespace AppForClothes.API.Models
             PromotedProducts = promotedProducts;
             Membership = membership;
         }
-        public Promotion(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate)
+        public Offer(string name, decimal discountPercentage, DateTime? startDate, DateTime? endDate)
         {
             Name = name;
             DiscountPercentage = discountPercentage;
@@ -49,7 +49,7 @@ namespace AppForClothes.API.Models
         public decimal DiscountPercentage { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public IList<PromotedProduct> PromotedProducts { get; set; }
+        public IList<OfferedProduct> PromotedProducts { get; set; }
 
         
         public  Membership? Membership{ get; set; }
@@ -59,7 +59,7 @@ namespace AppForClothes.API.Models
 
         public override bool Equals(object? obj)
         {
-            return obj is Promotion promotion &&
+            return obj is Offer promotion &&
                    Id == promotion.Id &&
                    Name == promotion.Name &&
                    DiscountPercentage == promotion.DiscountPercentage &&

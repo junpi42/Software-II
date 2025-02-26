@@ -2,16 +2,16 @@
 using Microsoft.AspNetCore.Mvc;
 using AppForClothes.Shared.ProductDTOs;
 
-namespace AppForClothes.API.Controllers
+namespace AppForClothes.API.Controllers.Offer
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PromotionController : ControllerBase
+    public class OfferController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly ILogger<PromotionController> _logger;
+        private readonly ILogger<OfferController> _logger;
 
-        public PromotionController(ApplicationDbContext context, ILogger<PromotionController> logger)
+        public OfferController(ApplicationDbContext context, ILogger<OfferController> logger)
         {
             _context = context;
             _logger = logger;

@@ -8,11 +8,11 @@ using System.Text;
 
 namespace AppForClothes.API.Models
 {
-    public class PromotedProduct
+    public class OfferedProduct
     {
-        public PromotedProduct() { }
+        public OfferedProduct() { }
 
-        public PromotedProduct(int id, Product product, Promotion promotion, decimal? discountPercentage, decimal pricewithdiscount)
+        public OfferedProduct(int id, Product product, Offer promotion, decimal? discountPercentage, decimal pricewithdiscount)
         {
             id = Id;
             Product = product;
@@ -27,7 +27,7 @@ namespace AppForClothes.API.Models
         public int Id { get; set; }
         public Product Product { get; set; }
         public int ProductId { get; set; }
-        public Promotion Promotion { get; set; }
+        public Offer Promotion { get; set; }
         public int PromotionId { get; set; }
         [Precision(10, 2)]
         public decimal? DiscountPercentage { get; set; }
@@ -36,10 +36,10 @@ namespace AppForClothes.API.Models
 
         public override bool Equals(object? obj)
         {
-            return obj is PromotedProduct product &&
+            return obj is OfferedProduct product &&
                    EqualityComparer<Product>.Default.Equals(Product, product.Product) &&
                    ProductId == product.ProductId &&
-                   EqualityComparer<Promotion>.Default.Equals(Promotion, product.Promotion) &&
+                   EqualityComparer<Offer>.Default.Equals(Promotion, product.Promotion) &&
                    PromotionId == product.PromotionId &&
                    DiscountPercentage == product.DiscountPercentage &&
                    PriceWithDiscount == product.PriceWithDiscount;

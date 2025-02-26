@@ -11,9 +11,9 @@ using Xunit;
 
 namespace AppForClothes.UT.ClothsController_test
 {  
-    public class GetProductsToPromote_test : AppForClothes4SqliteUT
+    public class GetProductsToOffer_test : AppForClothes4SqliteUT
     {
-        public GetProductsToPromote_test()
+        public GetProductsToOffer_test()
         {
             // Create test categories with required arguments
             var categories = new List<TypeofClothes>() {
@@ -103,7 +103,7 @@ namespace AppForClothes.UT.ClothsController_test
             IList<ProductToPromoteDTO> expectedProducts)
         {
             //Arrange
-            var controller = new PromotionController(_context, null);
+            var controller = new OfferController(_context, null);
 
             //Act
             var result = await controller.GetProductsToPromote(stock, category);
@@ -140,7 +140,7 @@ namespace AppForClothes.UT.ClothsController_test
         public async Task GetProductsToPromote_BadRequest_test(int stock, string? category)
         {
             //Arrange
-            var controller = new PromotionController(_context, null);
+            var controller = new OfferController(_context, null);
 
             // Act
             var result = await controller.GetProductsToPromote(stock, category);

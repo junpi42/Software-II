@@ -141,14 +141,14 @@ namespace AppForClothes.API.Data
         {
             if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
             {
-                var summerOffers = new Promotion("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
+                var summerOffers = new Offer("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
                 dbContext.Promotions.Add(summerOffers);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Promotions.Any(p => p.Name == "Black Friday"))
             {
-                var blackFriday = new Promotion(
+                var blackFriday = new Offer(
                    name: "Black Friday",
                     discountPercentage: 0.30m,
                     startDate: new DateTime(DateTime.Now.Year, 11, 25),

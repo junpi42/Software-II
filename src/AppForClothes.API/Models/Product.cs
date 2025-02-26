@@ -5,7 +5,7 @@
     {
         public Product() { }
 
-        public Product(int id, string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems)
+        public Product(int id, string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, IList<OfferedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems)
         {
             Id = id;
             Name = name;
@@ -20,7 +20,7 @@
             OrderItems = orderItems;
         }
 
-        public Product(string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems)
+        public Product(string name, string gender, string size, int quantity, decimal purchasePrice, decimal sellPrice, TypeofClothes category, IList<OfferedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems)
         {
             Name = name;
             Gender = gender;
@@ -34,7 +34,7 @@
             OrderItems = orderItems;
         }
 
-        public Product(int id, string name, string gender, string size, TypeofClothes category, int quantity, decimal purchasePrice, decimal sellPrice, IList<PromotedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems, Brand brand)
+        public Product(int id, string name, string gender, string size, TypeofClothes category, int quantity, decimal purchasePrice, decimal sellPrice, IList<OfferedProduct> promotedProducts, IList<ProductSupplied> productsSupplied, IList<OrderItem> orderItems, Brand brand)
         {
             Id = id;
             Name = name;
@@ -78,7 +78,7 @@
         [Precision(18, 2)]
         public decimal SellPrice { get; set; }
 
-        public IList<PromotedProduct> PromotedProducts { get; set; } = new List<PromotedProduct>();
+        public IList<OfferedProduct> PromotedProducts { get; set; } = new List<OfferedProduct>();
         public IList<ProductSupplied> ProductsSupplied { get; set; } = new List<ProductSupplied>();
         public IList<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
         public Brand Brand { get; set; }
