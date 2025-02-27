@@ -141,14 +141,14 @@ namespace AppForClothes.API.Data
         {
             if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
             {
-                var summerOffers = new Promotion("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
+                var summerOffers = new Offer("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
                 dbContext.Promotions.Add(summerOffers);
             }
             dbContext.SaveChanges();
 
             if (!dbContext.Promotions.Any(p => p.Name == "Black Friday"))
             {
-                var blackFriday = new Promotion(
+                var blackFriday = new Offer(
                    name: "Black Friday",
                     discountPercentage: 0.30m,
                     startDate: new DateTime(DateTime.Now.Year, 11, 25),
@@ -250,6 +250,30 @@ namespace AppForClothes.API.Data
                 dbContext.Products.Add(product);
             }
 
+            //Alejandro's Products
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Hat") == null)
+            {
+                product = new Product(0, "Hat", "Unisex", "L", categories[2], 10, 7.99m, 10.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Blue Banana") == null)
+            {
+                product = new Product(0, "Blue Banana", "Male", "S", categories[0], 30, 10.99m, 10.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Levis") == null)
+            {
+                product = new Product(0, "Levis Straight", "Male", "M", categories[1], 200, 50.99m, 111.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
+
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Levis2") == null)
+            {
+                product = new Product(0, "Levis Loose", "Male", "M", categories[1], 0, 50.99m, 111.99m, null, null, null, brand);
+                dbContext.Products.Add(product);
+            }
 
             dbContext.SaveChanges();
 
