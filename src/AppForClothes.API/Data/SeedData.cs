@@ -137,16 +137,16 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
-        public static void SeedPromotions(ApplicationDbContext dbContext, ApplicationUser user)
+        public static void SeedOffers(ApplicationDbContext dbContext, ApplicationUser user)
         {
-            if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
+            if (!dbContext.Offers.Any(p => p.Name == "Summer Offers"))
             {
                 var summerOffers = new Offer("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
-                dbContext.Promotions.Add(summerOffers);
+                dbContext.Offers.Add(summerOffers);
             }
             dbContext.SaveChanges();
 
-            if (!dbContext.Promotions.Any(p => p.Name == "Black Friday"))
+            if (!dbContext.Offers.Any(p => p.Name == "Black Friday"))
             {
                 var blackFriday = new Offer(
                    name: "Black Friday",
@@ -154,7 +154,7 @@ namespace AppForClothes.API.Data
                     startDate: new DateTime(DateTime.Now.Year, 11, 25),
                     endDate: new DateTime(DateTime.Now.Year, 11, 27)
                   );
-                dbContext.Promotions.Add(blackFriday);
+                dbContext.Offers.Add(blackFriday);
             }
             dbContext.SaveChanges();
         }

@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using AppForClothes.Shared.OfferDTOs;
 
-namespace AppForClothes.API.Controllers.Offer
+namespace AppForClothes.API.Controllers.Offers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -77,5 +77,80 @@ namespace AppForClothes.API.Controllers.Offer
 
             return Ok(selectedProducts);
         }
+
+
+        [HttpPost]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(string), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.Conflict)]
+        public async Task<ActionResult> CreateOffer(OfferForCreateDTO offerForCreate)
+        {
+            if (offerForCreate.ProductIds.Count == 0)
+            {
+                ModelState.AddModelError("ProductIds", "Error! You must include at least one product in the offer.");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            if (offerForCreate.StartDate.HasValue && offerForCreate.EndDate.HasValue &&
+                offerForCreate.StartDate > offerForCreate.EndDate)
+            {
+                ModelState.AddModelError("DateRange", "The start date cannot be later than the end date.");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            var products = new List<Product>();
+
+            foreach (var productId in offerForCreate.ProductIds)
+            {
+                var product = await _context.Products
+                    .Include(p => p.Category)
+                    .FirstOrDefaultAsync(p => p.Id == productId);
+
+                if (product == null)
+                {
+                    ModelState.AddModelError("ProductIds", $"Error! Product with ID {productId} does not exist.");
+                    continue;
+                }
+
+                products.Add(product);
+            }
+
+            if (ModelState.ErrorCount > 0)
+            {
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            var offeredProducts = products.Select(product => new OfferedProduct
+            {
+                ProductId = product.Id,
+                Product = product,
+                DiscountPercentage = offerForCreate.DiscountPercentage,
+                PriceWithDiscount = product.SellPrice - (product.SellPrice * offerForCreate.DiscountPercentage / 100)
+            }).ToList();
+
+            var offer = new Offer(
+                offerForCreate.Name,
+                offerForCreate.DiscountPercentage,
+                offerForCreate.StartDate,
+                offerForCreate.EndDate,
+                offeredProducts,
+                null
+            );
+
+            _context.Offers.Add(offer);
+            await _context.SaveChangesAsync();
+
+            try
+            {
+                return Ok("Offer created successfully");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error creating offer: {ex.Message}");
+                return StatusCode(500, "Internal Server Error");
+            }
+        }
+
     }
 }
