@@ -29,6 +29,7 @@ namespace AppForClothes.API.Data
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<MembershipCustomer> MembershipCustomers { get; set; }
         public DbSet<Offer> Offers { get; set; }
+        public DbSet<OfferedProduct> OfferedProducts { get; set; }
         
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
