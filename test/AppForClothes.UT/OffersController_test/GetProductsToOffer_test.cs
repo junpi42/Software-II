@@ -1,4 +1,4 @@
-﻿using AppForClothes.API.Controllers.Offer;
+﻿using AppForClothes.API.Controllers.Offers;
 using AppForClothes.API.Models;
 using AppForClothes.Shared.OfferDTOs;
 using Microsoft.AspNetCore.Mvc;

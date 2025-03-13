@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using AppForClothes.Shared.OfferDTOs;
 
-namespace AppForClothes.API.Controllers.Offer
+namespace AppForClothes.API.Controllers.Offers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -77,5 +77,69 @@ namespace AppForClothes.API.Controllers.Offer
 
             return Ok(selectedProducts);
         }
+
+
+        [HttpPost]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(string), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+        public async Task<ActionResult> CreateOffer(OfferForCreateDTO offerForCreate)
+        {
+            if (offerForCreate.ProductIds.Count == 0)
+            {
+                ModelState.AddModelError("ProductIds", "Error! You must include at least one product in the offer.");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            if (offerForCreate.StartDate > offerForCreate.EndDate)
+            {
+                ModelState.AddModelError("DateRange", "The start date cannot be later than the end date.");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            var offeredProducts = new List<OfferedProduct>();
+
+            foreach (var productId in offerForCreate.ProductIds)
+            {
+                var product = await _context.Products
+                    .Include(p => p.Category)
+                    .FirstOrDefaultAsync(p => p.Id == productId);
+
+                if (product == null)
+                {
+                    ModelState.AddModelError("ProductIds", $"Error! Product with ID {productId} does not exist.");
+                    continue;
+                }
+
+                offeredProducts.Add(new OfferedProduct
+                {
+                    ProductId = product.Id,
+                    Product = product,
+                    DiscountPercentage = offerForCreate.DiscountPercentage,
+                    PriceWithDiscount = product.SellPrice - (product.SellPrice * offerForCreate.DiscountPercentage / 100)
+                });
+            }
+
+            if (ModelState.ErrorCount > 0)
+            {
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            var offer = new Offer(
+                offerForCreate.Name,
+                offerForCreate.DiscountPercentage,
+                offerForCreate.StartDate,
+                offerForCreate.EndDate,
+                offeredProducts,
+                null
+            );
+
+            _context.Offers.Add(offer);
+            await _context.SaveChangesAsync();
+
+            return Ok("Offer created successfully");
+        }
+
+
     }
 }
