@@ -23,18 +23,11 @@ namespace AppForClothes.API.Data
             var user = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "juanito@uclm.es");
             
 
-
-
-            
-
-
             SeedTypesandProducts(dbContext);
 
             SeedOrder(dbContext);
 
-
-
-
+            SeedOffers(dbContext);
 
         }
 
@@ -137,27 +130,6 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
-        public static void SeedOffers(ApplicationDbContext dbContext, ApplicationUser user)
-        {
-            if (!dbContext.Offers.Any(p => p.Name == "Summer Offers"))
-            {
-                var summerOffers = new Offer("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
-                dbContext.Offers.Add(summerOffers);
-            }
-            dbContext.SaveChanges();
-
-            if (!dbContext.Offers.Any(p => p.Name == "Black Friday"))
-            {
-                var blackFriday = new Offer(
-                   name: "Black Friday",
-                    discountPercentage: 0.30m,
-                    startDate: new DateTime(DateTime.Now.Year, 11, 25),
-                    endDate: new DateTime(DateTime.Now.Year, 11, 27)
-                  );
-                dbContext.Offers.Add(blackFriday);
-            }
-            dbContext.SaveChanges();
-        }
 
         public static void SeedMembershipCustomers(ApplicationDbContext dbContext, ApplicationUser user)
         {
@@ -295,6 +267,32 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
+        public static void SeedOffers(ApplicationDbContext dbContext)
+        {
+            if (dbContext.Offers.FirstOrDefault(o => o.Name == "Special Offer") == null)
+            {
+                var hat = dbContext.Products.FirstOrDefault(p => p.Name == "Hat");
+                var blueBanana = dbContext.Products.FirstOrDefault(p => p.Name == "Blue Banana");
+                var levis = dbContext.Products.FirstOrDefault(p => p.Name == "Levis Straight");
+                var levis2 = dbContext.Products.FirstOrDefault(p => p.Name == "Levis Loose");
+
+                var offer = new Offer("Special Offer", 0.2m, DateTime.Today, DateTime.Today);
+
+                dbContext.Offers.Add(offer);
+                dbContext.SaveChanges();
+
+                var offeredProducts = new List<OfferedProduct>
+                {
+                    new OfferedProduct ( hat, offer, offer.DiscountPercentage, hat.SellPrice*(1-offer.DiscountPercentage) ),
+                    new OfferedProduct ( blueBanana, offer, offer.DiscountPercentage, blueBanana.SellPrice*(1-offer.DiscountPercentage) ),
+                    new OfferedProduct ( levis, offer, offer.DiscountPercentage, levis.SellPrice*(1-offer.DiscountPercentage) ),
+                    new OfferedProduct ( levis2, offer, offer.DiscountPercentage, levis2.SellPrice*(1-offer.DiscountPercentage) )
+                };
+
+                dbContext.OfferedProducts.AddRange(offeredProducts);
+                dbContext.SaveChanges();
+            }
+        }
 
     }
 }

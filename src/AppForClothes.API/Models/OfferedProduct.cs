@@ -23,6 +23,16 @@ namespace AppForClothes.API.Models
             PriceWithDiscount = pricewithdiscount;
         }
 
+        public OfferedProduct(Product product, Offer promotion, decimal? discountPercentage, decimal pricewithdiscount)
+        {
+            Product = product;
+            ProductId = product.Id;
+            Promotion = promotion;
+            PromotionId = promotion.Id;
+            DiscountPercentage = discountPercentage;
+            PriceWithDiscount = pricewithdiscount;
+        }
+
 
         public int Id { get; set; }
         public Product Product { get; set; }
