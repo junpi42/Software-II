@@ -140,6 +140,45 @@ namespace AppForClothes.API.Controllers.Offers
             return Ok("Offer created successfully");
         }
 
+        [HttpGet]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(List<OfferDetailDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> GetAllOffers()
+        {
+            var offers = await _context.Offers
+                .Include(o => o.PromotedProducts)
+                    .ThenInclude(op => op.Product)
+                .ToListAsync();
+
+            if (!offers.Any())
+            {
+                return NotFound(new ProblemDetails
+                {
+                    Title = "No Offers Found",
+                    Detail = "There are currently no offers in the system.",
+                    Status = StatusCodes.Status404NotFound
+                });
+            }
+
+            var offerDTOs = offers.Select(o => new OfferDetailDTO
+            {
+                Id = o.Id,
+                Name = o.Name,
+                DiscountPercentage = o.DiscountPercentage,
+                StartDate = o.StartDate,
+                EndDate = o.EndDate,
+                Products = o.PromotedProducts.Select(p => new OfferedProductDTO
+                {
+                    ProductId = p.ProductId,
+                    ProductName = p.Product.Name,
+                    PriceWithDiscount = p.PriceWithDiscount
+                }).ToList()
+            }).ToList();
+
+            return Ok(offerDTOs);
+        }
+
 
     }
 }
