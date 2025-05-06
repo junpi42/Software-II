@@ -59,7 +59,7 @@ namespace AppForClothes.API.Models
         public IList<MembershipCustomer> MembershipCustomer { get; set; }
 
         public int? PromotionId { get; set; }
-        public IList<Promotion> Promotions { get; set; }
+        public IList<Offer> Promotions { get; set; }
 
         [Display(Name = "Status")]
         public StatusTypes Status { get; set; }
