@@ -118,7 +118,7 @@ namespace AppForClothes.UIT.Order
 
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF3_ModifySelectedDevicesFromProductPage_6()
+        public void UC1_AF3_ModifySelectedClothesFromProductPage_6()
         {
             Precondition();
 
@@ -233,7 +233,7 @@ namespace AppForClothes.UIT.Order
         [Theory]
         [InlineData("Jomashirt", 2, 3, "29,97 $")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF4_ModifySelectedDevices(string productName, int increments, int expectedQuantity, string expectedTotal)
+        public void UC1_AF4_ModifySelectedClothes(string productName, int increments, int expectedQuantity, string expectedTotal)
         {
             
             Precondition3();
