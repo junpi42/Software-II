@@ -113,7 +113,28 @@ namespace AppForClothes.UIT.Order
         }
 
 
+        [Fact]
+        [Trait("TypeofTesting", "FunctionalTesting")]
+        public void UC1_AF2_CheckoutButtonNotClickable_WhenCartEmpty()
+        {
+            
+            Precondition();
 
+            
+            var buttons = _driver.FindElements(By.Id("CheckOut"));
+
+            
+            if (!buttons.Any())
+            {
+                Assert.Empty(buttons);
+                return;
+            }
+
+            
+            var checkout = buttons.First();
+            Assert.False(checkout.Enabled,
+                "El botón 'Proceed to Checkout' debería estar deshabilitado cuando el carrito está vacío.");
+        }
 
 
         [Fact]
@@ -147,28 +168,29 @@ namespace AppForClothes.UIT.Order
 
 
         [Theory]
+        [InlineData("EmptyName", "", "Avenida España,12", "Credit Card", "", false, "The CustomerFullName field is required.")]
         [InlineData("invalidName", "John", "Avenida España,12", "Credit Card", "", false, "The field CustomerFullName must be a string with a minimum length of 5 and a maximum length of 50.")]
         [InlineData("NoComa", "John Smith", "Avenida España12", "Credit Card", "", false, "Address must be split by ','")]
         [InlineData("NoAddress", "John Smith", "", "Credit Card", "", false, "The DeliveryAddress field is required")]
         [InlineData("InvalidAddress", "John Smith", "Ave", "Credit Card", "", false, "The field DeliveryAddress must be a string with a minimum length of 10 and a maximum length of 50.")]
-
         [Trait("TypeofTesting", "FunctionalTesting")]
         public void UC1_AF5_ErrorMandatoryData_7_8_9_10(
-        string invalidCase,
-        string nameSurname,
-        string deliveryAddress,
-        string paymentMethod,
-        string emailOverride,
-        bool emptyCart,
-        string expectedErrorMessage)
+    string invalidCase,
+    string nameSurname,
+    string deliveryAddress,
+    string paymentMethod,
+    string emailOverride,
+    bool emptyCart,
+    string expectedErrorMessage)
         {
-
+            
             Precondition2();
 
+            
             var createOrderPO = new CreateOrderPageObject(_driver, _output);
             createOrderPO.WaitForPageToLoad();
 
-
+            
             createOrderPO.FillNameSurname(nameSurname);
             createOrderPO.FillDeliveryAddress(deliveryAddress);
 
@@ -180,23 +202,28 @@ namespace AppForClothes.UIT.Order
                 emailElement.SendKeys(emailOverride);
             }
 
-
+            
             createOrderPO.SelectPaymentMethod(paymentMethod);
+
+            
             if (emptyCart)
             {
                 createOrderPO.ClickModifyProducts();
-                listClothesForPurchasePO.RemoveItemFromOrderCart("WideJeans");
+                listClothesForPurchasePO.RemoveItemFromOrderCart(Name2);
                 Thread.Sleep(2000);
                 listClothesForPurchasePO.GotoCheckOut();
                 createOrderPO.WaitForPageToLoad();
             }
 
-
+            
             createOrderPO.ClickPlaceOrder();
-            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+
+            
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
             var errorElement = wait.Until(drv => drv.FindElement(By.CssSelector("li.validation-message")));
             Assert.Contains(expectedErrorMessage, errorElement.Text);
         }
+
 
 
         [Theory]
