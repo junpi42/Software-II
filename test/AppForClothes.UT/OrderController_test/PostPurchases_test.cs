@@ -11,20 +11,21 @@ namespace AppForClothes.UT.OrderController_test
 {
     public class PostPurchases_test : AppForClothes4SqliteUT
     {
-
         public PostPurchases_test()
         {
-            // Create test categories with required arguments
-            var categories = new List<TypeofClothes>() {
+            // Datos iniciales para pruebas
+            var categories = new List<TypeofClothes>
+            {
                 new TypeofClothes(1, "Camisetas", new List<Product>()),
                 new TypeofClothes(2, "Pantalones", new List<Product>()),
                 new TypeofClothes(3, "Accesorios", new List<Product>()),
             };
 
-            var products = new List<Product>() {
-                new Product(1,"T-Shirt", "Male", "M", 10, 15.99m, 19.99m, categories[0], null, null, null),
-                new Product(2,"Jeans", "Female", "L", 5, 25.99m, 39.99m, categories[1], null, null, null),
-                new Product(3,"Hat", "Unisex", "OneSize", 0, 5.99m, 9.99m, categories[2], null, null, null),
+            var products = new List<Product>
+            {
+                new Product(1, "T-Shirt", "Male", "M", 10, 15.99m, 19.99m, categories[0], null, null, null),
+                new Product(2, "Jeans", "Female", "L", 5, 25.99m, 39.99m, categories[1], null, null, null),
+                new Product(3, "Hat", "Unisex", "OneSize", 0, 5.99m, 9.99m, categories[2], null, null, null),
             };
 
             var brands = new List<Brand>
@@ -34,170 +35,141 @@ namespace AppForClothes.UT.OrderController_test
                 new Brand { Id = 3, Name = "Puma" }
             };
 
-            // Asignar marcas a los productos
+            // Asignar marcas
             products[0].Brand = brands[0];
             products[1].Brand = brands[1];
             products[2].Brand = brands[2];
 
-
-            ApplicationUser user = new ApplicationUser("Juan", "Picazo", "juan.picazo@alu.uclm.es", "Segovia,16");
-
-
+            var user = new ApplicationUser("Juan", "Picazo", "juan.picazo@alu.uclm.es", "Segovia,16");
 
             _context.Add(user);
             _context.AddRange(categories);
             _context.AddRange(products);
-
             _context.SaveChanges();
         }
 
-
         public static IEnumerable<object[]> TestCasesFor_CreateOrder()
         {
-            // Caso 1: Pedido sin productos
-            var purchaseNoOrderItem = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Segovia,16",
-                OrderItems = new List<OrderItemDTO>(), // Sin productos
-                UserName = "juan.picazo@alu.uclm.es",
-                CustomerFullName = "Juan Picazo"
-            };
-
-            // Caso 2: Producto no existente 
-            var purchaseProductNoExist = new OrderForCreateDTO
+            // UC1_AF2: carrito vacío
+            var noItems = new OrderForCreateDTO
             {
                 DeliveryAddress = "Segovia,16",
                 OrderItems = new List<OrderItemDTO>(),
                 UserName = "juan.picazo@alu.uclm.es",
                 CustomerFullName = "Juan Picazo"
             };
-            purchaseProductNoExist.OrderItems.Add(
-                new OrderItemDTO(0, "Nonexistent Product", 10m, "Drama", 10, "")
-            );
-
-            // Caso 3: Cantidad demasiado alta 
-            var purchaseQuantityTooHigh = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Segovia,16",
-                OrderItems = new List<OrderItemDTO>(),
-                UserName = "juan.picazo@alu.uclm.es",
-                CustomerFullName = "Juan Picazo"
-            };
-            // Producto con ID=1 ("T-Shirt") tiene stock 10 (según el seed)
-            purchaseQuantityTooHigh.OrderItems.Add(
-                new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000, "")
-            );
-
-            // Caso 4: Usuario no existente 
-            var purchaseUserDoesNotExist = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Segovia,16",
-                OrderItems = new List<OrderItemDTO>(),
-                UserName = "hola111", // Usuario inexistente
-                CustomerFullName = "Eugenio"
-            };
-            purchaseUserDoesNotExist.OrderItems.Add(
-                new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, "")
-            );
-
-            
-
-            
-
-            // Caso 7: Dirección sin coma
-            var purchaseInvalidAddress = new OrderForCreateDTO
-            {
-                DeliveryAddress = "Calle Falsa 123",
-                OrderItems = new List<OrderItemDTO>(),
-                UserName = "juan.picazo@alu.uclm.es",
-                CustomerFullName = "Juan Picazo"
-            };
-            purchaseInvalidAddress.OrderItems.Add(new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, "M"));
-
-            var allTests = new List<object[]>
-    {
-        new object[] { purchaseNoOrderItem, "Error! You must include at least one product in the order." },
-        new object[] { purchaseProductNoExist, "Error! Nonexistent Productdoes not exist in the database." },
-        new object[] { purchaseQuantityTooHigh, "Error! Product T-Shirt only has 10 units available, but 10000 were selected." },
-        new object[] { purchaseUserDoesNotExist, "Error! User does not exist." },
-        new object[] { purchaseInvalidAddress, "Address must be split by ','" }
-    };
-
-            return allTests;
-        }
-
-
-
-        [Theory]
-        [Trait("LevelTesting", "Unit Testing")]
-        [Trait("Database", "WithoutFixture")]
-        [MemberData(nameof(TestCasesFor_CreateOrder))]
-        public async Task CreateOrder_Error_Test(OrderForCreateDTO orderForCreate, string errorExpected)
-        {
-
-            var mockLogger = new Mock<ILogger<OrdersController>>();
-            var controller = new OrdersController(_context, mockLogger.Object);
-
-
-            var result = await controller.CreateOrder(orderForCreate);
-
-
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
-
-            // Reúne todos los mensajes de error para comprobar si el que buscamos esta dentro
-            var allErrorMessages = problemDetails.Errors
-                                                 .SelectMany(kvp => kvp.Value)
-                                                 .ToList();
-
-
-            Assert.Contains(errorExpected, allErrorMessages);
-        }
-
-        [Fact]
-        [Trait("LevelTesting", "Unit Testing")]
-        [Trait("Database", "WithoutFixture")]
-        public async Task CreateOrder_Success_Test()
-        {
-
-            var validOrder = new OrderForCreateDTO
+            // UC1_AF1: producto no existe
+            var noProduct = new OrderForCreateDTO
             {
                 DeliveryAddress = "Segovia,16",
                 OrderItems = new List<OrderItemDTO>
+                {
+                    new OrderItemDTO(0, "Nonexistent", 10m, "Drama", 1, "")
+                },
+                UserName = "juan.picazo@alu.uclm.es",
+                CustomerFullName = "Juan Picazo"
+            };
+            // UC1_AF2 (stock insuficiente)
+            var tooMany = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Segovia,16",
+                OrderItems = new List<OrderItemDTO>
+                {
+                    new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 10000, "")
+                },
+                UserName = "juan.picazo@alu.uclm.es",
+                CustomerFullName = "Juan Picazo"
+            };
+            // UC1_EXTRA: usuario no existe
+            var badUser = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Segovia,16",
+                OrderItems = new List<OrderItemDTO>
+                {
+                    new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, "")
+                },
+                UserName = "unknown",
+                CustomerFullName = "Nobody"
+            };
+            // UC1_AF5: dirección inválida
+            var badAddress = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Calle Falsa 123",
+                OrderItems = new List<OrderItemDTO>
+                {
+                    new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 1, "M")
+                },
+                UserName = "juan.picazo@alu.uclm.es",
+                CustomerFullName = "Juan Picazo"
+            };
+
+            return new List<object[]>
+            {
+                new object[] { noItems,   "Error! You must include at least one product in the order.","UC1_AF2" },
+                new object[] { noProduct, "Error! Nonexistentdoes not exist in the database.", "UC1_AF1" },
+                new object[] { tooMany,  "Error! Product T-Shirt only has 10 units available, but 10000 were selected.","UC1_AF2" },
+                new object[] { badUser,  "Error! User does not exist.", "UC1_EXTRA" },
+                new object[] { badAddress,"Address must be split by ','","UC1_AF5" }
+            };
+        }
+
+        [Theory(DisplayName = "UC1_AF1-2-5 – errores CreateOrder AF1,2,5")]
+        [Trait("UseCase", "UC1_AF1-2-5")]
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
+        [MemberData(nameof(TestCasesFor_CreateOrder))]
+        public async Task UC1_AF1_2_5_CreateOrder_Error_Test(
+            OrderForCreateDTO dto,
+            string expectedMsg,
+            string flowId)
         {
-            new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 2, "M")
-        },
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+
+            var result = await controller.CreateOrder(dto);
+            var badReq = Assert.IsType<BadRequestObjectResult>(result);
+            var details = Assert.IsType<ValidationProblemDetails>(badReq.Value);
+            var messages = details.Errors.SelectMany(e => e.Value).ToList();
+
+            Assert.Contains(expectedMsg, messages);
+        }
+
+        [Fact(DisplayName = "UC1_BF – CreateOrder éxito flujo principal")]
+        [Trait("UseCase", "UC1_BF")]
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
+        public async Task UC1_BF_CreateOrder_Success_Test()
+        {
+            var valid = new OrderForCreateDTO
+            {
+                DeliveryAddress = "Segovia,16",
+                OrderItems = new List<OrderItemDTO>
+                {
+                    new OrderItemDTO(1, "T-Shirt", 15.99m, "Camisetas", 2, "M")
+                },
                 UserName = "juan.picazo@alu.uclm.es",
                 CustomerFullName = "Juan Picazo",
                 Email = "juan.picazo@alu.uclm.es"
             };
 
-            var mockLogger = new Mock<ILogger<OrdersController>>();
-            var controller = new OrdersController(_context, mockLogger.Object);
+            var controller = new OrdersController(_context, new Mock<ILogger<OrdersController>>().Object);
+            var result = await controller.CreateOrder(valid);
 
+            var created = Assert.IsType<CreatedAtActionResult>(result);
+            var dto = Assert.IsType<OrderDetailDTO>(created.Value);
 
-            var result = await controller.CreateOrder(validOrder);
+            Assert.Equal("Segovia,16", dto.DeliveryAddress);
+            Assert.Equal("juan.picazo@alu.uclm.es", dto.UserName);
+            Assert.Equal("Juan Picazo", dto.CustomerFullName);
+            Assert.Single(dto.OrderItems);
 
+            var item = dto.OrderItems.First();
+            Assert.Equal(2, item.Quantity);
+            Assert.Equal("T-Shirt", item.Name);
+            Assert.Equal("Camisetas", item.Type);
+            Assert.Equal(15.99m, item.PriceForPurchase);
 
-            var createdAtResult = Assert.IsType<CreatedAtActionResult>(result);
-
-
-            var orderDetailDTO = Assert.IsType<OrderDetailDTO>(createdAtResult.Value);
-
-            Assert.Equal("Segovia,16", orderDetailDTO.DeliveryAddress);
-            Assert.Equal("juan.picazo@alu.uclm.es", orderDetailDTO.UserName);
-            Assert.Equal("Juan Picazo", orderDetailDTO.CustomerFullName);
-            Assert.Single(orderDetailDTO.OrderItems);
-
-            var createdOrderItem = orderDetailDTO.OrderItems.First();
-            Assert.Equal(2, createdOrderItem.Quantity);
-            Assert.Equal("T-Shirt", createdOrderItem.Name);
-            Assert.Equal("Camisetas", createdOrderItem.Type);
-            Assert.Equal(15.99m, createdOrderItem.PriceForPurchase);
-
-
-            var product = _context.Products.First(p => p.Id == 1);
-            Assert.Equal(8, product.Quantity);
+            var stock = _context.Products.First(p => p.Id == 1).Quantity;
+            Assert.Equal(8, stock);
         }
     }
 }

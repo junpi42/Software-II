@@ -137,8 +137,23 @@
     <div class="container-header mb-4">
         <h1 class="display-6">Select Products for Order</h1>
         <button id="cartButton" class="btn btn-outline-secondary" type="button" @onclick="ToggleOrderCart" title="Toggle Cart">
-            <span style="font-size:1.5rem;">🛒</span>
+            @if (order.OrderItems.Any())
+            {
+                <i class="bi bi-cart-fill"></i>
+            }
+            else
+            {
+                <i class="bi bi-cart"></i>
+            }
         </button>
+
+        <style>
+            
+             #cartButton i {
+             font-size: 2rem; 
+                }
+        </style>
+
     </div>
 
     <div class="row">
@@ -180,7 +195,7 @@
                 <div class="card-body">
                     @if (products == null || products.Count == 0)
                     {
-                        <p class="text-muted">No products available. Please try applying filters.</p>
+                        <p id="NoProductsMessage" class="text-muted">No products available. Please try applying filters.</p>
                     }
                     else
                     {
@@ -250,8 +265,10 @@
                                                 <td>
                                                     <button id="removeButton" class="btn btn-outline-danger btn-sm" title="Remove Item"
                                                             @onclick="() => RemoveItemFromOrder(item)">
-                                                        X
+                                                        <i class="bi bi-trash"></i>
                                                     </button>
+                                                   
+                                                    
                                                 </td>
                                             </tr>
                                         }

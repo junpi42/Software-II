@@ -14,11 +14,13 @@ namespace AppForClothes.UIT.Order
         {
         }
 
-       
+
         public void SearchClothes(string filterGenre, string filterType)
         {
+            // 1. Esperamos que aparezca el combo de género antes de interactuar
             WaitForBeingVisible(inputGenre);
 
+            // 2. Ajustamos la lista según sea necesario
             if (!string.IsNullOrEmpty(filterGenre))
             {
                 var genreDropdown = _driver.FindElement(inputGenre);
@@ -31,11 +33,36 @@ namespace AppForClothes.UIT.Order
                 _driver.FindElement(inputType).SendKeys(filterType);
             }
 
+            // 3. Damos clic para filtrar
             _driver.FindElement(searchButton).Click();
-            WaitForBeingVisible(productCards);
+
+            // 4. Esperamos a que aparezca EITHER el mensaje "NoProductsMessage" OR al menos un ".product-card".
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            wait.Until(driver =>
+            {
+                // ¿Existe mensaje "NoProductsMessage"?
+                var noProdMsg = driver.FindElements(By.Id("NoProductsMessage")).FirstOrDefault();
+                if (noProdMsg != null && noProdMsg.Displayed)
+                {
+                    // Sí, ya apareció el mensaje de que no hay productos
+                    return true;
+                }
+
+                // ¿Existen product-cards?
+                var cards = driver.FindElements(By.ClassName("product-card"));
+                if (cards.Any() && cards.First().Displayed)
+                {
+                    // Sí, ya apareció al menos un producto
+                    return true;
+                }
+
+                // No apareció ni el mensaje ni los productos; seguir esperando
+                return false;
+            });
         }
 
-        
+
+
         public bool CheckListOfProducts(List<string[]> expectedProducts)
         {
             WaitForBeingVisible(productCards);
