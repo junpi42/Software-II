@@ -62,15 +62,7 @@ namespace AppForClothes.UIT.Order
         [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "", "Jeans")]
         [InlineData(Name2, Category2, Genre2, Size2, Price2, stock2, "Male", "Jeans")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF2_AF1_AF0_FilterClothes_4_5(
-    string name,
-    string category,
-    string genre,
-    string size,
-    string price,
-    string stock,
-    string filterGenre,
-    string type)
+        public void UC1_AF2_AF1_AF0(string name,string category,string genre,string size,string price,string stock,string filterGenre,string type)
         {
             
             Precondition();
@@ -115,7 +107,7 @@ namespace AppForClothes.UIT.Order
 
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF2_CheckoutButtonNotClickable_WhenCartEmpty()
+        public void UC1_AF2()
         {
             
             Precondition();
@@ -139,7 +131,7 @@ namespace AppForClothes.UIT.Order
 
         [Fact]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF3_ModifySelectedClothesFromProductPage_6()
+        public void UC1_AF3()
         {
             Precondition();
 
@@ -174,7 +166,7 @@ namespace AppForClothes.UIT.Order
         [InlineData("NoAddress", "John Smith", "", "Credit Card", "", false, "The DeliveryAddress field is required")]
         [InlineData("InvalidAddress", "John Smith", "Ave", "Credit Card", "", false, "The field DeliveryAddress must be a string with a minimum length of 10 and a maximum length of 50.")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF5_ErrorMandatoryData_7_8_9_10(
+        public void UC1_AF5(
     string invalidCase,
     string nameSurname,
     string deliveryAddress,
@@ -260,7 +252,7 @@ namespace AppForClothes.UIT.Order
         [Theory]
         [InlineData("Jomashirt", 2, 3, "29,97 $")]
         [Trait("TypeofTesting", "FunctionalTesting")]
-        public void UC1_AF4_ModifySelectedClothes(string productName, int increments, int expectedQuantity, string expectedTotal)
+        public void UC1_AF4(string productName, int increments, int expectedQuantity, string expectedTotal)
         {
             
             Precondition3();
