@@ -3,8 +3,7 @@
 
     public enum RestockStates
     {
-        pending,
-        received,
-        processed
+        Pending,
+        Confirmed
     }
 }
