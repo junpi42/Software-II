@@ -82,5 +82,87 @@ namespace AppForClothes.API.Controllers.Restocks
 
             return CreatedAtAction(nameof(CreateRestock), new { id = restock.RestockId }, detailDto);
         }
+
+        [HttpGet]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(IEnumerable<RestockDetailDTO>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType((int)HttpStatusCode.NotFound)]
+        public async Task<ActionResult> GetRestocks(string username, int? id = null)
+        {
+            var manager = await _context.Users.OfType<ApplicationUser>()
+                .FirstOrDefaultAsync(u => u.UserName == username);
+
+            if (manager == null)
+            {
+                return BadRequest("Manager not found.");
+            }
+
+            if (id.HasValue)
+            {
+                var restock = await _context.Restock
+                    .Include(r => r.RestockProducts)
+                        .ThenInclude(rp => rp.ProductSupplied)
+                            .ThenInclude(ps => ps.Product)
+                                .ThenInclude(p => p.Brand)
+                    .FirstOrDefaultAsync(r => r.RestockId == id && r.ApplicationUser.UserName == username);
+
+                if (restock == null)
+                    return NotFound();
+
+                var dto = new RestockDetailDTO(
+                    restock.RestockId,
+                    restock.DeliveryAddress,
+                    restock.RestockProducts.Select(rp => new RestockItemDTO
+                    {
+                        ProductSuppliedId = rp.ProductSuppliedId,
+                        Name = rp.ProductSupplied.Product.Name,
+                        Brand = rp.ProductSupplied.Product.Brand.Name,
+                        Size = rp.ProductSupplied.Product.Size,
+                        Quantity = rp.Quantity,
+                        Price = (decimal)rp.UnityPrice
+                    }).ToList(),
+                    manager.Email,
+                    restock.PaymentMethod,
+                    restock.ExpectedDeliveryDate.ToDateTime(TimeOnly.MinValue),
+                    restock.RestockDate
+                );
+
+                return Ok(new List<RestockDetailDTO> { dto });
+            }
+            else
+            {
+                var restocks = await _context.Restock
+                    .Include(r => r.RestockProducts)
+                        .ThenInclude(rp => rp.ProductSupplied)
+                            .ThenInclude(ps => ps.Product)
+                                .ThenInclude(p => p.Brand)
+                    .Where(r => r.ApplicationUser.UserName == username)
+                    .OrderBy(r => r.RestockDate)
+                    .ToListAsync();
+
+                if (!restocks.Any())
+                    return NotFound();
+
+                var result = restocks.Select(restock => new RestockDetailDTO(
+                    restock.RestockId,
+                    restock.DeliveryAddress,
+                    restock.RestockProducts.Select(rp => new RestockItemDTO
+                    {
+                        ProductSuppliedId = rp.ProductSuppliedId,
+                        Name = rp.ProductSupplied.Product.Name,
+                        Brand = rp.ProductSupplied.Product.Brand.Name,
+                        Size = rp.ProductSupplied.Product.Size,
+                        Quantity = rp.Quantity,
+                        Price = (decimal)rp.UnityPrice
+                    }).ToList(),
+                    manager.Email,
+                    restock.PaymentMethod,
+                    restock.ExpectedDeliveryDate.ToDateTime(TimeOnly.MinValue),
+                    restock.RestockDate
+                )).ToList();
+
+                return Ok(result);
+            }
+        }
     }
 }
