@@ -72,17 +72,20 @@ namespace AppForClothes.API.Data
 
             if (userManager.FindByNameAsync("maria@uclm.es").Result == null)
             {
-                ApplicationUser user = new ApplicationUser("Maria", "Gomez", "maria@uclm.es", 0.0f, "2");
-                user.EmailConfirmed = true;
-
-                var result = userManager.CreateAsync(user, "Password1234%");
-                result.Wait();
-
-                if (result.IsCompletedSuccessfully)
+                var manager = new ApplicationUser("Maria", "Gomez", "maria@uclm.es", "Av. Castilla 5")
                 {
-                    userManager.AddToRoleAsync(user, roles[1]).Wait(); // Employee
+                    Email = "maria@uclm.es",
+                    EmailConfirmed = true,
+                    UserName = "maria@uclm.es"
+                };
+
+                var result = userManager.CreateAsync(manager, "Password1234%").Result;
+                if (result.Succeeded)
+                {
+                    userManager.AddToRoleAsync(manager, "Employee").Wait(); // O el rol que consideres
                 }
             }
+
 
             if (userManager.FindByNameAsync("pepe@uclm.es").Result == null)
             {
@@ -234,7 +237,7 @@ namespace AppForClothes.API.Data
 
             if (dbContext.Products.FirstOrDefault(m => m.Name == "WideJeans") == null)
             {
-                product = new Product(0, "WideJeans", "Female", "S", categories[1], 5, 10.99m, 10.99m, null, null, null, brand);
+                product = new Product(0, "WideJeans", "Female", "S", categories[1], 4, 10.99m, 10.99m, null, null, null, brand);
                 dbContext.Products.Add(product);
             }
 
