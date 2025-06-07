@@ -1,5 +1,4 @@
-﻿
-namespace AppForClothes.API.Models
+﻿namespace AppForClothes.API.Models
 {
     public class Restock
     {
@@ -35,8 +34,13 @@ namespace AppForClothes.API.Models
         [Required]
         public PaymentMethodTypes PaymentMethod { get; set; }
 
+        [Required]
+        public RestockStates RestockState { get; set; }
+
         public double TotalPrice { get; set; }
         public DateTime RestockDate { get; set; }
+
+        public DateOnly ExpectedDeliveryDate { get; set; }
 
         [Required]
         public ApplicationUser ApplicationUser { get; set; }

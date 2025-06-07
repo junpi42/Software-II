@@ -1,8 +1,4 @@
-﻿
-
-
-
-namespace AppForClothes.API.Models
+﻿namespace AppForClothes.API.Models
 {
     public class ProductSupplied
     {
@@ -24,8 +20,6 @@ namespace AppForClothes.API.Models
         public int ProductSuppliedId { get; set; }
 
         public int ProductId { get; set; }
-
-        
 
         public Supplier Supplier { get; set; }
 

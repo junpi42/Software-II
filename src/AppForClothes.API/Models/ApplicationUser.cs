@@ -13,9 +13,12 @@ namespace AppForClothes.API.Models
         public float TotalSpending { get; set; }
 
         public MembershipCustomer MembershipCustomer { get; set; }
+
         //public MembershipCustomer Membership { get; set; }
-       
-        
+
+        public List<Restock> Restocks { get; set; } = new List<Restock>();
+
+
         public ApplicationUser()
         {
         }
