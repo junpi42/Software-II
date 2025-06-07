@@ -238,7 +238,28 @@ namespace AppForClothes.API.Data
                 dbContext.Products.Add(product);
             }
 
-            
+            if (!dbContext.Supplier.Any(s => s.Name == "Puma"))
+            {
+                var supplier = new Supplier("puma@sport.com", "Puma", "123456789");
+                dbContext.Supplier.Add(supplier);
+                dbContext.SaveChanges();
+
+                var hat = dbContext.Products.FirstOrDefault(p => p.Name == "WideJeans");
+                if (hat != null)
+                {
+                    var productSupplied = new ProductSupplied
+                    {
+                        Supplier = supplier,
+                        Product = hat,
+                        BuyPrice = (double)hat.PurchasePrice
+                    };
+                    dbContext.ProductSupplied.Add(productSupplied);
+                    dbContext.SaveChanges();
+                }
+            }
+
+
+
 
             dbContext.SaveChanges();
 
