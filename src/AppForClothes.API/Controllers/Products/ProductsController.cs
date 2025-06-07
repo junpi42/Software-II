@@ -44,5 +44,46 @@ namespace AppForClothes.API.Controllers.Products
             return Ok(selectProducts); 
         }
 
+        [HttpGet]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(IList<ProductForRestockDTO>), (int)HttpStatusCode.OK)]
+        public async Task<ActionResult> GetProductsForRestock([FromQuery] string? supplierName = null, [FromQuery] int? quantityLessThan = 5)
+        {
+            var query = _context.Products
+                .Include(p => p.Brand)
+                .Include(p => p.ProductsSupplied)
+                    .ThenInclude(ps => ps.Supplier)
+                .Where(p => p.Quantity < (quantityLessThan ?? 5));
+
+            if (!string.IsNullOrEmpty(supplierName))
+            {
+                query = query.Where(p =>
+                    p.ProductsSupplied.Any(ps => ps.Supplier.Name == supplierName));
+            }
+
+            var result = await query
+                .OrderBy(p => p.Name)
+                .Select(p => new ProductForRestockDTO
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    Brand = p.Brand.Name,
+                    QuantityAvailable = p.Quantity,
+                    Price = p.PurchasePrice
+                })
+                .ToListAsync();
+
+            if (!result.Any())
+            {
+                _logger.LogInformation("No low-stock products found under the given filters.");
+                return NotFound("No matching products.");
+            }
+
+            return Ok(result);
+        }
+
+
+
+
     }
 }
