@@ -1,0 +1,158 @@
+﻿@page "/orders/confirmation/{OrderId:int}"
+
+@using AppForClothes.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using System.Net.Http
+@using System.Net.Http.Json
+@inject NavigationManager Navigation
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<CreateOrder> logger
+@inject OrderStateContainer orderState
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<style>
+    .order-confirmation-card {
+        max-width: 600px;
+        margin: 30px auto;
+        padding: 20px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-header {
+        background: linear-gradient(45deg, #28a745, #1e7e34);
+        color: #fff;
+        padding: 15px 20px;
+        border-radius: 8px 8px 0 0;
+        margin: -20px -20px 20px -20px;
+        text-align: center;
+    }
+
+    .order-details p {
+        margin: 8px 0;
+        font-size: 15px;
+    }
+
+    .order-items {
+        margin-top: 20px;
+    }
+
+        .order-items h5 {
+            margin-bottom: 15px;
+        }
+
+        .order-items ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .order-items li {
+            padding: 10px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+            .order-items li:last-child {
+                border-bottom: none;
+            }
+</style>
+
+<div class="container">
+    <h3 class="text-center mt-4">Confirmación de Pedido</h3>
+
+    @if (isLoading)
+    {
+        <p class="text-center">Cargando datos del pedido...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger text-center">@errorMessage</div>
+    }
+    else if (orderDetail is not null)
+    {
+        <div class="order-confirmation-card">
+            <div class="order-header">
+                <h4 class="mb-0">Pedido #@orderDetail.Id</h4>
+            </div>
+            <div class="order-details">
+                <p><strong>Order Date:</strong> @orderDetail.OrderDate.ToString("g")</p>
+                <p><strong>Name:</strong> @orderDetail.CustomerFullName</p>
+                <p><strong>Email:</strong> @orderDetail.Email</p>
+                <p><strong>Address:</strong> @orderDetail.DeliveryAddress</p>
+                <p><strong>Payment Method:</strong> @orderDetail.PaymentMethod</p>
+                <p><strong>Total:</strong> @TotalPrice.ToString("C")</p>
+            </div>
+
+            <div class="order-items">
+                <h5>Artículos en el pedido:</h5>
+                <ul>
+                    @foreach (var item in orderDetail.OrderItems)
+                    {
+                        <li>
+                            <strong>@item.Name</strong>
+                            (Cantidad: @item.Quantity) -
+                            Precio unitario: @item.PriceForPurchase.ToString("C")
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="text-center">No se encontró información para este pedido.</p>
+    }
+</div>
+
+@code {
+    [Parameter] public int OrderId { get; set; }
+
+    private OrderDetailDTO? orderDetail;
+    private bool isLoading = true;
+    private string errorMessage = "";
+    private string usuario = "";
+    private double TotalPrice = 0;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                usuario = user.Identity.Name;
+            }
+        }
+
+        try
+        {
+            var orders = await apiclient.GetPurchaseAsync(usuario, OrderId);
+            orderDetail = orders.FirstOrDefault();
+
+            if (orderDetail != null)
+            {
+                TotalPrice = orderDetail.OrderItems.Sum(item => item.Quantity * item.PriceForPurchase);
+            }
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = "No se pudo cargar la información del pedido: " + ex.Message;
+            logger.LogError($"Error al cargar pedido {OrderId}: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Ocurrió un error inesperado.";
+            logger.LogError($"Error inesperado al cargar pedido {OrderId}: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

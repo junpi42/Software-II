@@ -18,7 +18,7 @@ namespace AppForClothes.UIT
         //private static string _browser = "Chrome";
         //private static string _browser = "Firefox";
         protected string _browser = "Edge";
-        protected string _URI = "https://localhost:7023/";
+        protected string _URI = "https://localhost:7211/";
         protected IWebDriver _driver;
         //this may be used whenever some result should be printed in the Test Explorer
         protected readonly ITestOutputHelper _output;
@@ -35,8 +35,7 @@ namespace AppForClothes.UIT
                     SetUp_EdgeFor4UIT();
                     break;
                 default:
-                    //by default Chrome will be used
-                    SetUp_Chrome4UIT();
+                    SetUp_EdgeFor4UIT();
                     break;
             }
             _driver.Manage().Window.Maximize();

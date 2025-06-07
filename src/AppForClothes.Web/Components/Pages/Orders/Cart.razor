@@ -1,0 +1,164 @@
+﻿@page "/orders/cart"
+@using AppForClothes.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForOrder> logger
+@inject OrderStateContainer orderState
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<!-- Estilos mejorados -->
+<style>
+    /* Fuente global y fondo sutil */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7fa;
+    }
+
+    /* Botones */
+    button {
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Tarjetas con sombra y bordes redondeados */
+    .card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        padding: 15px;
+        color: #fff;
+    }
+
+        .card-header.bg-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+    .card-body {
+        background-color: #fff;
+        padding: 20px;
+    }
+
+    /* Tabla responsiva */
+    .table-responsive {
+        overflow-x: auto;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-success">
+            <h3 class="mb-0">Shopping Cart</h3>
+        </div>
+        <div class="card-body">
+            @if (!order.OrderItems.Any())
+            {
+                <p class="text-muted">Your cart is empty.</p>
+                <button id="BackToShop" class="btn btn-primary" @onclick="GoToShop">Back to Shop</button>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table id="CartTable" class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Size</th>
+                                <th class="text-end">Stock</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <tr data-product="@item.Name">
+                                    <td>@item.Name</td>
+                                    <td>@item.Type</td>
+                                    <td>@item.Size</td>
+                                    <td class="text-end">
+                                        @{
+                                            // Se obtiene el stock desde OrderStateContainer
+                                            int availableStock = orderState.ProductStocks.TryGetValue(item.ProductID, out int stock) ? stock : 0;
+                                        }
+                                        @availableStock
+                                    </td>
+                                    <td class="text-end">@($"{item.PriceForPurchase} $")</td>
+                                    <td class="text-center">
+                                        <button id="Decrease-@item.Name" class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, -1)">-</button>
+                                        <span class="mx-2">@item.Quantity</span>
+                                        <button id="Increase-@item.Name" class="btn btn-sm btn-outline-secondary" @onclick="() => UpdateQuantity(item, 1)" disabled="@(!CanIncrease(item))">+</button>
+                                    </td>
+                                    <td class="text-end">@($"{item.PriceForPurchase * item.Quantity} $")</td>
+                                    <td>
+                                        <button id="Remove-@item.Name" class="btn btn-sm btn-danger" title="Remove Item" @onclick="() => RemoveItem(item)">
+                                            X
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 id="TotalPrice" class="mt-3">Total: @($"{order.TotalPrice} $")</h4>
+
+                <div class="d-grid gap-2 mt-3">
+                    <button id="ContinueShopping" class="btn btn-outline-secondary" @onclick="GoToShop">Continue Shopping</button>
+                    <button id="ProceedToCheckout" class="btn btn-primary" @onclick="ProceedToCheckout">Proceed to Checkout</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private OrderForCreateDTO order => orderState.Rental;
+
+    private void UpdateQuantity(OrderItemDTO item, int change)
+    {
+        int newQuantity = item.Quantity + change;
+        if (orderState.ProductStocks.TryGetValue(item.ProductID, out int availableStock))
+        {
+            if (newQuantity >= 1 && newQuantity <= availableStock)
+            {
+                orderState.UpdateItemQuantity(item.ProductID, newQuantity);
+            }
+        }
+    }
+
+    // Devuelve true si se puede aumentar la cantidad sin superar el stock
+    private bool CanIncrease(OrderItemDTO item)
+    {
+        if (orderState.ProductStocks.TryGetValue(item.ProductID, out int availableStock))
+        {
+            return item.Quantity < availableStock;
+        }
+        return false;
+    }
+
+    private void RemoveItem(OrderItemDTO item)
+    {
+        orderState.RemoveRentalItemToRent(item);
+        StateHasChanged();
+    }
+
+    private void GoToShop()
+    {
+        Navigation.NavigateTo("/products/selectproductsfororder");
+    }
+
+    private void ProceedToCheckout()
+    {
+        Navigation.NavigateTo("/orders/createorder");
+    }
+}

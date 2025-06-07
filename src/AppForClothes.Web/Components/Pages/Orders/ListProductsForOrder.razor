@@ -1,0 +1,398 @@
+﻿@page "/products/selectproductsfororder"
+@using AppForClothes.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForOrder> logger
+@inject OrderStateContainer orderState
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<!-- Estilos mejorados -->
+<style>
+    /* Fuente global y fondo sutil */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7fa;
+    }
+
+    /* Regla global para botones para asegurar su prioridad en el apilamiento */
+    button {
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Estilos de los inputs y sus contenedores */
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-right: 0;
+        border-radius: .25rem 0 0 .25rem;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #ced4da;
+        border-left: 0;
+        border-radius: 0 .25rem .25rem 0;
+    }
+
+    /* Encabezado principal */
+    .container-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    /* Contenedor de filtros con responsividad */
+    .filter-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    /* Botón de búsqueda con transición */
+    .search-button {
+        height: 38px;
+        white-space: nowrap;
+        transition: background-color 0.3s ease;
+    }
+
+        .search-button:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+
+    /* Diseño de la cuadrícula de productos */
+    .table-responsive {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    /* Tarjeta de producto con hover */
+    .product-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        background-color: #fff;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card h5 {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .product-card p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .product-card button {
+            margin-top: 10px;
+            /* Se mantiene un z-index mayor para estos botones */
+            position: relative;
+            z-index: 100;
+        }
+
+    /* Mejoras en las cards generales */
+    .card {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+        .card-header.bg-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+
+        .card-header.bg-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+    /* Botones de paginación con ancho mínimo */
+    .pagination-container button {
+        min-width: 100px;
+    }
+</style>
+
+
+<div class="container mt-5">
+    <div class="container-header mb-4">
+        <h1 class="display-6">Select Products for Order</h1>
+        <button id="cartButton" class="btn btn-outline-secondary" type="button" @onclick="ToggleOrderCart" title="Toggle Cart">
+            @if (order.OrderItems.Any())
+            {
+                <i class="bi bi-cart-fill"></i>
+            }
+            else
+            {
+                <i class="bi bi-cart"></i>
+            }
+        </button>
+
+        <style>
+            
+             #cartButton i {
+             font-size: 2rem; 
+                }
+        </style>
+
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="alert alert-danger" role="alert">@error</div>
+            }
+
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Filter Products</h5>
+                </div>
+                <div class="card-body">
+                    <div class="filter-container">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i> Genre</span>
+                            <InputSelect id="filterbyGenre" class="form-select" @bind-Value="productGenre">
+                                <option value="">All</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </InputSelect>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-tag"></i> Product Type</span>
+                            <InputText id="filterbyProductType" class="form-control" @bind-Value="productType" placeholder="Enter product type" />
+                        </div>
+                        <button id="searchButton" type="button" @onclick="SearchProducts" class="btn btn-primary rounded-pill search-button">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Products Available For Order</h5>
+                </div>
+                <div class="card-body">
+                    @if (products == null || products.Count == 0)
+                    {
+                        <p id="NoProductsMessage" class="text-muted">No products available. Please try applying filters.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            @foreach (var product in PaginatedProducts)
+                            {
+                                <div class="product-card">
+                                    <h5>@product.Name</h5>
+                                    <p><strong>Category:</strong> @product.CategoryName</p>
+                                    <p><strong>Genre:</strong> @product.Gender</p>
+                                    <p><strong>Size:</strong> @product.Size</p>
+                                    <p><strong>Price:</strong> @($"{product.PriceForPurchase} $")</p>
+                                    <p><strong>Stock:</strong> @product.Stock</p>
+                                    <button type="button" id="Select" class="btn btn-primary btn-sm rounded-pill"
+                                            @onclick="() => AddProduct(product)">
+                                        <i class="fas fa-cart-plus"></i> Select
+                                    </button>
+                                </div>
+                            }
+                        </div>
+
+                        @if (totalPages > 1)
+                        {
+                            <div class="pagination-container text-center mt-3">
+                                <button class="btn btn-outline-secondary" @onclick="PreviousPage" disabled="@(!HasPreviousPage)">Previous</button>
+                                <span class="mx-2">Page @currentPage of @totalPages</span>
+                                <button class="btn btn-outline-secondary" @onclick="NextPage" disabled="@(!HasNextPage)">Next</button>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="collapse @(hiddenOrderCart ? "" : "show")" id="orderCart">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Your Order Cart</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (!order.OrderItems.Any())
+                        {
+                            <p class="text-muted">No items in the cart.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table id="CartTable" class="table table-sm align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Category</th>
+                                            <th class="text-end">Price</th>
+                                            <th>Size</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in order.OrderItems)
+                                        {
+                                            <tr>
+                                                <td>@item.Name</td>
+                                                <td>@item.Type</td>
+                                                <td class="text-end">@($"{item.PriceForPurchase} $")</td>
+                                                <td>@item.Size</td>
+                                                <td>
+                                                    <button id="removeButton" class="btn btn-outline-danger btn-sm" title="Remove Item"
+                                                            @onclick="() => RemoveItemFromOrder(item)">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                   
+                                                    
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <h4 class="mt-3">Total: @order.TotalPrice $</h4>
+                            <div class="d-grid gap-2 mt-3">
+                                <button class="btn btn-outline-secondary" id="GotoCart" @onclick="GoToCartPage">
+                                    View Cart
+                                </button>
+                                <button class="btn btn-primary" id="CheckOut" disabled="@(order.OrderItems.Any() == false)" @onclick="GoToCreateOrderPage">
+                                    Proceed to Checkout
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+
+    private bool hiddenOrderCart = false;
+    private void ToggleOrderCart() => hiddenOrderCart = !hiddenOrderCart;
+    private ICollection<ProductForPurchaseDTO> products;
+    private string? productGenre;
+    private string? productType;
+    private string error = "";
+
+    private bool hideErrorMessage => !string.IsNullOrEmpty(error) && products?.Count > 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInitialProducts();
+    }
+
+    private async Task LoadInitialProducts()
+    {
+        try
+        {
+            products = await apiclient.GetProductsForPurchaseAsync(null, null);
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to load products, please try again later.";
+            logger.LogError($"{DateTime.Now} Error loading products: {ex.Message}");
+            products = new List<ProductForPurchaseDTO>();
+        }
+    }
+
+    public async Task SearchProducts()
+    {
+        try
+        {
+            products = await apiclient.GetProductsForPurchaseAsync(productGenre, productType);
+
+            currentPage = 1;
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to search products, please try again later.";
+            logger.LogError($"{DateTime.Now} Error searching products: {ex.Message}");
+            products = new List<ProductForPurchaseDTO>();
+        }
+        StateHasChanged();
+    }
+
+    private OrderForCreateDTO order => orderState.Rental;
+
+    private void AddProduct(ProductForPurchaseDTO product)
+    {
+        orderState.AddMovieToRental(product);
+        Console.WriteLine($"Added Product: {product.Name}, Quantity: {product.QuantityForPurchase}, Total Items in Cart: {orderState.Rental.OrderItems.Count}");
+        StateHasChanged();
+    }
+
+    private void RemoveItemFromOrder(OrderItemDTO item)
+    {
+        orderState.RemoveRentalItemToRent(item);
+        StateHasChanged();
+    }
+
+    private void GoToCreateOrderPage()
+    {
+        Navigation.NavigateTo("/orders/createorder");
+    }
+    private void GoToCartPage()
+    {
+        Navigation.NavigateTo("/orders/cart");
+    }
+
+    // LOGICA DE LA PAGINACIÓN
+    private int pageSize = 20;
+    private int currentPage = 1;
+
+    // Páginas totales según los productos
+    private int totalPages => (int)Math.Ceiling((double)(products?.Count ?? 0) / pageSize);
+
+    // Muestra los productos de la página actual
+    private IEnumerable<ProductForPurchaseDTO> PaginatedProducts =>
+        products?.Skip((currentPage - 1) * pageSize).Take(pageSize) ?? new List<ProductForPurchaseDTO>();
+
+    // Manejamos si hay página anterior o siguiente
+    private bool HasPreviousPage => currentPage > 1;
+    private bool HasNextPage => currentPage < totalPages;
+
+    // Lógica para cambiar de página
+    private void NextPage()
+    {
+        if (HasNextPage)
+        {
+            currentPage++;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (HasPreviousPage)
+        {
+            currentPage--;
+        }
+    }
+}

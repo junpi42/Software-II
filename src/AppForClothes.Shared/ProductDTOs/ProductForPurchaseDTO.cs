@@ -24,11 +24,20 @@ namespace AppForClothes.Shared.ProductDTOs
 
 
         }
-        
+        public ProductForPurchaseDTO(int id, string name, string categoryName, string gender, decimal priceForPurchase, int quantityForPurchase,string size,int stock): this(id,name,categoryName,gender,priceForPurchase,quantityForPurchase) 
+        {
+
+            Size = size;
+            Stock = stock;
+
+
+        }
 
         // Propiedades del DTO
 
         public int Id { get; set; }
+
+        public int Stock { get; set; }
 
         [StringLength(50, ErrorMessage = "El nombre no puede tener más de 50 caracteres.")]
         public string Name { get; set; } = string.Empty;
@@ -50,7 +59,8 @@ namespace AppForClothes.Shared.ProductDTOs
         public int QuantityForPurchase { get; set; }
 
 
-
+        
+        public string Size { get; set; }
 
 
         // Sobrescribir Equals para comparar objetos (opcional)

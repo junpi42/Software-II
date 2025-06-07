@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using System.Drawing.Drawing2D;
 
 namespace AppForClothes.API.Data
 {
@@ -136,24 +137,24 @@ namespace AppForClothes.API.Data
             dbContext.SaveChanges();
         }
 
-        public static void SeedPromotions(ApplicationDbContext dbContext, ApplicationUser user)
+        public static void SeedOffers(ApplicationDbContext dbContext, ApplicationUser user)
         {
-            if (!dbContext.Promotions.Any(p => p.Name == "Summer Offers"))
+            if (!dbContext.Offers.Any(p => p.Name == "Summer Offers"))
             {
-                var summerOffers = new Promotion("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
-                dbContext.Promotions.Add(summerOffers);
+                var summerOffers = new Offer("Summer Offers", 0.20m, DateTime.Now.Date, DateTime.Now.Date.AddMonths(1));
+                dbContext.Offers.Add(summerOffers);
             }
             dbContext.SaveChanges();
 
-            if (!dbContext.Promotions.Any(p => p.Name == "Black Friday"))
+            if (!dbContext.Offers.Any(p => p.Name == "Black Friday"))
             {
-                var blackFriday = new Promotion(
+                var blackFriday = new Offer(
                    name: "Black Friday",
                     discountPercentage: 0.30m,
                     startDate: new DateTime(DateTime.Now.Year, 11, 25),
                     endDate: new DateTime(DateTime.Now.Year, 11, 27)
                   );
-                dbContext.Promotions.Add(blackFriday);
+                dbContext.Offers.Add(blackFriday);
             }
             dbContext.SaveChanges();
         }
@@ -206,9 +207,10 @@ namespace AppForClothes.API.Data
         public static void SeedTypesandProducts(ApplicationDbContext dbContext)
         {
             // Lista de nombres de categorías
-            string[] categoryNames = { "Camisetas", "Pantalones", "Accesorios" };
+            string[] categoryNames = { "T-Shirt", "Jeans", "Accessory" };
             List<TypeofClothes> categories = [];
             Product product;
+            Brand brand;
 
             foreach (string name in categoryNames)
             {
@@ -218,21 +220,26 @@ namespace AppForClothes.API.Data
                     categories.Add(new TypeofClothes(name));
                 else
                     categories.Add(categoria);
-
             }
 
+            brand = new Brand("Addidas");
+
             dbContext.SaveChanges();
-            if(dbContext.Products.FirstOrDefault(m => m.Name == "Jomashirt") == null)
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "Jomashirt") == null)
             {
-                product = new Product(0, "Jomashirt", "Male", "M", 20, 9.99m, 9.99m, categories[0],null,null,null);
+                product = new Product(0, "Jomashirt", "Male", "M", categories[0], 20, 9.99m, 9.99m, null, null, null, brand);
+
                 dbContext.Products.Add(product);
             }
 
             if (dbContext.Products.FirstOrDefault(m => m.Name == "WideJeans") == null)
             {
-                product = new Product(0, "WideJeans", "Female", "S", 5, 10.99m, 10.99m, categories[1], null, null, null);
+                product = new Product(0, "WideJeans", "Female", "S", categories[1], 5, 10.99m, 10.99m, null, null, null, brand);
                 dbContext.Products.Add(product);
             }
+
+            
+
             dbContext.SaveChanges();
 
         }
@@ -247,8 +254,10 @@ namespace AppForClothes.API.Data
                 order.OrderItems.Add(new OrderItem(product, 3, order));
                 dbContext.Orders.Add(order);
             }
+            
+
+            // Guardamos los cambios al final
             dbContext.SaveChanges();
-        
         }
 
 
