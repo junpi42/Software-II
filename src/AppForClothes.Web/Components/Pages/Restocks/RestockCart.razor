@@ -1,4 +1,5 @@
-﻿@using AppForClothes.Web.API
+﻿@page "/Restocks/cart"
+@using AppForClothes.Web.API
 @inject RestockStateContainer RestockState
 @inject NavigationManager Navigation
 @implements IDisposable
@@ -64,12 +65,14 @@ else
 
     protected override void OnInitialized()
     {
-        RestockState.OnChange += StateHasChanged;
+        RestockState.OnChange += () => InvokeAsync(StateHasChanged);
+
     }
 
     public void Dispose()
     {
-        RestockState.OnChange -= StateHasChanged;
+        RestockState.OnChange += () => InvokeAsync(StateHasChanged);
+
     }
 
     private void RemoveItem(RestockItemDTO item)

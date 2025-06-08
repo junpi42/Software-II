@@ -47,19 +47,14 @@ namespace AppForClothes.API.Controllers.Products
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ProductForRestockDTO>), (int)HttpStatusCode.OK)]
-        public async Task<ActionResult> GetProductsForRestock([FromQuery] string? supplierName = null, [FromQuery] int? quantityLessThan = 5)
+        public async Task<ActionResult> GetProductsForRestock([FromQuery] string? supplierName = "Puma", [FromQuery] int? quantityLessThan = 5)
         {
             var query = _context.Products
                 .Include(p => p.Brand)
                 .Include(p => p.ProductsSupplied)
                     .ThenInclude(ps => ps.Supplier)
-                .Where(p => p.Quantity < (quantityLessThan ?? 5));
-
-            if (!string.IsNullOrEmpty(supplierName))
-            {
-                query = query.Where(p =>
-                    p.ProductsSupplied.Any(ps => ps.Supplier.Name == supplierName));
-            }
+                .Where(p => p.Quantity < (quantityLessThan ?? 5))
+                .Where(p => p.ProductsSupplied.Any(ps => ps.Supplier.Name == supplierName));
 
             var result = await query
                 .OrderBy(p => p.Name)
@@ -69,7 +64,11 @@ namespace AppForClothes.API.Controllers.Products
                     Name = p.Name,
                     Brand = p.Brand.Name,
                     QuantityAvailable = p.Quantity,
-                    Price = p.PurchasePrice
+                    Price = p.PurchasePrice,
+                    ProductSuppliedId = p.ProductsSupplied
+                        .First(ps => ps.Supplier.Name == supplierName) // asegúrate de filtrar primero con .Any(...)
+                        .ProductSuppliedId
+
                 })
                 .ToListAsync();
 

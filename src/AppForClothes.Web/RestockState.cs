@@ -13,9 +13,18 @@ namespace AppForClothes.Web
         // Diccionario para mantener el stock actual de productos
         public Dictionary<int, int> ProductStocks { get; private set; } = new Dictionary<int, int>();
 
-        public event Action? OnChange;
+        public event Func<Task>? OnChange;
 
-        private void NotifyStateChanged() => OnChange?.Invoke();
+        private async void NotifyStateChanged()
+        {
+            if (OnChange is not null)
+            {
+                await OnChange.Invoke();
+            }
+        }
+
+
+
 
         public void AddProductToRestock(ProductForRestockDTO product)
         {
@@ -24,20 +33,22 @@ namespace AppForClothes.Web
                 ProductStocks[product.Id] = product.QuantityAvailable;
             }
 
-            var existingItem = Rental.Items.FirstOrDefault(item => item.ProductSuppliedId == product.Id);
+            var existingItem = Rental.Items.FirstOrDefault(item => item.ProductSuppliedId == product.ProductSuppliedId);
+            Console.WriteLine($"Adding product: {product.Name} (ProductSuppliedId = {product.ProductSuppliedId})");
+
 
             if (existingItem != null)
             {
-                existingItem.Quantity += 1; // ✅ Se incrementa la cantidad si ya está
+                existingItem.Quantity += 1;
             }
             else
             {
                 Rental.Items.Add(new RestockItemDTO
                 {
-                    ProductSuppliedId = product.Id,
+                    ProductSuppliedId = product.ProductSuppliedId,
                     Name = product.Name,
                     Brand = product.Brand,
-                    Size = "M", // Valor por defecto si no viene del DTO
+                    Size = "M",
                     Quantity = 1,
                     Price = product.Price
                 });
