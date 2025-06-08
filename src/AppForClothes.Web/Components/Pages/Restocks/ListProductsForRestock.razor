@@ -144,7 +144,7 @@
         <div class="col-lg-8">
             @if (!string.IsNullOrEmpty(error))
             {
-                <div class="alert alert-danger" role="alert">@error</div>
+                <div class="alert alert-danger" id="NoProductsMessage" role="alert">@error</div>
             }
 
             <div class="card mb-4 shadow-sm">
@@ -159,7 +159,7 @@
                         </div>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-sort-numeric-down"></i> Max Quantity</span>
-                            <InputNumber @bind-Value="maxQuantity" class="form-control" placeholder="e.g. 5" />
+                            <InputNumber @bind-Value="maxQuantity" id="filterByQuantity" class="form-control" placeholder="e.g. 5" />
                         </div>
                         <button id="searchButton" type="button" @onclick="SearchProducts" class="btn btn-primary rounded-pill search-button">
                             <i class="fas fa-search"></i> Search

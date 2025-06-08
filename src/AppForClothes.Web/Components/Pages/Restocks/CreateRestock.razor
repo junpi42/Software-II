@@ -91,6 +91,12 @@
                                     <td>@item.Size</td>
                                     <td>@item.Price</td>
                                     <td>@item.Quantity</td>
+                                    <td>
+                                        <button id="removeButton" class="btn btn-outline-danger btn-sm" title="Remove Item"
+                                                @onclick="() => RemoveItemFromRestock(item)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
                                 </tr>
                             }
                         }
@@ -125,6 +131,19 @@
         }
 
         restock.ExpectedDeliveryDate = DateTime.Today.AddDays(7);
+    }
+
+    private void RemoveItemFromRestock(RestockItemDTO item)
+    {
+        RestockState.RemoveRestockItemToRestock(item);
+        if (!RestockState.Rental.Items.Any())
+        {
+            Navigation.NavigateTo("/products/selectProductsForRestock", true);
+        }
+        else
+        {
+            StateHasChanged();
+        }
     }
 
     private async Task SubmitRestock()

@@ -16,13 +16,13 @@ namespace AppForClothes.Shared.RestockDTOs
         {
             Id = id;
             RestockDate = restockDate;
-            ManagerEmail = managerEmail;
+            //ManagerEmail = managerEmail;
         }
 
         public int Id { get; set; }
 
         public DateTime RestockDate { get; set; }
 
-        public string ManagerEmail { get; set; }
+        //public string ManagerEmail { get; set; }
     }
 }

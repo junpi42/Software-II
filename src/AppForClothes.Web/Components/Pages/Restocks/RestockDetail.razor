@@ -1,0 +1,108 @@
+﻿@page "/restocks/confirmation/{RestockId:int}"
+
+@using AppForClothes.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using System.Net.Http.Json
+@inject NavigationManager Navigation
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<RestockDetail> logger
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<!-- ... estilos omitidos por brevedad ... -->
+
+<div class="container">
+    <h3 class="text-center mt-4">Confirmación de Reabastecimiento</h3>
+
+    @if (isLoading)
+    {
+        <p class="text-center">Cargando datos del reabastecimiento...</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger text-center">@errorMessage</div>
+    }
+    else if (restockDetail is not null)
+    {
+        <div class="restock-confirmation-card">
+            <div class="restock-header">
+                <h4 class="mb-0">Restock #@restockDetail.Id</h4>
+            </div>
+            <div class="restock-details">
+                <p><strong>Restock Date:</strong> @restockDetail.RestockDate.ToString("g")</p>
+                <p><strong>Manager Email:</strong> @restockDetail.ManagerEmail</p>
+                <p><strong>Address:</strong> @restockDetail.DeliveryAddress</p>
+                <p><strong>Payment Method:</strong> @restockDetail.PaymentMethod</p>
+                <p><strong>Expected Delivery:</strong> @restockDetail.ExpectedDeliveryDate</p>
+                <p><strong>Total:</strong> @TotalPrice.ToString("C")</p>
+            </div>
+
+            <div class="restock-items">
+                <h5>Productos reabastecidos:</h5>
+                <ul>
+                    @foreach (var item in restockDetail.Items)
+                    {
+                        <li>
+                            <strong>@item.Name</strong> - @item.Brand (Cantidad: @item.Quantity) -
+                            Precio unitario: @item.Price.ToString("C")
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="text-center">No se encontró información para este reabastecimiento.</p>
+    }
+</div>
+
+@code {
+    [Parameter] public int RestockId { get; set; }
+
+    private RestockDetailDTO? restockDetail;
+    private bool isLoading = true;
+    private string errorMessage = "";
+    private string usuario = "";
+    private double TotalPrice = 0;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                usuario = user.Identity.Name;
+            }
+        }
+
+        try
+        {
+            restockDetail = await apiclient.GetRestockAsync(usuario, RestockId);
+
+            if (restockDetail != null)
+            {
+                TotalPrice = restockDetail.Items.Sum(item => item.Price * item.Quantity);
+            }
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = "No se pudo cargar la información del reabastecimiento: " + ex.Message;
+            logger.LogError($"Error al cargar reabastecimiento {RestockId}: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Ocurrió un error inesperado.";
+            logger.LogError($"Error inesperado al cargar reabastecimiento {RestockId}: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

@@ -67,29 +67,12 @@ namespace AppForClothes.UT.RestocksController_test
             _context.SaveChanges();
         }
 
-        [Fact(DisplayName = "UC2_BF – GetRestocks todos los restocks del manager")]
-        public async Task UC2_BF_GetRestocks_All()
-        {
-            var controller = new RestocksController(_context, new Mock<ILogger<RestocksController>>().Object);
-
-            var result = await controller.GetRestocks("maria@uclm.es");
-            var ok = Assert.IsType<OkObjectResult>(result);
-            var dtos = Assert.IsType<List<RestockDetailDTO>>(ok.Value);
-
-            Assert.Single(dtos);
-            var dto = dtos[0];
-            Assert.Equal("maria@uclm.es", dto.ManagerEmail);
-            Assert.Equal("Av. Castilla 5", dto.DeliveryAddress);
-            Assert.Single(dto.Items);
-            Assert.Equal(3, dto.Items[0].Quantity);
-        }
-
         [Fact(DisplayName = "UC2_AF – GetRestocks con id no existente")]
         public async Task UC2_AF_GetRestocks_IdNotFound()
         {
             var controller = new RestocksController(_context, new Mock<ILogger<RestocksController>>().Object);
 
-            var result = await controller.GetRestocks("maria@uclm.es", 999);
+            var result = await controller.GetRestock("maria@uclm.es", 999);
             Assert.IsType<NotFoundResult>(result);
         }
 
@@ -98,7 +81,7 @@ namespace AppForClothes.UT.RestocksController_test
         {
             var controller = new RestocksController(_context, new Mock<ILogger<RestocksController>>().Object);
 
-            var result = await controller.GetRestocks("noexiste@uclm.es");
+            var result = await controller.GetRestock("noexiste@uclm.es", 1);
             var badReq = Assert.IsType<BadRequestObjectResult>(result);
             Assert.Equal("Manager not found.", badReq.Value);
         }

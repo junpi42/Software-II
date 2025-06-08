@@ -591,12 +591,12 @@
         }
       }
     },
-    "/api/Restocks/GetRestocks": {
+    "/api/Restocks/GetRestock": {
       "get": {
         "tags": [
           "Restocks"
         ],
-        "operationId": "GetRestocks",
+        "operationId": "GetRestock",
         "parameters": [
           {
             "name": "username",
@@ -622,26 +622,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RestockDetailDTO"
-                  }
+                  "$ref": "#/components/schemas/RestockDetailDTO"
                 }
               },
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RestockDetailDTO"
-                  }
+                  "$ref": "#/components/schemas/RestockDetailDTO"
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RestockDetailDTO"
-                  }
+                  "$ref": "#/components/schemas/RestockDetailDTO"
                 }
               }
             }
@@ -1032,6 +1023,7 @@
           "deliveryAddress",
           "expectedDeliveryDate",
           "items",
+          "managerEmail",
           "paymentMethod"
         ],
         "type": "object",
@@ -1046,6 +1038,11 @@
             "items": {
               "$ref": "#/components/schemas/RestockItemDTO"
             }
+          },
+          "managerEmail": {
+            "minLength": 1,
+            "type": "string",
+            "format": "email"
           },
           "paymentMethod": {
             "$ref": "#/components/schemas/PaymentMethodTypes"
@@ -1066,10 +1063,6 @@
           "restockDate": {
             "type": "string",
             "format": "date-time"
-          },
-          "managerEmail": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
