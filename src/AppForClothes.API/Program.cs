@@ -130,6 +130,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "AppForClothes.API v1");
         //this facilitates to generate unique ids for the operations
         c.DisplayOperationId();
     });

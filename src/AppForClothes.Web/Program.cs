@@ -18,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddSingleton<OrderStateContainer>();
+builder.Services.AddSingleton<RestockStateContainer>();
 
 
 // Add services to the container.
