@@ -210,7 +210,7 @@ namespace AppForClothes.API.Data
         public static void SeedTypesandProducts(ApplicationDbContext dbContext)
         {
             // Lista de nombres de categorías
-            string[] categoryNames = { "T-Shirt", "Jeans", "Accessory" };
+            string[] categoryNames = { "Socks", "Hat" };
             List<TypeofClothes> categories = [];
             Product product;
             Brand brand;
@@ -225,29 +225,29 @@ namespace AppForClothes.API.Data
                     categories.Add(categoria);
             }
 
-            brand = new Brand("Addidas");
+            brand = new Brand("Adidas");
 
             dbContext.SaveChanges();
-            if (dbContext.Products.FirstOrDefault(m => m.Name == "Jomashirt") == null)
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "BulkSocks") == null)
             {
-                product = new Product(0, "Jomashirt", "Male", "M", categories[0], 20, 9.99m, 9.99m, null, null, null, brand);
+                product = new Product(0, "BulkSocks", "Male", "M", categories[0], 20, 9.99m, 9.99m, null, null, null, brand);
 
                 dbContext.Products.Add(product);
             }
 
-            if (dbContext.Products.FirstOrDefault(m => m.Name == "WideJeans") == null)
+            if (dbContext.Products.FirstOrDefault(m => m.Name == "WinterHat") == null)
             {
-                product = new Product(0, "WideJeans", "Female", "S", categories[1], 4, 10.99m, 10.99m, null, null, null, brand);
+                product = new Product(0, "WinterHat", "Female", "S", categories[1], 4, 10.99m, 10.99m, null, null, null, brand);
                 dbContext.Products.Add(product);
             }
 
             if (!dbContext.Supplier.Any(s => s.Name == "Puma"))
             {
-                var supplier = new Supplier("puma@sport.com", "Puma", "123456789");
+                var supplier = new Supplier("puma@sport.com", "SupplierB", "123456789");
                 dbContext.Supplier.Add(supplier);
                 dbContext.SaveChanges();
 
-                var hat = dbContext.Products.FirstOrDefault(p => p.Name == "WideJeans");
+                var hat = dbContext.Products.FirstOrDefault(p => p.Name == "WinterHat");
                 if (hat != null)
                 {
                     var productSupplied = new ProductSupplied

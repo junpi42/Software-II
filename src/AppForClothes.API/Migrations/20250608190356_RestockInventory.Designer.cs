@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppForClothes.API.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250607164911_RestockInventory")]
+    [Migration("20250608190356_RestockInventory")]
     partial class RestockInventory
     {
         /// <inheritdoc />
