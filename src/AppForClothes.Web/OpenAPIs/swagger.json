@@ -494,7 +494,8 @@
             "in": "query",
             "style": "form",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "Puma"
             }
           },
           {
@@ -956,6 +957,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "productSuppliedId": {
+            "type": "integer",
+            "format": "int32"
+          },
           "name": {
             "maxLength": 50,
             "minLength": 0,
@@ -1027,7 +1032,6 @@
           "deliveryAddress",
           "expectedDeliveryDate",
           "items",
-          "managerEmail",
           "paymentMethod"
         ],
         "type": "object",
@@ -1042,11 +1046,6 @@
             "items": {
               "$ref": "#/components/schemas/RestockItemDTO"
             }
-          },
-          "managerEmail": {
-            "minLength": 1,
-            "type": "string",
-            "format": "email"
           },
           "paymentMethod": {
             "$ref": "#/components/schemas/PaymentMethodTypes"
@@ -1067,6 +1066,10 @@
           "restockDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "managerEmail": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

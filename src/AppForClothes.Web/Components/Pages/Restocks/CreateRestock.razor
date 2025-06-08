@@ -1,0 +1,168 @@
+﻿@page "/restocks/createrestock"
+@using AppForClothes.Web.API
+@using AppForClothes.Web.Shared
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<CreateRestock> logger
+@inject RestockStateContainer RestockState
+
+@attribute [StreamRendering]
+@attribute [Authorize]
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Create Restock</h3>
+        </div>
+        <div class="card-body">
+            <EditForm EditContext="@editContext" OnValidSubmit="SubmitRestock">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputText @bind-Value="restock.DeliveryAddress" class="form-control" id="DeliveryAddress" placeholder="Delivery Address" />
+                        <label for="DeliveryAddress">Delivery Address</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputText @bind-Value="restock.ManagerEmail" class="form-control" id="Email" readonly placeholder="Email" />
+                        <label for="Email">Email</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputDate @bind-Value="restock.ExpectedDeliveryDate" class="form-control" id="ExpectedDeliveryDate" readonly />
+                        <label for="ExpectedDeliveryDate">Expected Delivery Date</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-floating">
+                        <InputSelect class="form-select" @bind-Value="restock.PaymentMethod" id="PaymentMethod">
+                            <option value="@PaymentMethodTypes.CreditCard" selected>Credit Card</option>
+                            <option value="@PaymentMethodTypes.PayPal">PayPal</option>
+                            <option value="@PaymentMethodTypes.Cash">Cash</option>
+                        </InputSelect>
+                        <label for="PaymentMethod">Payment Method</label>
+                    </div>
+                </div>
+
+                <div class="mb-3 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Confirm Restock</button>
+                    <button class="btn btn-outline-primary" type="button" @onclick="ModifyRestockItems">
+                        Modify Products
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Restock Detail</h4>
+        </div>
+        <div class="card-body">
+            <p><b>Total price:</b> @restock.TotalPrice €</p>
+            <div class="table-responsive">
+                <table class="table table-condensed table-hover">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Brand</th>
+                            <th>Size</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (restock.Items is not null)
+                        {
+                            @foreach (var item in restock.Items)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@item.Brand</td>
+                                    <td>@item.Size</td>
+                                    <td>@item.Price</td>
+                                    <td>@item.Quantity</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RestockForCreateDTO restock => RestockState.Rental;
+    private EditContext editContext;
+    private ValidationMessageStore messageStore;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(restock);
+        messageStore = new ValidationMessageStore(editContext);
+
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+            if (user?.Identity?.IsAuthenticated == true)
+            {
+                restock.ManagerEmail = user.Identity.Name;
+            }
+        }
+
+        restock.ExpectedDeliveryDate = DateTime.Today.AddDays(7);
+    }
+
+    private async Task SubmitRestock()
+    {
+        messageStore.Clear();
+        editContext.NotifyValidationStateChanged();
+
+        try
+        {
+            var created = await apiclient.CreateRestockAsync(restock);
+            RestockState.RestockProcessed();
+            Navigation.NavigateTo($"/restocks/confirmation/{created.Id}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            if (ex.Result?.Errors is not null)
+            {
+                foreach (var (field, messages) in ex.Result.Errors)
+                {
+                    foreach (var error in messages)
+                    {
+                        messageStore.Add(new FieldIdentifier(restock, field), error);
+                        logger.LogError($"{field}: {error}");
+                    }
+                }
+            }
+            else
+            {
+                messageStore.Add(new FieldIdentifier(restock, string.Empty), "Error creating restock: " + ex.Message);
+                logger.LogError("Error creating restock: " + ex.Message);
+            }
+
+            editContext.NotifyValidationStateChanged();
+        }
+    }
+
+    private void ModifyRestockItems()
+    {
+        Navigation.NavigateTo("/restock-cart");
+    }
+}

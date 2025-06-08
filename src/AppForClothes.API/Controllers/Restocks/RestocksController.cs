@@ -29,8 +29,13 @@ namespace AppForClothes.API.Controllers.Restocks
                 return BadRequest("Invalid restock request or no products selected.");
             }
 
-            var manager = await _context.Users.OfType<ApplicationUser>()
-                .FirstOrDefaultAsync(u => u.Email == dto.ManagerEmail);
+            if (dto.ExpectedDeliveryDate == default)
+            {
+                return BadRequest("ExpectedDeliveryDate is required.");
+            }
+
+
+            var manager = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == dto.ManagerEmail);
             if (manager == null)
             {
                 return BadRequest("Manager not found.");

@@ -11,8 +11,9 @@ namespace AppForClothes.Shared.ProductDTOs
     {
         public ProductForRestockDTO() { }
 
-        public ProductForRestockDTO(int id, string name, string brand, int quantityAvailable, decimal price)
+        public ProductForRestockDTO(int productSuppliedID, int id, string name, string brand, int quantityAvailable, decimal price)
         {
+            ProductSuppliedId = productSuppliedID;
             Id = id;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             Brand = brand ?? throw new ArgumentNullException(nameof(brand));
@@ -21,6 +22,9 @@ namespace AppForClothes.Shared.ProductDTOs
         }
 
         public int Id { get; set; }
+
+        public int ProductSuppliedId { get; set; }
+
 
         [StringLength(50, ErrorMessage = "El nombre no puede tener más de 50 caracteres.")]
         public string Name { get; set; } = string.Empty;

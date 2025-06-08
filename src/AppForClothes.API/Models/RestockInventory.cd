@@ -20,8 +20,8 @@
       <FileName>Models\RestockProduct.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
-      <Property Name="Restock" />
       <Property Name="ProductSupplied" />
+      <Property Name="Restock" />
     </ShowAsAssociation>
   </Class>
   <Class Name="AppForClothes.API.Models.ApplicationUser">
@@ -55,6 +55,7 @@
     </TypeIdentifier>
     <ShowAsAssociation>
       <Property Name="Supplier" />
+      <Property Name="Product" />
     </ShowAsAssociation>
     <ShowAsCollectionAssociation>
       <Property Name="RestockProducts" />
