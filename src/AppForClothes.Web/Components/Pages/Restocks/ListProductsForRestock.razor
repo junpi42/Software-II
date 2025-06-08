@@ -1,0 +1,283 @@
+﻿@page "/products/selectProductsForRestock"
+@using AppForClothes.Web.API
+@using Microsoft.AspNetCore.Authorization
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject AppForClochesAPIclient apiclient
+@inject ILogger<ListProductsForRestock> logger
+@inject RestockStateContainer RestockState
+@attribute [Authorize]
+@attribute [StreamRendering]
+
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7fa;
+    }
+
+    button {
+        position: relative;
+        z-index: 10;
+    }
+
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ced4da;
+        border-right: 0;
+        border-radius: .25rem 0 0 .25rem;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #ced4da;
+        border-left: 0;
+        border-radius: 0 .25rem .25rem 0;
+    }
+
+    .container-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .filter-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .search-button {
+        height: 38px;
+        white-space: nowrap;
+        transition: background-color 0.3s ease;
+    }
+
+        .search-button:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+
+    .table-responsive {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    .product-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        background-color: #fff;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card h5 {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .product-card p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .product-card button {
+            margin-top: 10px;
+            position: relative;
+            z-index: 100;
+        }
+
+    .card {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-bottom: none;
+    }
+
+        .card-header.bg-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+
+        .card-header.bg-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+        }
+
+    .pagination-container button {
+        min-width: 100px;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="container-header mb-4">
+        <h1 class="display-6">Select Products for Restock</h1>
+        <button id="cartButton" class="btn btn-outline-secondary" type="button" @onclick="ToggleRestockCart" title="Toggle Cart">
+            @if (Restock.Items.Any())
+            {
+                <i class="bi bi-cart-fill"></i>
+            }
+            else
+            {
+                <i class="bi bi-cart"></i>
+            }
+        </button>
+        <style>
+            #cartButton i {
+                font-size: 2rem;
+            }
+        </style>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="alert alert-danger" role="alert">@error</div>
+            }
+
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Filter Products</h5>
+                </div>
+                <div class="card-body">
+                    <div class="filter-container">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i> Supplier</span>
+                            <InputText id="filterBySupplier" class="form-control" @bind-Value="supplierName" placeholder="Enter supplier name" />
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-sort-numeric-down"></i> Max Quantity</span>
+                            <InputNumber @bind-Value="maxQuantity" class="form-control" placeholder="e.g. 5" />
+                        </div>
+                        <button id="searchButton" type="button" @onclick="SearchProducts" class="btn btn-primary rounded-pill search-button">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Products Available For Restock</h5>
+                </div>
+                <div class="card-body">
+                    @if (products == null || products.Count == 0)
+                    {
+                        <p id="NoProductsMessage" class="text-muted">No products available. Please try applying filters.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            @foreach (var product in PaginatedProducts)
+                            {
+                                <div class="product-card">
+                                    <h5>@product.Name</h5>
+                                    <p><strong>Brand:</strong> @product.Brand</p>
+                                    <p><strong>Available:</strong> @product.QuantityAvailable</p>
+                                    <p><strong>Price:</strong> @($"{product.Price} $")</p>
+                                    <button type="button" class="btn btn-primary btn-sm rounded-pill"
+                                            @onclick="() => AddProductToRestock(product)">
+                                        <i class="fas fa-cart-plus"></i> Select
+                                    </button>
+                                </div>
+                            }
+                        </div>
+
+                        @if (totalPages > 1)
+                        {
+                            <div class="pagination-container text-center mt-3">
+                                <button class="btn btn-outline-secondary" @onclick="PreviousPage" disabled="@(!HasPreviousPage)">Previous</button>
+                                <span class="mx-2">Page @currentPage of @totalPages</span>
+                                <button class="btn btn-outline-secondary" @onclick="NextPage" disabled="@(!HasNextPage)">Next</button>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="collapse @(hiddenRestockCart ? "" : "show")" id="RestockCart">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Your Restock Cart</h5>
+                    </div>
+                    <div class="card-body">
+                        <RestockCart />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool hiddenRestockCart = false;
+    private string? supplierName;
+    private int? maxQuantity = 5;
+    private ICollection<ProductForRestockDTO> products;
+    private string error = "";
+
+    private int pageSize = 20;
+    private int currentPage = 1;
+    private int totalPages => (int)Math.Ceiling((double)(products?.Count ?? 0) / pageSize);
+    private IEnumerable<ProductForRestockDTO> PaginatedProducts => products?.Skip((currentPage - 1) * pageSize).Take(pageSize) ?? new List<ProductForRestockDTO>();
+    private bool HasPreviousPage => currentPage > 1;
+    private bool HasNextPage => currentPage < totalPages;
+
+    private RestockForCreateDTO Restock => RestockState.Rental;
+
+    protected override async Task OnInitializedAsync() => await LoadInitialProducts();
+
+    private async Task LoadInitialProducts()
+    {
+        try
+        {
+            products = await apiclient.GetProductsForRestockAsync(null, maxQuantity ?? 5);
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to load products.";
+            logger.LogError($"{DateTime.Now} Error: {ex.Message}");
+            products = new List<ProductForRestockDTO>();
+        }
+    }
+
+    private async Task SearchProducts()
+    {
+        try
+        {
+            products = await apiclient.GetProductsForRestockAsync(supplierName, maxQuantity ?? 5);
+            currentPage = 1;
+        }
+        catch (ApiException ex)
+        {
+            error = "Error: Unable to search products.";
+            logger.LogError($"{DateTime.Now} Error: {ex.Message}");
+            products = new List<ProductForRestockDTO>();
+        }
+        StateHasChanged();
+    }
+
+    private void AddProductToRestock(ProductForRestockDTO product)
+    {
+        RestockState.AddProductToRestock(product);
+        StateHasChanged();
+    }
+
+    private void ToggleRestockCart() => hiddenRestockCart = !hiddenRestockCart;
+    private void NextPage() { if (HasNextPage) currentPage++; }
+    private void PreviousPage() { if (HasPreviousPage) currentPage--; }
+}
