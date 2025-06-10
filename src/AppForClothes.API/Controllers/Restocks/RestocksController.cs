@@ -62,6 +62,10 @@ namespace AppForClothes.API.Controllers.Restocks
                 if (ps == null)
                     return BadRequest($"ProductSupplied with ID {item.ProductSuppliedId} not found.");
 
+                if (item.Quantity > 1000)
+                    return BadRequest($"Product {item.Name} quantity is higher than 1000");
+
+
                 restock.RestockProducts.Add(new RestockProduct
                 {
                     ProductSupplied = ps,
