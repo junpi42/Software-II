@@ -2,6 +2,7 @@
 using AppForClothes.API.Models;
 using AppForClothes.Shared;
 using AppForClothes.Shared.RestockDTOs;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -96,6 +97,41 @@ namespace AppForClothes.UT.RestocksController_test
 
             var updatedProduct = _context.Products.First(p => p.Id == ps.Product.Id);
             Assert.Equal(5, updatedProduct.Quantity);
+        }
+
+        [Fact(DisplayName = "UC2_BF – CreateRestock éxito flujo principal")]
+        [Trait("UseCase", "UC2_BF")]
+        [Trait("LevelTesting", "Unit Testing")]
+        [Trait("Database", "WithoutFixture")]
+        public async Task UC2_EF_CreateRestock_Quantity_Higher_than_1000_Test()
+        {
+            var controller = new RestocksController(_context, new Mock<ILogger<RestocksController>>().Object);
+            var ps = _context.ProductSupplied.First();
+
+            var restock = new RestockForCreateDTO
+            {
+                DeliveryAddress = "Av. Castilla 5",
+                ManagerEmail = "maria@uclm.es",
+                ExpectedDeliveryDate = DateTime.Today.AddDays(3),
+                PaymentMethod = PaymentMethodTypes.Cash,
+                Items = new List<RestockItemDTO>
+                {
+                    new RestockItemDTO
+                    {
+                        ProductSuppliedId = ps.ProductSuppliedId,
+                        Name = ps.Product.Name,
+                        Brand = ps.Product.Brand.Name,
+                        Size = ps.Product.Size,
+                        Price = (decimal)ps.BuyPrice,
+                        Quantity = 1001
+                    }
+                }
+            };
+
+            var result = await controller.CreateRestock(restock);
+
+            var badReq = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal($"Product {restock.Items[0].Name} quantity is higher than 1000", badReq.Value);
         }
     }
 }
